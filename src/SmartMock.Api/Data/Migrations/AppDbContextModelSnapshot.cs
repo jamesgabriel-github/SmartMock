@@ -211,6 +211,235 @@ namespace SmartMock.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmartMock.Api.Data.Attempt", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("BankId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_id");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("bank_name");
+
+                    b.Property<int?>("BestRun")
+                        .HasColumnType("integer")
+                        .HasColumnName("best_run");
+
+                    b.Property<DateTimeOffset?>("DeadlineAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deadline_at");
+
+                    b.Property<string>("Delivery")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("delivery");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<short>("Hue")
+                        .HasColumnType("smallint")
+                        .HasColumnName("hue");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("mode");
+
+                    b.Property<int?>("Percent")
+                        .HasColumnType("integer")
+                        .HasColumnName("percent");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_count");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("score");
+
+                    b.Property<string>("ShareCode")
+                        .HasColumnType("text")
+                        .HasColumnName("share_code");
+
+                    b.Property<bool>("Shuffle")
+                        .HasColumnType("boolean")
+                        .HasColumnName("shuffle");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Style")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("style");
+
+                    b.Property<bool>("TimedOut")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("timed_out");
+
+                    b.Property<int?>("TimerMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("timer_minutes");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attempts");
+
+                    b.HasIndex("BankId")
+                        .HasDatabaseName("ix_attempts_bank_id");
+
+                    b.HasIndex("UserId", "FinishedAt")
+                        .HasDatabaseName("ix_attempts_user_id_finished_at");
+
+                    b.ToTable("attempts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_attempts_delivery", "delivery in ('text', 'voice')");
+
+                            t.HasCheckConstraint("ck_attempts_hue", "hue between 0 and 4");
+
+                            t.HasCheckConstraint("ck_attempts_mode", "mode in ('practice', 'exam')");
+
+                            t.HasCheckConstraint("ck_attempts_style", "style in ('multipleChoice', 'identification')");
+                        });
+                });
+
+            modelBuilder.Entity("SmartMock.Api.Data.AttemptAnswer", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.PrimitiveCollection<List<string>>("AcceptedAnswers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("accepted_answers")
+                        .HasDefaultValueSql("'{}'");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("answer");
+
+                    b.Property<long>("AttemptId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("attempt_id");
+
+                    b.Property<DateTimeOffset?>("CheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checked_at");
+
+                    b.PrimitiveCollection<List<string>>("Choices")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("choices")
+                        .HasDefaultValueSql("'{}'");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("text")
+                        .HasColumnName("explanation");
+
+                    b.Property<int?>("Hit")
+                        .HasColumnType("integer")
+                        .HasColumnName("hit");
+
+                    b.PrimitiveCollection<List<string>>("Items")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("items")
+                        .HasDefaultValueSql("'{}'");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<string>("MatchedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("matched_by");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("prompt");
+
+                    b.Property<long?>("QuestionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("question_id");
+
+                    b.Property<short?>("ResponseChoice")
+                        .HasColumnType("smallint")
+                        .HasColumnName("response_choice");
+
+                    b.PrimitiveCollection<List<string>>("ResponseItems")
+                        .HasColumnType("text[]")
+                        .HasColumnName("response_items");
+
+                    b.Property<string>("ResponseText")
+                        .HasColumnType("text")
+                        .HasColumnName("response_text");
+
+                    b.Property<string>("RunAs")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("run_as");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("score");
+
+                    b.Property<string>("SourceExcerpt")
+                        .HasColumnType("text")
+                        .HasColumnName("source_excerpt");
+
+                    b.Property<int?>("Total")
+                        .HasColumnType("integer")
+                        .HasColumnName("total");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attempt_answers");
+
+                    b.HasIndex("QuestionId")
+                        .HasDatabaseName("ix_attempt_answers_question_id");
+
+                    b.HasIndex("AttemptId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ix_attempt_answers_attempt_id_position");
+
+                    b.ToTable("attempt_answers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_attempt_answers_matched_by", "matched_by in ('exact', 'alternate', 'typo')");
+
+                            t.HasCheckConstraint("ck_attempt_answers_run_as", "run_as in ('multipleChoice', 'identification', 'enumeration', 'trueFalse')");
+                        });
+                });
+
             modelBuilder.Entity("SmartMock.Api.Data.Bank", b =>
                 {
                     b.Property<long>("Id")
@@ -528,6 +757,46 @@ namespace SmartMock.Api.Data.Migrations
                         .HasConstraintName("fk_user_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("SmartMock.Api.Data.Attempt", b =>
+                {
+                    b.HasOne("SmartMock.Api.Data.Bank", "Bank")
+                        .WithMany()
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_attempts_banks_bank_id");
+
+                    b.HasOne("SmartMock.Api.Data.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attempts_users_user_id");
+
+                    b.Navigation("Bank");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SmartMock.Api.Data.AttemptAnswer", b =>
+                {
+                    b.HasOne("SmartMock.Api.Data.Attempt", "Attempt")
+                        .WithMany("Answers")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attempt_answers_attempts_attempt_id");
+
+                    b.HasOne("SmartMock.Api.Data.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_attempt_answers_questions_question_id");
+
+                    b.Navigation("Attempt");
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("SmartMock.Api.Data.Bank", b =>
                 {
                     b.HasOne("SmartMock.Api.Data.AppUser", "User")
@@ -579,6 +848,11 @@ namespace SmartMock.Api.Data.Migrations
                     b.Navigation("Bank");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SmartMock.Api.Data.Attempt", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("SmartMock.Api.Data.Bank", b =>

@@ -1,8 +1,8 @@
 namespace SmartMock.Api.Data;
 
 /// <summary>The one place that says which rows are a user's (docs/06 section 1). Every query for banks,
-/// questions and sources starts here, so another user's row is simply not found. The user id comes from
-/// User.GetUserId().</summary>
+/// questions, sources and attempts starts here, so another user's row is simply not found. The user id comes
+/// from User.GetUserId().</summary>
 public static class Ownership
 {
     public static IQueryable<Bank> OwnedBy(this IQueryable<Bank> banks, Guid userId) =>
@@ -13,4 +13,7 @@ public static class Ownership
 
     public static IQueryable<Source> OwnedBy(this IQueryable<Source> sources, Guid userId) =>
         sources.Where(source => source.UserId == userId);
+
+    public static IQueryable<Attempt> OwnedBy(this IQueryable<Attempt> attempts, Guid userId) =>
+        attempts.Where(attempt => attempt.UserId == userId);
 }

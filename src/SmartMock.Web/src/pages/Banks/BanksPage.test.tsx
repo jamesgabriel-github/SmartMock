@@ -47,7 +47,7 @@ describe('Question banks', () => {
     expect(shown).toHaveTextContent('1 ready')
     expect(shown).toHaveTextContent('1 draft')
     expect(within(shown).getByRole('img', { name: 'No tests yet' })).toBeInTheDocument()
-    expect(within(shown).queryByRole('button', { name: 'Take a test' })).not.toBeInTheDocument()
+    expect(within(shown).getByRole('button', { name: 'Take a test' })).toBeEnabled()
   })
 
   it('opens a bank from its card', async () => {

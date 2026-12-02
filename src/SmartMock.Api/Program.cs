@@ -11,6 +11,7 @@ using SmartMock.Api.Sources;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptions.Section));
+builder.Services.Configure<TestOptions>(builder.Configuration.GetSection(TestOptions.Section));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<AppCalendar>();
 

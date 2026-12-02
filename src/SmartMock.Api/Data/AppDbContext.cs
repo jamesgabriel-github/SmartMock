@@ -13,6 +13,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<Source> Sources => Set<Source>();
 
+    public DbSet<Attempt> Attempts => Set<Attempt>();
+
+    public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
     {
         base.ConfigureConventions(configuration);
@@ -21,6 +25,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
         configuration.Properties<QuestionOrigin>().HaveConversion<EnumTextConverter<QuestionOrigin>>();
         configuration.Properties<SourceKind>().HaveConversion<EnumTextConverter<SourceKind>>();
         configuration.Properties<SourceState>().HaveConversion<EnumTextConverter<SourceState>>();
+        configuration.Properties<TestStyle>().HaveConversion<EnumTextConverter<TestStyle>>();
+        configuration.Properties<TestMode>().HaveConversion<EnumTextConverter<TestMode>>();
+        configuration.Properties<TestDelivery>().HaveConversion<EnumTextConverter<TestDelivery>>();
+        configuration.Properties<RunAs>().HaveConversion<EnumTextConverter<RunAs>>();
+        configuration.Properties<MatchedBy>().HaveConversion<EnumTextConverter<MatchedBy>>();
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -100,6 +109,43 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
             source.HasOne(s => s.User).WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
             source.HasIndex(s => s.BankId);
             source.HasIndex(s => s.UserId);
+        });
+
+        builder.Entity<Attempt>(attempt =>
+        {
+            attempt.ToTable("attempts", table =>
+            {
+                table.HasCheckConstraint("ck_attempts_style", $"style in ({EnumText.SqlList<TestStyle>()})");
+                table.HasCheckConstraint("ck_attempts_mode", $"mode in ({EnumText.SqlList<TestMode>()})");
+                table.HasCheckConstraint("ck_attempts_delivery", $"delivery in ({EnumText.SqlList<TestDelivery>()})");
+                table.HasCheckConstraint("ck_attempts_hue", $"hue between 0 and {Bank.HueCount - 1}");
+            });
+            attempt.Property(a => a.BankName).IsRequired();
+            attempt.Property(a => a.TimedOut).HasDefaultValue(false);
+            attempt.Property(a => a.Score).HasPrecision(6, 2);
+            attempt.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+            // A result outlives its bank.
+            attempt.HasOne(a => a.Bank).WithMany().HasForeignKey(a => a.BankId).OnDelete(DeleteBehavior.SetNull);
+            attempt.HasIndex(a => new { a.UserId, a.FinishedAt });
+        });
+
+        builder.Entity<AttemptAnswer>(answer =>
+        {
+            answer.ToTable("attempt_answers", table =>
+            {
+                table.HasCheckConstraint("ck_attempt_answers_run_as", $"run_as in ({EnumText.SqlList<RunAs>()})");
+                table.HasCheckConstraint("ck_attempt_answers_matched_by", $"matched_by in ({EnumText.SqlList<MatchedBy>()})");
+            });
+            answer.Property(a => a.Prompt).IsRequired();
+            answer.Property(a => a.Answer).IsRequired();
+            answer.Property(a => a.Items).IsRequired().HasDefaultValueSql("'{}'");
+            answer.Property(a => a.AcceptedAnswers).IsRequired().HasDefaultValueSql("'{}'");
+            answer.Property(a => a.Choices).IsRequired().HasDefaultValueSql("'{}'");
+            answer.Property(a => a.Score).HasPrecision(4, 2);
+            answer.HasOne(a => a.Attempt).WithMany(a => a.Answers).HasForeignKey(a => a.AttemptId)
+                .OnDelete(DeleteBehavior.Cascade);
+            answer.HasOne(a => a.Question).WithMany().HasForeignKey(a => a.QuestionId).OnDelete(DeleteBehavior.SetNull);
+            answer.HasIndex(a => new { a.AttemptId, a.Position }).IsUnique();
         });
     }
 }

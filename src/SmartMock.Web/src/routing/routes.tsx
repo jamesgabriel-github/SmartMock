@@ -7,6 +7,8 @@ import { HomePage } from '../pages/Home/HomePage'
 import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
 import { PreferencesPage } from '../pages/Preferences/PreferencesPage'
 import { ResultsPage } from '../pages/Results/ResultsPage'
+import { TakeTestPage } from '../pages/TakeTest/TakeTestPage'
+import { TestSetupPage } from '../pages/TestSetup/TestSetupPage'
 import { RequireSignedIn, RequireSignedOut } from './guards'
 
 /* The routes in docs/05 section 4. The others arrive with their screens. */
@@ -20,6 +22,8 @@ export const routes: RouteObject[] = [
           { path: '/', element: <HomePage /> },
           { path: '/banks', element: <BanksPage /> },
           { path: '/banks/:bankId', element: <BankPage /> },
+          { path: '/test/new', element: <TestSetupPage /> },
+          { path: '/test/:attemptId', element: <TakeTestPage /> },
           { path: '/results', element: <ResultsPage /> },
           { path: '/preferences', element: <PreferencesPage /> },
         ],

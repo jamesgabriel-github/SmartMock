@@ -96,6 +96,14 @@ export function BankCard({ bank, index }: { bank: BankSummary; index: number }) 
           />
         ) : (
           <div className="flex flex-wrap items-center gap-1 border-t border-dashed border-line pt-2.5">
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={bank.readyCount === 0}
+              onClick={() => void navigate(`/test/new?bankId=${bank.id}`)}
+            >
+              {t('common.takeTest')}
+            </Button>
             <Button size="sm" onClick={() => void navigate(`/banks/${bank.id}`)}>
               {t('banks.open')}
             </Button>

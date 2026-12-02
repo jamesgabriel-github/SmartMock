@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 7 (2026-12-02).
-- **In progress:** nothing. Next is Milestone 8.
+- **In progress:** Milestone 8. Step 1 (setup) is done. Next is step 2 (runner); see **Milestone 8** below for the plan.
 
 ## Milestones
 
@@ -20,7 +20,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 5 | Basic mode generator (logic only) | Done |
 | 6 | Generate drafts from text, a web page or a file | Done |
 | 7 | Review drafts | Done |
-| 8 | Taking tests and results | |
+| 8 | Taking tests and results | Step 1 of 4 done |
 | 9 | Home, streak, 7-day chart and "in a row" | |
 | 10 | Share a bank by code | |
 | 11 | Guests take a test from a share code | |
@@ -32,7 +32,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 - .NET SDK 10.0.404, Node 24.11.1, `dotnet-ef` 10.0.5 (older than the EF packages, so it prints a warning; `dotnet tool update --global dotnet-ef` clears it).
 - PostgreSQL 18.4 runs as a Windows service. `psql` isn't on PATH; it's in `C:\Program Files\PostgreSQL\18\bin\`.
-- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts`, `BanksAndQuestions` and `Sources` migrations applied.
+- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts`, `BanksAndQuestions`, `Sources` and `Attempts` migrations applied.
 - `npm test` fails with "Vitest failed to find the runner" when the path starts with a lowercase `d:`. Use `D:\`. (A `root` setting in `vite.config.ts` didn't fix it.)
 - No Docker and no Python.
 
@@ -127,7 +127,44 @@ Seen on that article, not fixed:
 - "The term photosynthesis usually refers to…" gives the answer "term photosynthesis usually".
 - A sentence starting "Such archaeal photosynthesis…" became a question with the rule Person and the answer "Purple Earth".
 
+### Milestone 8
+
+#### Step 1: setup (done)
+
+- **Database:** tables `attempts` and `attempt_answers` (migration `Attempts`). `share_code` is unused until Milestone 10, and `best_run` until Milestone 9.
+- **API:** `POST /api/attempts` and the `Tests` config section (`TestOptions`, not read yet). The rules are in `src/SmartMock.Api/TestTaking/` (`TestSettings`, `TestBuilder`), which doesn't depend on the bank being the user's own, so shared and guest tests can reuse it. `db.Attempts.OwnedBy(userId)`. `Test` has the new field `secondsLeft`; its items' `check` is always null so far.
+- **React:** `/test/new` (`pages/TestSetup/`), **Take a test** on bank cards and the bank band, `ChoiceCards`, `api/attempts.ts`, and `errorText` and `useErrorToast` take vars (for `{max}`). `/test/:attemptId` is a placeholder (`pages/TakeTest/`, key `test.placeholder`) to be replaced.
+- **Tests:** `StartTestTests.cs`, `Support/Attempts.cs` and `TestSetupPage.test.tsx`. At the end: 287 generator, 296 API and 496 Vitest tests, all passing; .NET build with no warnings; lint and React build clean. Not yet checked in a browser.
+- Without shuffle, questions saved from one generation run (same `created_at`) come in the order of the text.
+
+#### Still to do
+
+- **Step 2, runner:** grading as plain classes (guests reuse them), get the unfinished test, check, submit and Leave. A double tap, or the timer firing during a submit, mustn't grade twice. `/test/:attemptId` in focus mode: navigator, four answer types, Practice feedback, Exam submit, timer counted from `secondsLeft`, Leave, keyboard shortcuts, motion, behind a check/submit adapter guests can use later. Tests: the milestone prompt's grading cases (punctuation now **counts**), another user's test 404, no check after the deadline (fake clock), and the screen. Docs: write Gab's grading answers and the new fields into `CLAUDE.md`, `docs/06`, `docs/02` and the test list in `docs/04`.
+- **Step 3, results page:** `GET /api/attempts/{id}` (verdict, breakdown by type, `isNewBest`), fill `bestPercent`, score head with counting ring, chips, answers, "Show only mistakes", confetti only right after passing. Tests: verdict boundaries, rounding, `isNewBest`, results unchanged after edits and deletes.
+- **Step 4, history and clean-up:** `GET /api/attempts` (20 at a time), the Results page with Show more and dates in Philippine time, **Start a test** (docs/05 section 4; `AttemptRow` has no `bankId`, so get it from the latest test's result), `CleanUpJob` (daily 03:00 Manila: unfinished tests over 24 hours, unsaved sources over 7 days), the headless Edge check (both languages, light and dark, 360, 390, 412, 721 and 1280px).
+
 ## Decisions made while building
+
+### Milestone 8
+
+Gab, 2026-12-02, approved with the Milestone 8 plan (not yet written into `CLAUDE.md` or the docs; step 2 does that):
+
+- Identification grading ignores one final period, on both the typed and the saved answer.
+- Curly apostrophes and double quotes count as straight ones.
+- The 1-letter typo: the wrong, missing or extra character must be a letter or a space, never a digit or punctuation, and only letters count toward the 6.
+- In Practice, on the last question, **See results** takes the place of the disabled Skip, asking "{n} unanswered. See results anyway?".
+- `Check` gets a `response` field (what the student answered), so a refreshed Practice test can redraw checked questions.
+- `Test` gets `secondsLeft` (built in step 1), so a wrong device clock can't end a test early.
+- The "in a row" counter and `best_run` are Milestone 9's; until then they're 0 and null.
+- Setup leaves out Delivery until Milestone 12. The API accepts `text` and `voice`.
+- A refresh in Exam mode loses the unsubmitted answers (no browser storage).
+
+### Grading and punctuation (after Milestone 7)
+
+Gab, 2026-12-02. Not yet written into `CLAUDE.md` or `docs/06`, which still say to remove punctuation:
+
+- Identification grading doesn't remove punctuation. Other ways of writing an answer go in the list of accepted answers (**Also accept**).
+- SmartMock will suggest accepted answers based on the correct answer, especially one with punctuation. Not being built yet.
 
 ### Milestone 7
 
@@ -250,7 +287,8 @@ Approved with the Milestone 2 plan:
 ## Notes for later milestones
 
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
-- **Milestone 8:** only Ready questions go into tests; nothing enforces that until tests exist. Add Take a test to the bank cards and the bank band, and fill `bestPercent`. Ask Gab how identification grading treats `-5` and `5`: `docs/06` 4.2 removes punctuation, so they'd grade as the same answer, although the editor lets one be a wrong option for the other.
+- **Milestone 8, grading:** keep punctuation (see Grading and punctuation above, and the Milestone 8 decisions). This replaces "remove punctuation" in `CLAUDE.md` and `docs/06` 4.2.
+- **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
 - **CleanUpJob** (`docs/06`, daily at 03:00 Manila) isn't built: unsaved sources stay for now. `Generation:UnsavedSourceDays` is already in config. Build it by Milestone 8, with unfinished attempts.
 - **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper. The Home drafts tile opens a bank with `?filter=draft`.
 - **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
@@ -263,7 +301,7 @@ Approved with the Milestone 2 plan:
 
 ## Waiting on Gab
 
-- Commit and push Milestone 7.
+- Nothing.
 
 ## How to start the next session
 

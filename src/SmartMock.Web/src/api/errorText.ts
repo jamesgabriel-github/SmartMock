@@ -1,5 +1,5 @@
 /* Turns a failed request into an error code, and the code into text in the app language. */
-import { isMessageKey, type Translate } from '../i18n/t'
+import { isMessageKey, type Translate, type Vars } from '../i18n/t'
 import { ApiError } from './client'
 
 /** The server's App:MinAge is what enforces it; this is only for the words on screen. */
@@ -13,8 +13,9 @@ export function errorCode(error: unknown, fields: readonly string[] = []): strin
   return field ? error.errors[field][0] : null
 }
 
-/** t("errors.<code>"), or "Something went wrong" for a code we don't know. */
-export function errorText(t: Translate, code: string | null): string {
+/** t("errors.<code>"), or "Something went wrong" for a code we don't know. Pass vars for a text with a
+    number only the screen knows, such as {max}. */
+export function errorText(t: Translate, code: string | null, vars?: Vars): string {
   const key = `errors.${code}`
-  return t(isMessageKey(key) ? key : 'errors.server_error', { minAge: MIN_AGE })
+  return t(isMessageKey(key) ? key : 'errors.server_error', { minAge: MIN_AGE, ...vars })
 }

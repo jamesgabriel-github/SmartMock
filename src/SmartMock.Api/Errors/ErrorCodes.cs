@@ -50,4 +50,11 @@ public static class ErrorCodes
     public const string SourceNotDone = "source_not_done";
     public const string NoDraftsPicked = "no_drafts_picked";
     public const string DraftsAlreadySaved = "drafts_already_saved";
+
+    public const string NoReadyQuestions = "no_ready_questions";
+    public const string CountInvalid = "count_invalid";
+    public const string TimerInvalid = "timer_invalid";
+    public const string StyleInvalid = "style_invalid";
+    public const string ModeInvalid = "mode_invalid";
+    public const string DeliveryInvalid = "delivery_invalid";
 }

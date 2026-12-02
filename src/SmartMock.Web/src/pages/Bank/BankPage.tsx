@@ -1,9 +1,10 @@
-/* The bank page (docs/05 section 5.4), with its Questions and Generate drafts tabs. Share and Take a test join
-   the band with their milestones. */
+/* The bank page (docs/05 section 5.4), with its Questions and Generate drafts tabs. Share joins the band in
+   Milestone 10. */
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
-import { useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useBank, type BankDetail } from '../../api/banks'
 import { ApiError } from '../../api/client'
+import { Button } from '../../components/Button'
 import { Count } from '../../components/Count'
 import { Crumb } from '../../components/Crumb'
 import { cx } from '../../components/cx'
@@ -133,22 +134,28 @@ function BankTabs({ bankId }: { bankId: number }) {
 
 function Band({ bank }: { bank: BankDetail }) {
   const t = useT()
+  const navigate = useNavigate()
   const drafts = bank.draftCount === 1 ? t('banks.draftCountOne') : t('banks.draftCount')
 
   return (
     <div
       className={cx(
         `hue-${bank.hue}`,
-        'on-highlight rounded-[20px] border-2 border-on-hl px-6 py-[22px] shadow-[6px_6px_0_var(--on-hl)] phone:p-[18px]',
+        'on-highlight flex flex-wrap items-end justify-between gap-4 rounded-[20px] border-2 border-on-hl px-6 py-[22px] shadow-[6px_6px_0_var(--on-hl)] phone:p-[18px]',
       )}
     >
-      <p className="text-[0.72rem] font-bold tracking-[0.1em] uppercase opacity-75">{t('bank.eyebrow')}</p>
-      <h1>{bank.name}</h1>
-      <p className="mt-1.5 flex flex-wrap gap-x-2 opacity-80">
-        <Count n={bank.readyCount} text={t('banks.readyCount')} />
-        <span aria-hidden="true">·</span>
-        <Count n={bank.draftCount} text={drafts} />
-      </p>
+      <div className="min-w-0">
+        <p className="text-[0.72rem] font-bold tracking-[0.1em] uppercase opacity-75">{t('bank.eyebrow')}</p>
+        <h1>{bank.name}</h1>
+        <p className="mt-1.5 flex flex-wrap gap-x-2 opacity-80">
+          <Count n={bank.readyCount} text={t('banks.readyCount')} />
+          <span aria-hidden="true">·</span>
+          <Count n={bank.draftCount} text={drafts} />
+        </p>
+      </div>
+      <Button variant="ink" disabled={bank.readyCount === 0} onClick={() => void navigate(`/test/new?bankId=${bank.id}`)}>
+        {t('common.takeTest')}
+      </Button>
     </div>
   )
 }
