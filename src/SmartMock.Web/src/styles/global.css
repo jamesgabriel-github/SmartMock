@@ -130,9 +130,9 @@
     -webkit-backdrop-filter: blur(4px);
     animation: fade-in 0.2s ease-out;
   }
+}
 
-  /* On phones a toast sits above the tab bar. */
-  body:has([data-tabbar]) [data-toast] {
-    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
-  }
+/* On phones a toast sits above the tab bar. Outside the layers, so it beats the toast's own bottom utility. */
+body:has([data-tabbar]) [data-toast] {
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
 }

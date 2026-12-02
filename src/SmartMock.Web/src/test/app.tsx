@@ -25,9 +25,11 @@ export const problem = (status: number, code?: string, errors?: Record<string, s
   body: { status, code, errors },
 })
 
-/** Replaces fetch. Signing in and out changes what GET /api/me answers, as the real API does. */
-export function fakeApi({ signedIn = false, replies = {} as Record<string, Reply> } = {}) {
-  const api = { signedIn, replies, calls: [] as Call[] }
+/** Replaces fetch. Signing in and out changes what GET /api/me answers, and saving the language is
+    remembered, as the real API does. */
+export function fakeApi({ signedIn = false, language = 'en' as Me['language'], replies = {} as Record<string, Reply> } = {}) {
+  const api = { signedIn, language, replies, calls: [] as Call[] }
+  const me = (): Me => ({ ...ana, language: api.language })
   let token = 0
 
   vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
@@ -42,13 +44,18 @@ export function fakeApi({ signedIn = false, replies = {} as Record<string, Reply
         document.cookie = `XSRF-TOKEN=token-${++token}; path=/`
         reply = { status: 204 }
       } else if (key === 'GET /api/me') {
-        reply = api.signedIn ? { status: 200, body: ana } : { status: 401 }
+        reply = api.signedIn ? { status: 200, body: me() } : { status: 401 }
       } else if (key === 'POST /api/auth/login' || key === 'POST /api/auth/register') {
         api.signedIn = true
-        reply = { status: 200, body: ana }
+        reply = { status: 200, body: me() }
       } else if (key === 'POST /api/auth/logout') {
         api.signedIn = false
         reply = { status: 204 }
+      } else if (key === 'GET /api/me/preferences' && api.signedIn) {
+        reply = { status: 200, body: { language: api.language } }
+      } else if (key === 'PUT /api/me/preferences' && api.signedIn) {
+        api.language = (body as { language: Me['language'] }).language
+        reply = { status: 200, body: { language: api.language } }
       } else {
         reply = problem(404, 'not_found')
       }

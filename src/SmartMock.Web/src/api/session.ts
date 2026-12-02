@@ -1,5 +1,6 @@
 /* Who is signed in, kept under the ["me"] query. */
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { Language } from '../i18n/t'
 import { ApiError, getJson, postJson, refreshAntiforgery, setUnauthorizedHandler } from './client'
 
 export type Me = {
@@ -8,7 +9,7 @@ export type Me = {
   firstName: string
   email: string
   age: number
-  language: 'en' | 'tl'
+  language: Language
 }
 
 export type LoginBody = { email: string; password: string; keepLoggedIn: boolean }

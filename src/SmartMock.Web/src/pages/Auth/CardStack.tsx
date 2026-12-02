@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cx } from '../../components/cx'
 import { REDUCED_MOTION, useMediaQuery } from '../../components/useMediaQuery'
+import { useT } from '../../i18n/languageContext'
 
 const options = ['Andres Bonifacio', 'Emilio Aguinaldo', 'José Rizal', 'Apolinario Mabini']
 const rightAnswer = 1
@@ -26,22 +27,23 @@ const tag = 'inline-block rounded-full border-[1.5px] border-on-hl bg-hl px-2.5 
 
 export function CardStack({ className }: { className?: string }) {
   const pick = useDemoPick()
+  const t = useT()
 
   return (
     <div aria-hidden="true" data-testid="card-stack" className={cx('relative h-[300px]', className)}>
       <div className={cx(card, 'hue-2 border-on-hl bg-hl [transform:rotate(-7deg)_translate(-8px,14px)]')}>
-        <span className={tag}>Biology</span>
+        <span className={tag}>{t('demo.biology')}</span>
       </div>
       <div className={cx(card, 'hue-3 border-on-hl bg-hl [transform:rotate(4deg)_translate(22px,6px)]')}>
-        <span className={tag}>Databases</span>
+        <span className={tag}>{t('demo.databases')}</span>
       </div>
       <div className={cx(card, 'grid animate-float content-start gap-2.5 border-ink bg-surface text-ink [transform:rotate(-1.5deg)]')}>
         <div className="flex items-center justify-between">
-          <span className={cx(tag, 'hue-0')}>Philippine History</span>
+          <span className={cx(tag, 'hue-0')}>{t('demo.history')}</span>
           <span className="num text-[0.85rem] text-muted">3 / 10</span>
         </div>
         <div className="font-display text-base leading-[1.3] font-semibold tracking-[-0.01em]">
-          Who became the first President of the Philippines in 1899?
+          {t('demo.question')}
         </div>
         <div className="grid gap-1.5">
           {options.map((option, index) => {
@@ -74,7 +76,7 @@ export function CardStack({ className }: { className?: string }) {
             pick === rightAnswer ? 'opacity-100' : 'translate-y-2 scale-90 opacity-0',
           )}
         >
-          Tama! +1
+          {t('demo.cheer')}
         </div>
       </div>
     </div>

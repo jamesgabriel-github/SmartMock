@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { createQueryClient } from './api/session'
 import { ToastProvider } from './components/ToastProvider'
+import { LanguageProvider } from './i18n/LanguageProvider'
 import { routes } from './routing/routes'
 
 const queryClient = createQueryClient()
@@ -16,9 +17,11 @@ type AppProps = {
 export default function App({ client = queryClient, appRouter = router }: AppProps) {
   return (
     <QueryClientProvider client={client}>
-      <ToastProvider>
-        <RouterProvider router={appRouter} />
-      </ToastProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <RouterProvider router={appRouter} />
+        </ToastProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   )
 }

@@ -19,4 +19,5 @@ public static class ErrorCodes
     public const string TooYoung = "too_young";
     public const string LoginFailed = "login_failed";
     public const string LockedOut = "locked_out";
+    public const string LanguageInvalid = "language_invalid";
 }

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { ApiError } from '../../api/client'
-import { errorText } from '../../api/errorText'
+import { Link } from 'react-router'
+import { errorCode, errorText } from '../../api/errorText'
 import { useLogout, type Me } from '../../api/session'
+import { useT } from '../../i18n/languageContext'
 import { cx } from '../cx'
 import { useToast } from '../toastContext'
 
@@ -14,6 +15,8 @@ type AccountMenuProps = {
   className?: string
 }
 
+const item = 'cursor-pointer rounded-[9px] px-2.5 py-[9px] text-left font-semibold hover:bg-sunk phone:min-h-11'
+
 export function AccountMenu({ me, children, buttonClassName, menuClassName, className }: AccountMenuProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -21,6 +24,7 @@ export function AccountMenu({ me, children, buttonClassName, menuClassName, clas
   const menuId = useId()
   const logout = useLogout()
   const toast = useToast()
+  const t = useT()
 
   useEffect(() => {
     if (!open) return
@@ -43,7 +47,7 @@ export function AccountMenu({ me, children, buttonClassName, menuClassName, clas
   function logOut() {
     setOpen(false)
     logout.mutate(undefined, {
-      onError: (error) => toast(errorText(error instanceof ApiError ? error.code : null)),
+      onError: (error) => toast(errorText(t, errorCode(error))),
     })
   }
 
@@ -52,7 +56,7 @@ export function AccountMenu({ me, children, buttonClassName, menuClassName, clas
       <button
         ref={button}
         type="button"
-        aria-label="Account menu"
+        aria-label={t('account.menu')}
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen(!open)}
@@ -71,14 +75,14 @@ export function AccountMenu({ me, children, buttonClassName, menuClassName, clas
           <div className="mb-1 grid border-b border-line px-2.5 py-2 wrap-anywhere">
             <b>{me.displayName}</b>
             <span className="text-[0.85rem] text-muted">{me.email}</span>
-            <span className="text-[0.85rem] text-muted">Age {me.age}</span>
+            <span className="text-[0.85rem] text-muted">{t('account.age', { n: me.age })}</span>
           </div>
-          <button
-            type="button"
-            onClick={logOut}
-            className="cursor-pointer rounded-[9px] px-2.5 py-[9px] text-left font-semibold hover:bg-sunk phone:min-h-11"
-          >
-            Log out
+          <Link to="/preferences" onClick={() => setOpen(false)} className={cx(item, 'flex items-center justify-between gap-2.5')}>
+            <span>{t('preferences.title')}</span>
+            <span className="text-[0.85rem] text-muted">{t('language.name')}</span>
+          </Link>
+          <button type="button" onClick={logOut} className={item}>
+            {t('account.logOut')}
           </button>
         </div>
       )}

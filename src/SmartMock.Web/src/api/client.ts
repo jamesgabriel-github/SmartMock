@@ -45,6 +45,10 @@ export function postJson<T = void>(path: string, body?: unknown) {
   return send('POST', path, body) as Promise<T>
 }
 
+export function putJson<T = void>(path: string, body?: unknown) {
+  return send('PUT', path, body) as Promise<T>
+}
+
 function readCookie(name: string): string | null {
   const cookie = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))
   return cookie ? decodeURIComponent(cookie.slice(name.length + 1)) : null

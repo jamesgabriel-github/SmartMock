@@ -28,4 +28,6 @@ beforeEach(() => setScreenWidth(DESKTOP))
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  localStorage.clear()
 })

@@ -1,25 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { ApiError } from '../../api/client'
-import { errorText, MIN_AGE } from '../../api/errorText'
+import { errorCode, errorText, MIN_AGE } from '../../api/errorText'
 import { useLogin, useRegister } from '../../api/session'
 import { Button } from '../../components/Button'
 import { cx } from '../../components/cx'
 import { Field } from '../../components/Field'
 import { Tabs } from '../../components/Tabs'
+import { useT } from '../../i18n/languageContext'
 import { emptyDraft, fieldOrder, firstProblem, manilaToday, type AuthDraft, type AuthMode } from './validate'
-
-const modes = [
-  { value: 'login', label: 'Log in' },
-  { value: 'signup', label: 'Sign up' },
-] as const
-
-/** The code to show for a failed request: for field problems, the first field's. */
-function codeOf(error: unknown) {
-  if (!(error instanceof ApiError)) return null
-  if (error.code !== 'validation_failed') return error.code
-  const field = fieldOrder.find((name) => error.errors[name]?.length)
-  return field ? error.errors[field][0] : null
-}
 
 type AuthFormProps = {
   mode: AuthMode
@@ -36,6 +23,11 @@ export function AuthForm({ mode, onModeChange, head, className }: AuthFormProps)
   const [shownMode, setShownMode] = useState(mode)
   const login = useLogin()
   const register = useRegister()
+  const t = useT()
+  const modes = [
+    { value: 'login', label: t('auth.logIn') },
+    { value: 'signup', label: t('auth.signUp') },
+  ] as const
 
   // Switching tabs clears the fields and the error.
   if (shownMode !== mode) {
@@ -54,7 +46,7 @@ export function AuthForm({ mode, onModeChange, head, className }: AuthFormProps)
     setProblem(found)
     if (found) return
 
-    const onError = (error: unknown) => setProblem(codeOf(error) ?? 'server_error')
+    const onError = (error: unknown) => setProblem(errorCode(error, fieldOrder) ?? 'server_error')
     const email = draft.email.trim()
     // Going on to the next page is the route guard's job, once the user is signed in.
     if (signUp) {
@@ -70,9 +62,9 @@ export function AuthForm({ mode, onModeChange, head, className }: AuthFormProps)
   return (
     <form noValidate onSubmit={submit} className={cx('grid content-start bg-surface', className)}>
       {head}
-      <Tabs label="Log in or sign up" value={mode} options={modes} onChange={onModeChange} />
+      <Tabs label={t('auth.logInOrSignUp')} value={mode} options={modes} onChange={onModeChange} />
       {signUp && (
-        <Field label="Name">
+        <Field label={t('auth.name')}>
           {(control) => (
             <input
               {...control}
@@ -83,7 +75,7 @@ export function AuthForm({ mode, onModeChange, head, className }: AuthFormProps)
           )}
         </Field>
       )}
-      <Field label="Email">
+      <Field label={t('auth.email')}>
         {(control) => (
           <input
             {...control}
@@ -94,7 +86,7 @@ export function AuthForm({ mode, onModeChange, head, className }: AuthFormProps)
           />
         )}
       </Field>
-      <Field label="Password" hint={signUp ? 'At least 8 characters.' : undefined}>
+      <Field label={t('auth.password')} hint={signUp ? t('auth.passwordHint') : undefined}>
         {(control) => (
           <input
             {...control}
@@ -106,7 +98,7 @@ export function AuthForm({ mode, onModeChange, head, className }: AuthFormProps)
         )}
       </Field>
       {signUp && (
-        <Field label="Birthdate" hint={`You must be ${MIN_AGE} or older. Students under 18 are welcome.`}>
+        <Field label={t('auth.birthdate')} hint={t('auth.birthdateHint', { minAge: MIN_AGE })}>
           {(control) => (
             <input
               {...control}
@@ -122,16 +114,16 @@ export function AuthForm({ mode, onModeChange, head, className }: AuthFormProps)
       {!signUp && (
         <label className="flex cursor-pointer items-center gap-2 justify-self-start text-[0.9rem] font-semibold phone:min-h-11">
           <input type="checkbox" checked={draft.keepLoggedIn} onChange={(e) => set({ keepLoggedIn: e.target.checked })} />
-          Keep me logged in
+          {t('auth.keepLoggedIn')}
         </label>
       )}
       {problem && (
         <p role="alert" className="text-[0.88rem] font-semibold text-bad">
-          {errorText(problem)}
+          {errorText(t, problem)}
         </p>
       )}
       <Button type="submit" variant="primary" size="big" className="w-full" disabled={pending}>
-        {signUp ? 'Create account' : 'Log in'}
+        {signUp ? t('auth.createAccount') : t('auth.logIn')}
       </Button>
     </form>
   )

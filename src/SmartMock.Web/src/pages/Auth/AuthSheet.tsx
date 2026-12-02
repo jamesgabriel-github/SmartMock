@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type RefObject } from 'react'
 import { CrossIcon } from '../../components/icons'
+import { useT } from '../../i18n/languageContext'
 import { AuthForm } from './AuthForm'
 import { authTitle, type AuthMode } from './validate'
 
@@ -17,6 +18,7 @@ export function AuthSheet({ mode, onModeChange, onClose, returnFocusTo }: AuthSh
   const title = useRef<HTMLHeadingElement>(null)
   const pressedOutside = useRef(false)
   const titleId = useId()
+  const t = useT()
 
   useEffect(() => {
     const panel = dialog.current!
@@ -60,11 +62,11 @@ export function AuthSheet({ mode, onModeChange, onClose, returnFocusTo }: AuthSh
             <div aria-hidden="true" className="mx-auto mb-0.5 h-[5px] w-10 rounded-full bg-line" />
             <div className="flex items-center justify-between gap-3">
               <h2 id={titleId} ref={title} tabIndex={-1} className="outline-none">
-                {authTitle[mode]}
+                {t(authTitle[mode])}
               </h2>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t('common.close')}
                 onClick={onClose}
                 className="-my-1 -mr-1.5 grid size-11 flex-none cursor-pointer place-items-center rounded-full bg-sunk text-muted hover:bg-line hover:text-ink"
               >

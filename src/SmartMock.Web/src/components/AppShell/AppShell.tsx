@@ -3,29 +3,32 @@
 import type { ComponentType, ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useMe, type Me } from '../../api/session'
+import { useT } from '../../i18n/languageContext'
+import type { MessageKey } from '../../i18n/t'
 import { cx } from '../cx'
 import { BanksIcon, HomeIcon, LogoIcon, ResultsIcon } from '../icons'
 import { PHONE, useMediaQuery } from '../useMediaQuery'
 import { AccountMenu } from './AccountMenu'
 
-const pages: ReadonlyArray<{ to: string; label: string; Icon: ComponentType<{ className?: string }> }> = [
-  { to: '/', label: 'Home', Icon: HomeIcon },
-  { to: '/banks', label: 'Banks', Icon: BanksIcon },
-  { to: '/results', label: 'Results', Icon: ResultsIcon },
+const pages: ReadonlyArray<{ to: string; label: MessageKey; Icon: ComponentType<{ className?: string }> }> = [
+  { to: '/', label: 'nav.home', Icon: HomeIcon },
+  { to: '/banks', label: 'nav.banks', Icon: BanksIcon },
+  { to: '/results', label: 'nav.results', Icon: ResultsIcon },
 ]
 
 const initial = (me: Me) => Array.from(me.displayName)[0]?.toUpperCase() ?? ''
 
 function Header({ me, phone }: { me: Me; phone: boolean }) {
+  const t = useT()
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-line bg-bg/85 backdrop-blur-[10px]">
       <div className="mx-auto flex max-w-[1040px] items-center gap-[18px] py-2.5 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]">
-        <Link to="/" aria-label="SmartMock home" className="flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight">
+        <Link to="/" aria-label={t('nav.brandHome')} className="flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight">
           <LogoIcon />
           <span className="min-[721px]:max-[880px]:hidden">SmartMock</span>
         </Link>
         {!phone && (
-          <nav aria-label="Main" className="flex gap-1">
+          <nav aria-label={t('nav.main')} className="flex gap-1">
             {pages.map(({ to, label, Icon }) => (
               <NavLink
                 key={to}
@@ -39,7 +42,7 @@ function Header({ me, phone }: { me: Me; phone: boolean }) {
                 }
               >
                 <Icon />
-                <span>{label}</span>
+                <span>{t(label)}</span>
               </NavLink>
             ))}
           </nav>
@@ -83,9 +86,12 @@ function TabIcon({ active, children }: { active: boolean; children: ReactNode })
 const tabLabel = 'text-[0.72rem] leading-tight'
 
 function TabBar({ me }: { me: Me }) {
+  const t = useT()
+  const onPreferences = useLocation().pathname === '/preferences'
+
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('nav.main')}
       data-tabbar
       className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 items-end border-t border-line bg-surface pt-1.5 pr-[max(4px,env(safe-area-inset-right,0px))] pb-[calc(6px+env(safe-area-inset-bottom,0px))] pl-[max(4px,env(safe-area-inset-left,0px))] shadow-float"
     >
@@ -96,7 +102,7 @@ function TabBar({ me }: { me: Me }) {
               <TabIcon active={isActive}>
                 <Icon className="size-[23px]" />
               </TabIcon>
-              <span className={tabLabel}>{label}</span>
+              <span className={tabLabel}>{t(label)}</span>
             </>
           )}
         </NavLink>
@@ -105,22 +111,22 @@ function TabBar({ me }: { me: Me }) {
         me={me}
         className="grid"
         menuClassName="right-1 bottom-[calc(100%+14px)] w-[min(280px,calc(100vw-24px))]"
-        buttonClassName={tab}
+        buttonClassName={(open) => tab(open || onPreferences)}
       >
         {(open) => (
           <>
-            <TabIcon active={open}>
+            <TabIcon active={open || onPreferences}>
               <span
                 aria-hidden="true"
                 className={cx(
                   'grid size-[26px] place-items-center rounded-full border-2 bg-hl-1 font-display text-[0.8rem] font-extrabold text-on-hl',
-                  open ? 'border-bg' : 'border-current',
+                  open || onPreferences ? 'border-bg' : 'border-current',
                 )}
               >
                 {initial(me)}
               </span>
             </TabIcon>
-            <span className={tabLabel}>Account</span>
+            <span className={tabLabel}>{t('nav.account')}</span>
           </>
         )}
       </AccountMenu>

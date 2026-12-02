@@ -1,9 +1,10 @@
 /* The same checks as the server, so mistakes show without a round trip. The server decides. */
 import { MIN_AGE } from '../../api/errorText'
+import type { MessageKey } from '../../i18n/t'
 
 export type AuthMode = 'login' | 'signup'
 
-export const authTitle: Record<AuthMode, string> = { login: 'Welcome back', signup: 'Make your account' }
+export const authTitle: Record<AuthMode, MessageKey> = { login: 'auth.welcomeBack', signup: 'auth.makeAccount' }
 
 export type AuthDraft = {
   displayName: string

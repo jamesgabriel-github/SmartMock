@@ -6,16 +6,17 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 2 (2026-12-02).
-- **Next:** Milestone 3: preferences and app language. Not started.
+- **Last finished:** Milestone 3 (2026-12-02).
+- **Next:** Milestone 4: banks and the question editor. Not started.
+
 ## Milestones
 
 | # | Milestone | Status |
 | --- | --- | --- |
 | 1 | Project skeleton and design tokens | Done |
 | 2 | Database, accounts and the app shell | Done |
-| 3 | Preferences and app language | Next |
-| 4 | Banks and the question editor | |
+| 3 | Preferences and app language | Done |
+| 4 | Banks and the question editor | Next |
 | 5 | Basic mode generator (logic only) | |
 | 6 | Generate drafts from text, a web page or a file | |
 | 7 | Review drafts | |
@@ -54,6 +55,16 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 - Tests at the end: 51 .NET and 61 Vitest, all passing; lint and build clean. `dotnet test` says "No test is available" for the generator tests until Milestone 5.
 - Checked in headless Edge: sign up, refresh, log out, the phone panel (Escape, ×, tap outside, focus back), the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915, no sideways scrolling, light and dark. Not tried on a real phone.
 
+### Milestone 3
+
+- **API:** `GET` and `PUT /api/me/preferences`. No migration.
+- **Text:** all UI text is in `src/i18n/en.ts` and `tl.ts` (flat keys such as `nav.home`). Components call `useT()`, or `useLanguage()` for the language too. `translate(language, key)` gives one particular language. `LanguageProvider` takes the account's language when signed in, otherwise the switch's choice (`localStorage`) or the browser's, and sets `<html lang>`.
+- **Errors:** `errorCode(error, fields)` and `errorText(t, code)` in `src/api/errorText.ts`. Add each new code to both dictionaries as `errors.<code>`.
+- **React:** the Preferences page, **Preferences** in the account menu, `LanguageSwitch` on log in, sign up and the signed-out not-found page, `putJson`, and `src/api/preferences.ts`.
+- **Fixed:** the phone toast overlapped the tab bar, because the rule in `global.css` lost to a Tailwind utility.
+- Tests at the end: 65 .NET and 154 Vitest, all passing; lint and build clean.
+- Checked in headless Edge on a temporary database: Tagalog header and tab bar without a reload, another browser logging in to Tagalog, the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915 in both languages, the Tagalog header at 721px, no sideways scrolling at 360 to 561px. Not tried on a real phone.
+
 ## Decisions made while building
 
 Gab, 2026-12-02 (also written into `docs/05`, `docs/06` and `CLAUDE.md`):
@@ -62,6 +73,18 @@ Gab, 2026-12-02 (also written into `docs/05`, `docs/06` and `CLAUDE.md`):
 - "Keep me logged in" on the Log in tab, unticked by default: 14 days, renewing. Otherwise, and after sign-up, a session cookie.
 - In Development, cookies are Secure only when the request is HTTPS. Everywhere else, always.
 - The light-mode green, orange and red stay as they are, although some small text in them is below WCAG AA (recorded in `docs/05` section 7). Don't change them or raise it again, including in Milestone 14's page check.
+
+Gab, 2026-12-02, with the Milestone 3 plan:
+
+- A new account starts in English, even if the sign-up page was showing Tagalog. Sign-up sends no language; people change it in Preferences.
+
+Approved with the Milestone 3 plan:
+
+- A wrong language is `language_invalid` under `validation_failed`.
+- The phone start page's top bar has the language switch, with a 44px tap area that doesn't make the bar taller.
+- After log out, the signed-out pages go back to the switch's or browser's language.
+- The app changes language once the server has saved. If saving fails, a toast says so and nothing changes.
+- "SmartMock", "Tama! +1" and people's names are the same in both languages.
 
 Approved with the Milestone 2 plan:
 
@@ -72,7 +95,10 @@ Approved with the Milestone 2 plan:
 
 ## Notes for later milestones
 
-- **Milestone 3:** all UI text is still typed into components. Move it into `en.ts`, including `src/api/errorText.ts` and `authTitle`. Add Preferences to the account menu (`components/AppShell/AccountMenu.tsx`), the language switch on the signed-out pages, and `language` on `Me` is already sent.
+- **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
+- **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper.
+- **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
+- **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors and not found are new drafts.
 - **Milestone 7:** the drafts badge on Banks, header and tab bar.
 - **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.
 - **Milestone 14:** rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.

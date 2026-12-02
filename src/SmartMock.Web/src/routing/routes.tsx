@@ -4,6 +4,7 @@ import { AuthPage } from '../pages/Auth/AuthPage'
 import { BanksPage } from '../pages/Banks/BanksPage'
 import { HomePage } from '../pages/Home/HomePage'
 import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
+import { PreferencesPage } from '../pages/Preferences/PreferencesPage'
 import { ResultsPage } from '../pages/Results/ResultsPage'
 import { RequireSignedIn, RequireSignedOut } from './guards'
 
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
           { path: '/', element: <HomePage /> },
           { path: '/banks', element: <BanksPage /> },
           { path: '/results', element: <ResultsPage /> },
+          { path: '/preferences', element: <PreferencesPage /> },
         ],
       },
     ],

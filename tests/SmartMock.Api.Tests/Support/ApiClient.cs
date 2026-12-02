@@ -27,11 +27,17 @@ public sealed class ApiClient(WebApplicationFactory<Program> factory) : IDisposa
         return response;
     }
 
-    public async Task<HttpResponseMessage> PostAsync(string path, object? body = null, bool withToken = true)
+    public Task<HttpResponseMessage> PostAsync(string path, object? body = null, bool withToken = true) =>
+        SendAsync(HttpMethod.Post, path, body, withToken);
+
+    public Task<HttpResponseMessage> PutAsync(string path, object? body = null, bool withToken = true) =>
+        SendAsync(HttpMethod.Put, path, body, withToken);
+
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body, bool withToken)
     {
         if (withToken && _token is null) await RefreshTokenAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, path);
+        var request = new HttpRequestMessage(method, path);
         if (body is not null) request.Content = JsonContent.Create(body);
         if (withToken) request.Headers.Add("X-XSRF-TOKEN", _token);
         return await Http.SendAsync(request);

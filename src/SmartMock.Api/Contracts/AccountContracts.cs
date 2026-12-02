@@ -24,6 +24,14 @@ public sealed class LoginRequest
     public bool KeepLoggedIn { get; set; }
 }
 
+public sealed class PreferencesRequest
+{
+    /// <summary>en or tl.</summary>
+    public string? Language { get; set; }
+}
+
+public sealed record PreferencesResponse(string Language);
+
 /// <summary>The signed-in user. The birthdate isn't sent back; the menu shows the age.</summary>
 public sealed record MeResponse(Guid Id, string DisplayName, string FirstName, string Email, int Age, string Language)
 {

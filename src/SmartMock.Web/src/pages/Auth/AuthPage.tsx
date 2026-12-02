@@ -4,7 +4,9 @@ import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Button } from '../../components/Button'
 import { LogoIcon } from '../../components/icons'
+import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { PHONE, useMediaQuery } from '../../components/useMediaQuery'
+import { useT } from '../../i18n/languageContext'
 import { panelClosed } from '../../routing/paths'
 import { AuthForm } from './AuthForm'
 import { AuthSheet } from './AuthSheet'
@@ -52,8 +54,11 @@ export function AuthPage() {
 type FormProps = { mode: AuthMode; onModeChange: (mode: AuthMode) => void }
 
 function DesktopPage({ mode, onModeChange }: FormProps) {
+  const t = useT()
+
   return (
-    <main className="mx-auto grid min-h-svh max-w-[1060px] animate-view-in grid-cols-[1.15fr_1fr] items-center gap-14 py-12 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))] max-[880px]:gap-7">
+    <main className="relative mx-auto grid min-h-svh max-w-[1060px] animate-view-in grid-cols-[1.15fr_1fr] items-center gap-14 py-12 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))] max-[880px]:gap-7">
+      <LanguageSwitch className="absolute top-3 right-[max(16px,env(safe-area-inset-right,0px))]" />
       <div className="grid min-w-0 gap-[18px]">
         <div className="flex items-center gap-[9px] font-display text-[1.35rem] font-bold tracking-tight">
           <LogoIcon className="size-10" /> SmartMock
@@ -67,7 +72,7 @@ function DesktopPage({ mode, onModeChange }: FormProps) {
           mode={mode}
           onModeChange={onModeChange}
           className="gap-[15px] rounded-sheet border border-line p-7 shadow-float"
-          head={<h2>{authTitle[mode]}</h2>}
+          head={<h2>{t(authTitle[mode])}</h2>}
         />
       </div>
     </main>
@@ -83,12 +88,17 @@ type StartPageProps = FormProps & {
 /** The whole start page fits one screen. */
 function StartPage({ mode, panelOpen, onOpen, onClose, onModeChange }: StartPageProps) {
   const button = useRef<HTMLButtonElement>(null)
+  const t = useT()
 
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b border-line">
-        <div className="flex items-center gap-[9px] px-4 py-2 font-display text-[1.05rem] font-bold tracking-tight">
-          <LogoIcon /> SmartMock
+        <div className="flex items-center justify-between gap-3 py-2 pr-[max(8px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]">
+          <div className="flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight">
+            <LogoIcon /> SmartMock
+          </div>
+          {/* A 44px tap area that doesn't make the bar taller. */}
+          <LanguageSwitch className="-my-[7px]" />
         </div>
       </header>
       {/* Clipped sideways: the demo cards are drawn wider than a small phone before they're scaled down. */}
@@ -102,7 +112,7 @@ function StartPage({ mode, panelOpen, onOpen, onClose, onModeChange }: StartPage
       {/* Sticky, not fixed, so nothing stays hidden behind it once scrolled to the end. */}
       <div className="sticky bottom-0 z-[15] border-t border-line bg-bg/88 pt-3 pr-[max(16px,env(safe-area-inset-right,0px))] pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(16px,env(safe-area-inset-left,0px))] backdrop-blur-[10px]">
         <Button ref={button} variant="primary" size="big" className="w-full" aria-haspopup="dialog" onClick={onOpen}>
-          Log in or sign up
+          {t('auth.logInOrSignUp')}
         </Button>
       </div>
       {panelOpen && <AuthSheet mode={mode} onModeChange={onModeChange} onClose={onClose} returnFocusTo={button} />}

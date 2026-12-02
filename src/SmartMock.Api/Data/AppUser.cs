@@ -8,6 +8,9 @@ public class AppUser : IdentityUser<Guid>
     public const int DisplayNameMaxLength = 60;
     public const string DefaultLanguage = "en";
 
+    /// <summary>The app languages: English and Tagalog.</summary>
+    public static readonly IReadOnlyList<string> Languages = [DefaultLanguage, "tl"];
+
     public string DisplayName { get; set; } = "";
 
     public DateOnly Birthdate { get; set; }
