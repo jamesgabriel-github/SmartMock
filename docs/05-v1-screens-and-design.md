@@ -310,7 +310,8 @@ API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{i
 - **Explanation (optional)**, with the hint "Shown after the question in Practice mode and on the results page."
 - **Warning box:** "The answer changed. Check this explanation still fits; editing it clears the warning." It shows when the answer or items changed and the explanation hasn't been edited, or when the question is already flagged.
 - **Source:** the excerpt, read-only, for generated questions.
-- **Errors**, checked on the client and again on the server: "Write the question.", "Write the correct answer.", "Add at least 2 items.", "Pick True or False.", "A wrong option matches the answer."
+- **Errors**, checked on the client and again on the server: "Write the question.", "Keep the question under 1,000 characters.", "Write the correct answer.", "Add at least 2 items.", "Pick True or False.", "A wrong option matches the answer."
+  - A wrong option matches the answer when the two are the same apart from capitals, accents and extra spaces. Symbols count, so "-5" is a fine wrong option for "5", and "C++" for "C" (Gab, 2026-12-02).
 - **Save question** and **Cancel**.
 
 A new hand-written question is Ready. Editing keeps the question's status: a draft stays a draft until the user marks it Ready.

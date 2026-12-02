@@ -33,6 +33,12 @@ public sealed class ApiClient(WebApplicationFactory<Program> factory) : IDisposa
     public Task<HttpResponseMessage> PutAsync(string path, object? body = null, bool withToken = true) =>
         SendAsync(HttpMethod.Put, path, body, withToken);
 
+    public Task<HttpResponseMessage> PatchAsync(string path, object? body = null, bool withToken = true) =>
+        SendAsync(HttpMethod.Patch, path, body, withToken);
+
+    public Task<HttpResponseMessage> DeleteAsync(string path, bool withToken = true) =>
+        SendAsync(HttpMethod.Delete, path, null, withToken);
+
     private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body, bool withToken)
     {
         if (withToken && _token is null) await RefreshTokenAsync();

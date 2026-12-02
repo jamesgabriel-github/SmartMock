@@ -1,14 +1,35 @@
+/* Question banks (docs/05 section 5.3). The share-code box joins the New bank form in Milestone 10. */
+import { useBanks } from '../../api/banks'
 import { EmptyState } from '../../components/EmptyState'
+import { LoadError } from '../../components/LoadError'
 import { useT } from '../../i18n/languageContext'
+import { BankCard } from './BankCard'
+import { NewBankForm } from './NewBankForm'
 
-/* A placeholder until Milestone 4. */
 export function BanksPage() {
   const t = useT()
+  const banks = useBanks()
 
   return (
-    <div className="grid gap-[22px]">
-      <h1>{t('banks.title')}</h1>
-      <EmptyState>{t('banks.placeholder')}</EmptyState>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-[22px]">
+      <div>
+        <h1>{t('banks.title')}</h1>
+        <p className="mt-1.5 text-muted">{t('banks.sub')}</p>
+      </div>
+      <NewBankForm />
+      {banks.data ? (
+        banks.data.length === 0 ? (
+          <EmptyState>{t('banks.empty')}</EmptyState>
+        ) : (
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(310px,100%),1fr))] gap-4">
+            {banks.data.map((bank, index) => (
+              <BankCard key={bank.id} bank={bank} index={index} />
+            ))}
+          </ul>
+        )
+      ) : (
+        banks.isError && <LoadError onRetry={() => void banks.refetch()} />
+      )}
     </div>
   )
 }

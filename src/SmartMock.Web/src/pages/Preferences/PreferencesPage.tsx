@@ -1,8 +1,7 @@
 /* Preferences (docs/05 section 5.13). The only one in version 1 is the app language. */
 import { useId } from 'react'
-import { ApiError } from '../../api/client'
-import { errorCode, errorText } from '../../api/errorText'
 import { usePreferences, useSaveLanguage } from '../../api/preferences'
+import { useErrorToast } from '../../api/useErrorToast'
 import { cx } from '../../components/cx'
 import { CheckIcon } from '../../components/icons'
 import { useToast } from '../../components/toastContext'
@@ -14,6 +13,7 @@ export function PreferencesPage() {
   usePreferences()
   const save = useSaveLanguage()
   const toast = useToast()
+  const showError = useErrorToast()
   const headingId = useId()
   const groupName = useId()
 
@@ -22,11 +22,7 @@ export function PreferencesPage() {
     save.mutate(next, {
       // In the new language, which the page isn't showing yet.
       onSuccess: () => toast(translate(next, 'preferences.saved')),
-      onError: (error) => {
-        // A 401 goes to log in, which says enough.
-        if (error instanceof ApiError && error.status === 401) return
-        toast(errorText(t, errorCode(error, ['language'])))
-      },
+      onError: (error) => showError(error, ['language']),
     })
   }
 

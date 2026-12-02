@@ -20,4 +20,16 @@ public static class ErrorCodes
     public const string LoginFailed = "login_failed";
     public const string LockedOut = "locked_out";
     public const string LanguageInvalid = "language_invalid";
+
+    public const string BankNameRequired = "bank_name_required";
+    public const string BankNameTooLong = "bank_name_too_long";
+    public const string FormatInvalid = "format_invalid";
+    public const string PromptRequired = "prompt_required";
+    public const string PromptTooLong = "prompt_too_long";
+    public const string AnswerRequired = "answer_required";
+    public const string ItemsTooFew = "items_too_few";
+    public const string TrueFalseRequired = "true_false_required";
+    public const string TooManyWrongOptions = "too_many_wrong_options";
+    public const string WrongOptionMatchesAnswer = "wrong_option_matches_answer";
+    public const string StatusInvalid = "status_invalid";
 }

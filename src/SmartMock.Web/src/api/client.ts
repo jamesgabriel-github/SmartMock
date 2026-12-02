@@ -49,6 +49,14 @@ export function putJson<T = void>(path: string, body?: unknown) {
   return send('PUT', path, body) as Promise<T>
 }
 
+export function patchJson<T = void>(path: string, body?: unknown) {
+  return send('PATCH', path, body) as Promise<T>
+}
+
+export function deleteJson(path: string) {
+  return send('DELETE', path) as Promise<void>
+}
+
 function readCookie(name: string): string | null {
   const cookie = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))
   return cookie ? decodeURIComponent(cookie.slice(name.length + 1)) : null

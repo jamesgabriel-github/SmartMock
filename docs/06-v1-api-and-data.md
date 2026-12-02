@@ -342,11 +342,12 @@ Auth column: **User** = signed in, **Anyone** = works signed out too. All POST, 
 - **`BankDetail`:** `BankSummary` plus `share: { code, url, since, expiresAt, copiesCount } | null`. `share` is null, and `isShared` false, when sharing is off or its time is up. `code` is the 8 characters without the dash; the client shows it as `XXXX-XXXX`. `url` is built from `App:PublicBaseUrl` + `/s/` + code, for the share panel's Copy link.
 - **`QuestionInput`:** `{ format, prompt, answer, items, wrongOptions, acceptedAnswers, explanation }`. The server checks:
   - `prompt_required`
+  - `prompt_too_long` (over 1,000 characters)
   - `answer_required` (objective)
   - `items_too_few` (enumeration, fewer than 2 after dropping blanks)
   - `true_false_required`
   - `too_many_wrong_options` (more than 3)
-  - `wrong_option_matches_answer` (normalized)
+  - `wrong_option_matches_answer` (the same apart from capitals, accents and extra spaces; symbols count, so `-5` may be a wrong option for `5`. Gab, 2026-12-02)
   - `format_invalid`
 
   Blank wrong options, items and alternates are dropped. Fields that don't belong to the format are cleared.
@@ -529,6 +530,7 @@ English text for `en.ts`. `{n}` and similar are variables. Every code also needs
 | `bank_name_too_long` | 400 | Use a name under 100 characters. |
 | `format_invalid` | 400 | Pick a question format. |
 | `prompt_required` | 400 | Write the question. |
+| `prompt_too_long` | 400 | Keep the question under 1,000 characters. |
 | `answer_required` | 400 | Write the correct answer. |
 | `items_too_few` | 400 | Add at least 2 items. |
 | `true_false_required` | 400 | Pick True or False. |

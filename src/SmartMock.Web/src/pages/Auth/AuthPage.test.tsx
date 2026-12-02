@@ -198,7 +198,9 @@ describe('the phone start page', () => {
     close(dialog)
 
     await waitFor(() => expect(panel()).not.toBeInTheDocument())
-    expect(await startButton()).toHaveFocus()
+    const opener = await startButton()
+    // Focus goes back just after the panel leaves the page.
+    await waitFor(() => expect(opener).toHaveFocus())
     expect(document.documentElement.style.overflow).toBe('')
   })
 

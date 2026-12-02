@@ -24,6 +24,7 @@
   --bad-soft: #fde4e5;
   --flame: #ff7a1a;
   --ring-track: rgba(20, 23, 58, 0.12);
+  --ring-track-on-hl: rgba(20, 23, 58, 0.16);
   --backdrop: rgba(12, 14, 34, 0.5);
   --hl: var(--hl-0);
   --accent-edge: color-mix(in srgb, var(--accent) 55%, #000);
@@ -152,6 +153,7 @@
 
   --animate-view-in: view-in 0.35s var(--ease);
   --animate-pop: pop 0.25s var(--ease);
+  --animate-pop-in: pop-in 0.45s var(--ease) both;
   --animate-toast-in: toast-in 0.35s var(--ease);
   --animate-float: float 6s ease-in-out infinite;
 }

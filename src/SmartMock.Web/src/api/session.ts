@@ -43,8 +43,14 @@ function endSession(client: QueryClient, by: SignedOutBy) {
   client.setQueryData(meKey, null)
 }
 
+/** Asking again won't change a 4xx answer. Anything else gets one more try. */
+function retry(failures: number, error: Error) {
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false
+  return failures < 1
+}
+
 export function createQueryClient() {
-  const client = new QueryClient()
+  const client = new QueryClient({ defaultOptions: { queries: { retry } } })
   setUnauthorizedHandler(() => {
     // Only news if we thought someone was signed in.
     if (client.getQueryData(meKey)) endSession(client, 'expired')

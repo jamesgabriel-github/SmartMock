@@ -6,6 +6,7 @@ import { vi } from 'vitest'
 import App from '../App'
 import { createQueryClient, type Me } from '../api/session'
 import { routes } from '../routing/routes'
+import { bankReply, type BankStore } from './banks'
 
 export const ana: Me = {
   id: '3f0c8e8a-0000-0000-0000-000000000001',
@@ -25,10 +26,18 @@ export const problem = (status: number, code?: string, errors?: Record<string, s
   body: { status, code, errors },
 })
 
-/** Replaces fetch. Signing in and out changes what GET /api/me answers, and saving the language is
-    remembered, as the real API does. */
-export function fakeApi({ signedIn = false, language = 'en' as Me['language'], replies = {} as Record<string, Reply> } = {}) {
-  const api = { signedIn, language, replies, calls: [] as Call[] }
+/** Replaces fetch. Signing in and out changes what GET /api/me answers, and the language, banks and
+    questions are remembered, as the real API does. */
+export function fakeApi({
+  signedIn = false,
+  language = 'en' as Me['language'],
+  replies = {} as Record<string, Reply>,
+  banks = [] as BankStore['banks'],
+  questions = [] as BankStore['questions'],
+} = {}) {
+  // Copies, so a test that renames a bank doesn’t rename it for the next one.
+  const store: BankStore = { banks: banks.map((b) => ({ ...b })), questions: questions.map((q) => ({ ...q })) }
+  const api = { signedIn, language, replies, store, calls: [] as Call[] }
   const me = (): Me => ({ ...ana, language: api.language })
   let token = 0
 
@@ -57,7 +66,7 @@ export function fakeApi({ signedIn = false, language = 'en' as Me['language'], r
         api.language = (body as { language: Me['language'] }).language
         reply = { status: 200, body: { language: api.language } }
       } else {
-        reply = problem(404, 'not_found')
+        reply = (api.signedIn ? bankReply(store, method, path, body) : null) ?? problem(404, 'not_found')
       }
     }
 

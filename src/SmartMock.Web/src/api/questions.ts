@@ -1,0 +1,59 @@
+/* Questions (docs/06 section 5.2), kept under ["questions", bankId, filter]. */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { bankChanged, questionsKey } from './banks'
+import { deleteJson, getJson, postJson, putJson } from './client'
+
+export type QuestionFormat = 'objective' | 'enumeration' | 'trueFalse'
+
+export type QuestionInput = {
+  format: QuestionFormat
+  prompt: string
+  answer: string
+  items: string[]
+  wrongOptions: string[]
+  acceptedAnswers: string[]
+  explanation: string
+}
+
+export type Question = Omit<QuestionInput, 'explanation'> & {
+  id: number
+  bankId: number
+  explanation: string | null
+  checkExplanation: boolean
+  status: 'draft' | 'ready'
+  origin: 'manual' | 'basic'
+  rule: string | null
+  score: number | null
+  language: 'en' | 'fil' | null
+  sourceExcerpt: string | null
+  createdAt: string
+  updatedAt: string
+  canBeMultipleChoice: boolean
+}
+
+export function useQuestions(bankId: number) {
+  return useQuery({
+    queryKey: [...questionsKey(bankId), 'all'],
+    queryFn: ({ signal }) => getJson<Question[]>(`/api/banks/${bankId}/questions`, signal),
+  })
+}
+
+/** Saves a new question, or the one with this id. */
+export function useSaveQuestion(bankId: number, id?: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: QuestionInput) =>
+      id === undefined
+        ? postJson<Question>(`/api/banks/${bankId}/questions`, input)
+        : putJson<Question>(`/api/questions/${id}`, input),
+    onSettled: () => bankChanged(client, bankId),
+  })
+}
+
+export function useDeleteQuestion(bankId: number, id: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => deleteJson(`/api/questions/${id}`),
+    onSettled: () => bankChanged(client, bankId),
+  })
+}

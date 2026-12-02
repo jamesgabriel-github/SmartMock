@@ -74,6 +74,10 @@ CLAUDE.md
 PROGRESS.md                     Where the build stands, for starting a new session
 SmartMock.slnx                  Solution file
 src/SmartMock.Api/              ASP.NET Core API; serves the built React app in production
+  Controllers/, Contracts/      Endpoints, and one input class per request body
+  Data/                         Entities, AppDbContext, OwnedBy (a user's own rows) and Migrations/
+  Questions/                    Rules for questions: validation, answer comparison, check_explanation
+  Auth/, Config/, Errors/       Sign-in helpers, options classes, and error codes with problem details
 src/SmartMock.Generation/       Basic mode generator and text cleaning; pure C#, no web or database code
 src/SmartMock.Web/              React app
   public/fonts/                 Self-hosted fonts and their OFL-*.txt licenses

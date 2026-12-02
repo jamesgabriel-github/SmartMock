@@ -10,6 +10,10 @@ public static class ApiProblems
     public static ObjectResult Result(HttpContext context, int status, string code) =>
         Create(context, status, new Dictionary<string, object?> { ["code"] = code });
 
+    /// <summary>404 not_found: also the answer for another user's row.</summary>
+    public static ObjectResult NotFound(HttpContext context) =>
+        Result(context, StatusCodes.Status404NotFound, ErrorCodes.NotFound);
+
     /// <summary>400 validation_failed, with a map of field name to codes.</summary>
     public static ObjectResult ValidationFailed(HttpContext context, IReadOnlyDictionary<string, string[]> errors) =>
         Create(context, StatusCodes.Status400BadRequest, new Dictionary<string, object?>

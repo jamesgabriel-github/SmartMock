@@ -7,7 +7,8 @@ import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { useT } from '../../i18n/languageContext'
 import { panelClosed } from '../../routing/paths'
 
-function NotFound({ signedIn }: { signedIn: boolean }) {
+/** Also shown inside a page, for another user's bank or one that's gone. */
+export function NotFound({ signedIn }: { signedIn: boolean }) {
   const navigate = useNavigate()
   const t = useT()
 

@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 3 (2026-12-02).
-- **Next:** Milestone 4: banks and the question editor. Not started.
+- **Last finished:** Milestone 4 (2026-12-02).
+- **Next:** Milestone 5: basic mode generator (logic only). Not started.
 
 ## Milestones
 
@@ -16,8 +16,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 1 | Project skeleton and design tokens | Done |
 | 2 | Database, accounts and the app shell | Done |
 | 3 | Preferences and app language | Done |
-| 4 | Banks and the question editor | Next |
-| 5 | Basic mode generator (logic only) | |
+| 4 | Banks and the question editor | Done |
+| 5 | Basic mode generator (logic only) | Next |
 | 6 | Generate drafts from text, a web page or a file | |
 | 7 | Review drafts | |
 | 8 | Taking tests and results | |
@@ -32,7 +32,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 - .NET SDK 10.0.404, Node 24.11.1, `dotnet-ef` 10.0.5 (older than the EF packages, so it prints a warning; `dotnet tool update --global dotnet-ef` clears it).
 - PostgreSQL 18.4 runs as a Windows service. `psql` isn't on PATH; it's in `C:\Program Files\PostgreSQL\18\bin\`.
-- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts` migration and no accounts.
+- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts` and `BanksAndQuestions` migrations applied.
 - `npm test` fails with "Vitest failed to find the runner" when the path starts with a lowercase `d:`. Use `D:\`. (A `root` setting in `vite.config.ts` didn't fix it.)
 - No Docker and no Python.
 
@@ -65,7 +65,30 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 - Tests at the end: 65 .NET and 154 Vitest, all passing; lint and build clean.
 - Checked in headless Edge on a temporary database: Tagalog header and tab bar without a reload, another browser logging in to Tagalog, the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915 in both languages, the Tagalog header at 721px, no sideways scrolling at 360 to 561px. Not tried on a real phone.
 
+### Milestone 4
+
+- **Database:** tables `banks` (all of `docs/06`, share columns unused until Milestone 10) and `questions` (no `source_id` yet). Enums are stored as their camelCase text through `Data/EnumTextConverter`.
+- **API:** every endpoint in `docs/06` section 5.2, including `?status=`, `PATCH .../status` and `mark-all-ready`. `bestPercent` is null, `isShared` false and `share` null until their milestones.
+- **Helpers to reuse:** `db.Banks.OwnedBy(userId)` and `db.Questions.OwnedBy(userId)` (`Data/Ownership.cs`), `ApiProblems.NotFound`, and the rules in `Questions/` (`QuestionValidator`, `AnswerText`, `ExplanationCheck`, `InputText`).
+- **API tests:** `Support/Banks.cs` signs users up and makes banks and questions.
+- **React:** Question banks (`pages/Banks/`) and the bank page with the question editor (`pages/Bank/`, route `/banks/:bankId`), `api/banks.ts`, `api/questions.ts`, `useErrorToast`, and `Crumb`, `Count`, `Excerpt` and `LoadError`. A 4xx answer isn't retried. `src/test/banks.ts` is the pretend banks API.
+- **Fixed:** a Milestone 2 test checked focus a moment too early and sometimes failed (`AuthPage.test.tsx`).
+- Tests at the end: 125 .NET and 271 Vitest, all passing; lint and build clean.
+- Checked in headless Edge on a temporary database: the milestone's check list, and no sideways scrolling or clipped cards at 360, 390, 412, 721 and 1280px in both languages, light and dark. Not tried on a real phone.
+
 ## Decisions made while building
+
+Gab, 2026-12-02, with the Milestone 4 plan (the last two also written into `docs/05` and `docs/06`):
+
+- No "Take a test" button on bank cards or the bank band until Milestone 8.
+- A question over 1,000 characters is `prompt_too_long`.
+- A wrong option matches the answer only if they're the same apart from capitals, accents and extra spaces. Symbols count.
+
+Approved with the Milestone 4 plan:
+
+- All of section 5.2's endpoints are built now, so Milestone 7 is screen work only.
+- Until Milestone 6, an empty bank reads "No questions yet. Write one."
+- One draft, and deleting a bank with one question, have their own singular wording.
 
 Gab, 2026-12-02 (also written into `docs/05`, `docs/06` and `CLAUDE.md`):
 
@@ -96,9 +119,13 @@ Approved with the Milestone 2 plan:
 ## Notes for later milestones
 
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
+- **Milestone 6:** add `questions.source_id` with the `sources` table. The bank page gets its tabs with Generate drafts, and the empty bank gets its full sentence from `docs/05` 5.4 back.
+- **Milestone 7:** the filter, draft styling, Mark ready, Back to draft, Mark all, and the rule-and-score pill. Their endpoints already exist.
+- **Milestone 8:** add Take a test to the bank cards and the bank band, and fill `bestPercent`. Ask Gab how identification grading treats `-5` and `5`: `docs/06` 4.2 removes punctuation, so they'd grade as the same answer, although the editor lets one be a wrong option for the other.
 - **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper.
+- **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
-- **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors and not found are new drafts.
+- **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
 - **Milestone 7:** the drafts badge on Banks, header and tab bar.
 - **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.
 - **Milestone 14:** rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.

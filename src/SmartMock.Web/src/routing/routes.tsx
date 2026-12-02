@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router'
 import { AppShell } from '../components/AppShell/AppShell'
 import { AuthPage } from '../pages/Auth/AuthPage'
+import { BankPage } from '../pages/Bank/BankPage'
 import { BanksPage } from '../pages/Banks/BanksPage'
 import { HomePage } from '../pages/Home/HomePage'
 import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/banks', element: <BanksPage /> },
+          { path: '/banks/:bankId', element: <BankPage /> },
           { path: '/results', element: <ResultsPage /> },
           { path: '/preferences', element: <PreferencesPage /> },
         ],

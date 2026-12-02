@@ -25,7 +25,10 @@ export function InlineConfirm({ question, confirmLabel, cancelLabel, onConfirm, 
       aria-labelledby={questionId}
       className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-bad-soft px-3 py-2 text-[0.88rem] font-medium text-ink"
     >
-      <span id={questionId}>{question}</span>
+      {/* A bank name in the question can be one very long word. */}
+      <span id={questionId} className="min-w-0 wrap-anywhere">
+        {question}
+      </span>
       <div className="flex items-center gap-2">
         <Button variant="danger" size="sm" onClick={onConfirm}>
           {confirmLabel}
