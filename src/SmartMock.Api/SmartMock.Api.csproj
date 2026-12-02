@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SpaRoot>$(MSBuildThisFileDirectory)../SmartMock.Web/</SpaRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartMock.Generation\SmartMock.Generation.csproj" />
+  </ItemGroup>
+
+  <!-- dotnet publish builds the React app and puts it in wwwroot. dotnet build never runs npm. -->
+  <Target Name="PublishReactApp" AfterTargets="ComputeFilesToPublish">
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm ci" Condition="!Exists('$(SpaRoot)node_modules')" />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build" />
+    <ItemGroup>
+      <SpaFile Include="$(SpaRoot)dist/**/*" />
+      <ResolvedFileToPublish Include="@(SpaFile->'%(FullPath)')">
+        <RelativePath>wwwroot/%(SpaFile.RecursiveDir)%(SpaFile.Filename)%(SpaFile.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+</Project>

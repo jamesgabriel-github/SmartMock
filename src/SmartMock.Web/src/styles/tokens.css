@@ -1,0 +1,155 @@
+/* Design tokens from docs/05 section 2. Components use these, never raw hex values. */
+:root {
+  --bg: #eef1f8;
+  --surface: #ffffff;
+  --sunk: #e4e8f3;
+  --ink: #14173a;
+  --muted: #5d6285;
+  --line: #d5daea;
+  --accent: #3347ff;
+  --accent-soft: #e3e6ff;
+  --on-accent: #ffffff;
+  --hl-0: #ffd93d;
+  --hl-1: #ff9bcb;
+  --hl-2: #7be8b0;
+  --hl-3: #8ccbff;
+  --hl-4: #ffb366;
+  --on-hl: #14173a;
+  --on-ink: #ffffff;
+  --good: #0e9f55;
+  --good-soft: #dcf5e7;
+  --warn: #a86400;
+  --warn-soft: #fff0d6;
+  --bad: #db333a;
+  --bad-soft: #fde4e5;
+  --flame: #ff7a1a;
+  --ring-track: rgba(20, 23, 58, 0.12);
+  --hl: var(--hl-0);
+  --accent-edge: color-mix(in srgb, var(--accent) 55%, #000);
+  --shadow-sm: 0 1px 2px rgba(20, 23, 58, 0.06), 0 2px 8px rgba(20, 23, 58, 0.05);
+  --shadow: 0 2px 4px rgba(20, 23, 58, 0.05), 0 12px 32px rgba(20, 23, 58, 0.09);
+  --f-display: 'Unbounded', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --f-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --r: 14px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The app follows the device. The [data-theme] selectors are kept so a switch can be added later.
+   The two dark blocks must stay identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0c0e22;
+    --surface: #161937;
+    --sunk: #1f2349;
+    --ink: #eef0ff;
+    --muted: #a3a8d0;
+    --line: #2c3163;
+    --accent: #8a97ff;
+    --accent-soft: #262c68;
+    --on-accent: #0c0e22;
+    --hl-0: #f7cf33;
+    --hl-1: #f28cbf;
+    --hl-2: #5fd99c;
+    --hl-3: #74baf5;
+    --hl-4: #f5a45a;
+    --on-hl: #14173a;
+    --on-ink: #ffffff;
+    --good: #3ddc8a;
+    --good-soft: #123222;
+    --warn: #f5b041;
+    --warn-soft: #352810;
+    --bad: #ff6b70;
+    --bad-soft: #3c1a22;
+    --ring-track: rgba(238, 240, 255, 0.14);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0c0e22;
+  --surface: #161937;
+  --sunk: #1f2349;
+  --ink: #eef0ff;
+  --muted: #a3a8d0;
+  --line: #2c3163;
+  --accent: #8a97ff;
+  --accent-soft: #262c68;
+  --on-accent: #0c0e22;
+  --hl-0: #f7cf33;
+  --hl-1: #f28cbf;
+  --hl-2: #5fd99c;
+  --hl-3: #74baf5;
+  --hl-4: #f5a45a;
+  --on-hl: #14173a;
+  --on-ink: #ffffff;
+  --good: #3ddc8a;
+  --good-soft: #123222;
+  --warn: #f5b041;
+  --warn-soft: #352810;
+  --bad: #ff6b70;
+  --bad-soft: #3c1a22;
+  --ring-track: rgba(238, 240, 255, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+/* A bank's highlighter: anything inside a hue-N wrapper uses var(--hl). */
+.hue-0 { --hl: var(--hl-0); }
+.hue-1 { --hl: var(--hl-1); }
+.hue-2 { --hl: var(--hl-2); }
+.hue-3 { --hl: var(--hl-3); }
+.hue-4 { --hl: var(--hl-4); }
+
+/* Tailwind: bg-surface, text-ink, border-line and so on. Tailwind's own palette is switched off. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-hl: var(--hl);
+  --color-hl-0: var(--hl-0);
+  --color-hl-1: var(--hl-1);
+  --color-hl-2: var(--hl-2);
+  --color-hl-3: var(--hl-3);
+  --color-hl-4: var(--hl-4);
+  --color-on-hl: var(--on-hl);
+  --color-on-ink: var(--on-ink);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-flame: var(--flame);
+  --color-ring-track: var(--ring-track);
+
+  --font-display: var(--f-display);
+  --font-body: var(--f-body);
+  --font-mono: var(--f-mono);
+
+  --radius-card: var(--r);
+  --radius-input: 10px;
+  --radius-sheet: 22px;
+
+  --shadow-raised: var(--shadow-sm);
+  --shadow-float: var(--shadow);
+  --shadow-edge: 0 3px 0 var(--accent-edge);
+  --shadow-edge-hover: 0 4px 0 var(--accent-edge);
+  --shadow-edge-press: 0 1px 0 var(--accent-edge);
+
+  --ease-soft: var(--ease);
+
+  --animate-view-in: view-in 0.35s var(--ease);
+  --animate-pop: pop 0.25s var(--ease);
+  --animate-toast-in: toast-in 0.35s var(--ease);
+}

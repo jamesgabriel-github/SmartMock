@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SmartMock.Api/SmartMock.Api.csproj" />
+    <Project Path="src/SmartMock.Generation/SmartMock.Generation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SmartMock.Api.Tests/SmartMock.Api.Tests.csproj" />
+    <Project Path="tests/SmartMock.Generation.Tests/SmartMock.Generation.Tests.csproj" />
+  </Folder>
+</Solution>

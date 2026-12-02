@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "notes": [
+    "Data for SmartMock's basic mode (rule-based, no AI) question generator.",
+    "Spec: https://claude.ai/artifact/8eVie83Hsprt6Q2D4aAP5c",
+    "Word lists are starting lists, written by hand. Filipino lists are untested.",
+    "commonWordsFile is not included yet: pick a word-frequency list with a license that allows shipping it, keep the top ~5,000 words, one per line."
+  ],
+
+  "filters": {
+    "minWords": 5,
+    "maxWords": 40
+  },
+
+  "scoring": {
+    "weights": {
+      "definition": 1.0,
+      "called": 0.95,
+      "alsoKnownAs": 0.9,
+      "acronym": 0.9,
+      "who": 0.85,
+      "yearQuestion": 0.85,
+      "enumeration": 0.8,
+      "date": 0.75,
+      "year": 0.7,
+      "listItem": 0.7,
+      "person": 0.65,
+      "name": 0.6,
+      "title": 0.6,
+      "number": 0.6,
+      "keyTermBase": 0.4,
+      "keyTermPerUse": 0.05,
+      "keyTermMax": 0.6
+    },
+    "penalties": {
+      "pronounReplaced": 0.9,
+      "refersBack": 0.7,
+      "negative": 0.6,
+      "identificationOnly": 0.9
+    },
+    "minScore": 0.4,
+    "maxPerSentence": 1,
+    "defaultQuestionCount": 10
+  },
+
+  "distractors": {
+    "needed": 3,
+    "yearOffsets": [-2, 3, -5, 6, 1, -1],
+    "numberFactors": [0.5, 1.5, 2, 3],
+    "fallback": "identificationOnly"
+  },
+
+  "grading": {
+    "typoAllowance": { "minLength": 6, "maxDistance": 1 },
+    "spellingSwaps": [["tion", "syon"], ["ph", "f"], ["th", "t"], ["c", "k"], ["z", "s"], ["y", "i"]],
+    "spellingSwapsNote": "Apply in this order to both the typed and the saved answer, after lowercasing and removing accents, spaces and punctuation."
+  },
+
+  "questionTypes": {
+    "firstVersion": ["multipleChoice", "identification", "enumeration", "trueFalse"],
+    "later": ["matching"]
+  },
+
+  "languages": {
+    "en": {
+      "markers": ["the", "of", "is", "are", "was", "were", "a", "an", "to", "in", "and"],
+
+      "abbreviations": ["Mr.", "Mrs.", "Ms.", "Dr.", "St.", "Jr.", "Sr.", "e.g.", "i.e.", "etc.", "vs.", "U.S.", "Inc.", "Gen.", "Sen.", "Pres.", "Prof.", "No.", "Fig."],
+
+      "linkingWords": ["However", "In addition", "Also", "Therefore", "For example", "Moreover", "Furthermore", "In fact", "Thus", "As a result", "Meanwhile", "Finally", "Additionally", "Consequently", "On the other hand", "In other words"],
+
+      "pronouns": {
+        "replaceWithTopic": ["It"],
+        "replaceWithPerson": ["He", "She"],
+        "skip": ["This", "These", "That", "Those", "They", "Its", "Their", "Them"]
+      },
+
+      "demonstratives": ["this", "that", "these", "those"],
+      "negations": ["not", "never", "no", "none", "neither", "nor"],
+
+      "sentenceStarters": ["The", "A", "An", "Under", "During", "In", "On", "At", "However", "After", "Before", "Since", "When", "While", "This", "These", "That", "Those", "It", "Its", "Their", "Many", "Most", "Some", "For", "From", "By", "With", "As", "Although", "Because", "If", "Also", "Then", "Today"],
+
+      "articles": ["the", "a", "an"],
+      "keyTermMarkers": ["the", "a", "an", "its", "their"],
+
+      "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+
+      "numberWords": { "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10 },
+      "numberUnits": ["thousand", "million", "billion", "trillion", "percent", "%"],
+
+      "titleNouns": ["novel", "book", "poem", "song", "film", "movie", "painting", "play", "album", "law", "newspaper", "magazine", "series", "opera", "epic"],
+      "nonPersonNameWords": ["Treaty", "War", "Republic", "University", "College", "School", "Department", "Act", "Church", "Party", "Kingdom", "Empire", "States", "Union", "Society", "Company", "Corporation", "Language", "Revolution", "Philippines", "City", "Province", "River", "Mountain", "Island", "Islands", "Ocean", "Sea", "Bank", "Agency", "Commission", "Council", "Court", "Code", "Movement", "Program"],
+      "nameConnectors": ["of", "de", "del", "y", "the"],
+      "acronymConnectors": ["of", "and", "for", "the", "on", "in"],
+
+      "patterns": {
+        "definitionVerbs": ["is", "are", "was", "were"],
+        "definitionPhrases": ["refers to", "is defined as", "means", "is a term for"],
+        "calledPhrases": ["called", "known as", "termed", "referred to as", "named"],
+        "alsoKnownAs": ["also known as", "also called", "known as"],
+        "enumerationVerbs": ["are", "include", "includes", "were", "consist of", "consists of"],
+        "yearPrepositions": ["in", "on", "since", "by", "until"]
+      },
+
+      "templates": {
+        "definitionTerm": "What term refers to {definition}?",
+        "definitionTermVerb": "What term {phrase} {definition}?",
+        "definitionName": "What {verb} {definition}?",
+        "called": "What {verb} {subject} {calledPhrase}?",
+        "alsoKnownAs": "What is also known as {alias}?",
+        "acronym": "What does {acronym} stand for?",
+        "who": "Who {rest}?",
+        "yearQuestion": "In what year {verb} {subject} {rest}?",
+        "enumeration": "Enumerate the {topic}.",
+        "trueFalseLabel": "True or false",
+        "blank": "_____"
+      },
+
+      "stopwords": ["a", "about", "above", "after", "again", "against", "all", "also", "am", "an", "and", "any", "are", "as", "at", "be", "because", "been", "before", "being", "below", "between", "both", "but", "by", "can", "could", "did", "do", "does", "doing", "down", "during", "each", "either", "even", "every", "few", "for", "from", "further", "had", "has", "have", "having", "he", "her", "here", "hers", "herself", "him", "himself", "his", "how", "however", "i", "if", "in", "into", "is", "it", "its", "itself", "just", "least", "less", "like", "made", "main", "mainly", "make", "makes", "many", "may", "me", "might", "more", "most", "much", "must", "my", "myself", "neither", "no", "nor", "not", "now", "of", "off", "often", "on", "once", "one", "only", "or", "other", "our", "ours", "ourselves", "out", "over", "own", "same", "she", "should", "since", "so", "some", "such", "than", "that", "the", "their", "theirs", "them", "themselves", "then", "there", "these", "they", "this", "those", "through", "thus", "to", "too", "under", "until", "up", "upon", "us", "used", "very", "was", "we", "were", "what", "when", "where", "whether", "which", "while", "who", "whom", "whose", "why", "will", "with", "within", "without", "would", "yet", "you", "your", "yours", "yourself", "first", "two", "three", "four", "five", "known", "called", "take", "takes", "way", "part", "parts", "type", "types", "kind", "new", "different", "use"],
+
+      "commonWordsFile": "common-words-en.txt",
+      "commonWordsStandIn": ["plants", "plant", "energy", "light", "cells", "cell", "data", "people", "water", "world", "country", "time", "year", "years", "life", "work", "money", "process"]
+    },
+
+    "fil": {
+      "markers": ["ang", "ng", "mga", "sa", "ay", "na", "si", "ni", "kay", "nang", "ito", "noong"],
+
+      "abbreviations": ["Gng.", "G.", "Bb.", "Dr.", "Sto.", "Sta.", "atbp.", "Hal.", "blg."],
+
+      "linkingWords": ["Gayunpaman", "Ngunit", "Subalit", "Bukod dito", "Bukod pa rito", "Dagdag pa rito", "Samakatuwid", "Dahil dito", "Kaya", "Halimbawa", "Sa madaling salita", "Sa kabilang banda", "Sa huli", "Isa pa", "Gayundin"],
+
+      "pronouns": {
+        "replaceWithTopic": ["Ito"],
+        "replaceWithPerson": ["Siya"],
+        "skip": ["Iyon", "Iyan", "Sila", "Ang mga ito", "Dito", "Doon", "Diyan", "Nito", "Niya", "Nila"]
+      },
+
+      "demonstratives": ["ito", "iyon", "iyan", "nito", "niyon", "niyan"],
+      "negations": ["hindi", "wala", "huwag", "di"],
+
+      "sentenceStarters": ["Ang", "Ang mga", "Si", "Sina", "Sa", "Noong", "Ito", "Ayon", "Dahil", "Kung", "Kapag", "Habang", "Pagkatapos", "Bago", "Mula", "Ngayon"],
+
+      "articles": ["ang", "ang mga", "isang"],
+      "keyTermMarkers": ["ang", "ng", "sa", "mga"],
+      "personMarkers": ["si", "ni", "kay", "sina", "nina", "kina"],
+
+      "months": ["Enero", "Pebrero", "Marso", "Abril", "Mayo", "Hunyo", "Hulyo", "Agosto", "Setyembre", "Oktubre", "Nobyembre", "Disyembre"],
+      "dateForms": ["{month} {day}, {year}", "ika-{day} ng {month}, {year}", "noong {year}"],
+
+      "numberWords": { "isa": 1, "dalawa": 2, "tatlo": 3, "apat": 4, "lima": 5, "anim": 6, "pito": 7, "walo": 8, "siyam": 9, "sampu": 10 },
+      "numberWordsLinked": { "dalawang": 2, "tatlong": 3, "apat na": 4, "limang": 5, "anim na": 6, "pitong": 7, "walong": 8, "siyam na": 9, "sampung": 10 },
+      "numberUnits": ["libo", "milyon", "bilyon", "porsiyento", "%"],
+
+      "titleNouns": ["nobela", "nobelang", "aklat", "aklat na", "tula", "tulang", "awit", "awiting", "pelikula", "pelikulang", "pinta", "dula", "dulang", "batas", "pahayagan", "epiko", "epikong"],
+      "acronymConnectors": ["sa", "ng", "ang", "at", "para sa", "of", "and", "for", "the"],
+
+      "patterns": {
+        "definition": "Ang {term} ay (isang|ang) {definition}",
+        "tinatawagNa": ["Tinatawag na {term} ang {definition}", "Ang {definition} ay tinatawag na {term}"],
+        "angTawagSa": "{term} ang tawag sa {definition}",
+        "kilalaBilang": "Ang {term}, na kilala rin bilang {alias}, {rest}",
+        "ibigSabihin": "Ang ibig sabihin ng {term} ay {meaning}",
+        "sino": ["Si {person} ang {rest}", "Si {person} ay ang {rest}"],
+        "kailan": "{verbFirstSentence} noong {dateOrYear}",
+        "enumeration": "Ang {topic} ay ang {a}, {b}, at {c}",
+        "verbFirstExcludes": ["Ang", "Si", "Sina", "Sa", "Noong", "Ito"]
+      },
+
+      "templates": {
+        "definitionTerm": "Ano ang tawag sa {definition}?",
+        "alsoKnownAs": "Ano ang kilala rin bilang {alias}?",
+        "acronym": "Ano ang ibig sabihin ng {acronym}?",
+        "meaning": "Ano ang ibig sabihin ng {term}?",
+        "who": "Sino ang {rest}?",
+        "yearQuestion": "Sa anong taon {rest}?",
+        "dateQuestion": "Kailan {rest}?",
+        "enumeration": "Isa-isahin ang {topic}.",
+        "trueFalseLabel": "Tama o Mali",
+        "blank": "_____"
+      },
+
+      "stopwords": ["ang", "ang mga", "ng", "nang", "mga", "sa", "si", "ni", "kay", "sina", "nina", "kina", "ay", "at", "na", "o", "pero", "ngunit", "subalit", "kung", "kapag", "dahil", "sapagkat", "upang", "para", "ito", "iyan", "iyon", "nito", "niyan", "niyon", "dito", "diyan", "doon", "siya", "sila", "kami", "tayo", "kayo", "ako", "ikaw", "ka", "ko", "mo", "niya", "nila", "natin", "namin", "ninyo", "akin", "iyo", "kanya", "kanila", "atin", "amin", "inyo", "may", "mayroon", "wala", "hindi", "oo", "rin", "din", "lang", "lamang", "pa", "ba", "po", "ho", "man", "naman", "kaya", "muna", "lahat", "bawat", "iba", "isa", "ilan", "marami", "mas", "pinaka", "tulad", "gaya", "ayon", "tungkol", "mula", "hanggang", "noon", "ngayon", "kailan", "saan", "sino", "ano", "bakit", "paano", "alin", "isang", "ilang", "rito", "roon", "daw", "raw", "pala", "kasi", "habang", "bago", "pagkatapos"],
+
+      "stopwordsNote": "Hand-written starting list. spaCy's Tagalog stop-word list (MIT license) is a fuller alternative."
+    }
+  }
+}

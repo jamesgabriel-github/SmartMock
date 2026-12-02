@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+publish/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# The React build copied into the API
+src/SmartMock.Api/wwwroot/
+
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+
+# Secrets and local settings
+.env
+.env.*
+appsettings.*.local.json
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

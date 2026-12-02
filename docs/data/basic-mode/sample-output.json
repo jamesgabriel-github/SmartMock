@@ -1,0 +1,563 @@
+{
+    "biology": {
+        "request": {
+            "text": "Photosynthesis is the process by which green plants convert sunlight into chemical energy. It takes place mainly in the chloroplasts of leaf cells. The green pigment that absorbs light is called chlorophyll. During photosynthesis, plants take in carbon dioxide and release oxygen. The mitochondria, also known as the powerhouse of the cell, produce energy through cellular respiration. The three main parts of a plant cell are the cell wall, the cell membrane, and the nucleus. However, animal cells do not have a cell wall.",
+            "mode": "basic",
+            "language": "en",
+            "count": 10,
+            "formats": [
+                "objective",
+                "enumeration",
+                "trueFalse"
+            ],
+            "sourceId": null
+        },
+        "result": {
+            "mode": "basic",
+            "questions": [
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What is the process by which green plants convert sunlight into chemical energy?",
+                    "answer": "Photosynthesis",
+                    "acceptedAnswers": [
+                        "Photosynthesis"
+                    ],
+                    "options": [
+                        "chlorophyll",
+                        "mitochondria",
+                        "nucleus"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 0,
+                        "sentence": "Photosynthesis is the process by which green plants convert sunlight into chemical energy.",
+                        "rewritten": null
+                    },
+                    "rule": "definition",
+                    "score": 1,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "Photosynthesis takes place mainly in the _____ of leaf cells.",
+                    "answer": "chloroplasts",
+                    "acceptedAnswers": [
+                        "chloroplasts",
+                        "chloroplast"
+                    ],
+                    "options": [
+                        "chlorophyll",
+                        "mitochondria",
+                        "nucleus"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 1,
+                        "sentence": "It takes place mainly in the chloroplasts of leaf cells.",
+                        "rewritten": "Photosynthesis takes place mainly in the chloroplasts of leaf cells."
+                    },
+                    "rule": "keyTerm",
+                    "score": 0.41,
+                    "notes": [
+                        "'It' -> 'Photosynthesis'"
+                    ],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What is the green pigment that absorbs light called?",
+                    "answer": "chlorophyll",
+                    "acceptedAnswers": [
+                        "chlorophyll",
+                        "chlorophylls"
+                    ],
+                    "options": [
+                        "photosynthesis",
+                        "mitochondria",
+                        "nucleus"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 2,
+                        "sentence": "The green pigment that absorbs light is called chlorophyll.",
+                        "rewritten": null
+                    },
+                    "rule": "called",
+                    "score": 0.95,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What is also known as the powerhouse of the cell?",
+                    "answer": "mitochondria",
+                    "acceptedAnswers": [
+                        "mitochondria"
+                    ],
+                    "options": [
+                        "photosynthesis",
+                        "chlorophyll",
+                        "nucleus"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 4,
+                        "sentence": "The mitochondria, also known as the powerhouse of the cell, produce energy through cellular respiration.",
+                        "rewritten": null
+                    },
+                    "rule": "alsoKnownAs",
+                    "score": 0.9,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "enumeration",
+                    "language": "en",
+                    "prompt": "Enumerate the three main parts of a plant cell.",
+                    "answer": "cell wall; cell membrane; nucleus",
+                    "acceptedAnswers": [
+                        "cell wall",
+                        "cell membrane",
+                        "nucleus"
+                    ],
+                    "options": [],
+                    "canBeMultipleChoice": false,
+                    "items": [
+                        "cell wall",
+                        "cell membrane",
+                        "nucleus"
+                    ],
+                    "source": {
+                        "sentenceIndex": 5,
+                        "sentence": "The three main parts of a plant cell are the cell wall, the cell membrane, and the nucleus.",
+                        "rewritten": null
+                    },
+                    "rule": "enumeration",
+                    "score": 0.8,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                }
+            ],
+            "skipped": [
+                {
+                    "sentenceIndex": 3,
+                    "sentence": "During photosynthesis, plants take in carbon dioxide and release oxygen.",
+                    "reason": "duplicateAnswer"
+                },
+                {
+                    "sentenceIndex": 6,
+                    "sentence": "However, animal cells do not have a cell wall.",
+                    "reason": "lowScore"
+                }
+            ],
+            "stats": {
+                "sentences": 7,
+                "candidates": 13,
+                "milliseconds": 3.23
+            }
+        }
+    },
+    "history": {
+        "request": {
+            "text": "The Philippines declared independence from Spain on June 12, 1898. Emilio Aguinaldo became the first President of the Philippines in 1899. The Treaty of Paris ended the Spanish-American War in 1898. Under this treaty, Spain sold the Philippines to the United States for 20 million dollars. José Rizal wrote the novel Noli Me Tangere, which was published in 1887. The Katipunan was a revolutionary society founded by Andres Bonifacio in 1892.",
+            "mode": "basic",
+            "language": "en",
+            "count": 10,
+            "formats": [
+                "objective",
+                "enumeration",
+                "trueFalse"
+            ],
+            "sourceId": null
+        },
+        "result": {
+            "mode": "basic",
+            "questions": [
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "The Philippines declared independence from Spain on _____.",
+                    "answer": "June 12, 1898",
+                    "acceptedAnswers": [
+                        "June 12, 1898",
+                        "12 June 1898",
+                        "June 12 1898"
+                    ],
+                    "options": [
+                        "June 12, 1896",
+                        "June 12, 1901",
+                        "June 12, 1893"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 0,
+                        "sentence": "The Philippines declared independence from Spain on June 12, 1898.",
+                        "rewritten": null
+                    },
+                    "rule": "date",
+                    "score": 0.75,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "Who became the first President of the Philippines in 1899?",
+                    "answer": "Emilio Aguinaldo",
+                    "acceptedAnswers": [
+                        "Emilio Aguinaldo"
+                    ],
+                    "options": [],
+                    "canBeMultipleChoice": false,
+                    "source": {
+                        "sentenceIndex": 1,
+                        "sentence": "Emilio Aguinaldo became the first President of the Philippines in 1899.",
+                        "rewritten": null
+                    },
+                    "rule": "who",
+                    "score": 0.77,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "The Treaty of Paris ended the Spanish-American War in _____.",
+                    "answer": "1898",
+                    "acceptedAnswers": [
+                        "1898"
+                    ],
+                    "options": [
+                        "1899",
+                        "1887",
+                        "1892"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 2,
+                        "sentence": "The Treaty of Paris ended the Spanish-American War in 1898.",
+                        "rewritten": null
+                    },
+                    "rule": "year",
+                    "score": 0.7,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "trueFalse",
+                    "language": "en",
+                    "prompt": "The Treaty of Paris ended the Spanish-American War in 1899.",
+                    "answer": "False",
+                    "acceptedAnswers": [
+                        "False"
+                    ],
+                    "options": [],
+                    "canBeMultipleChoice": false,
+                    "source": {
+                        "sentenceIndex": 2,
+                        "sentence": "The Treaty of Paris ended the Spanish-American War in 1898.",
+                        "rewritten": null
+                    },
+                    "rule": "trueFalse",
+                    "score": 0.63,
+                    "notes": [
+                        "made from the year question; '1898' swapped for '1899'"
+                    ],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "Under the Treaty of Paris, Spain sold the Philippines to the United States for _____ dollars.",
+                    "answer": "20 million",
+                    "acceptedAnswers": [
+                        "20 million",
+                        "20,000,000"
+                    ],
+                    "options": [
+                        "10 million",
+                        "30 million",
+                        "40 million"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 3,
+                        "sentence": "Under this treaty, Spain sold the Philippines to the United States for 20 million dollars.",
+                        "rewritten": "Under the Treaty of Paris, Spain sold the Philippines to the United States for 20 million dollars."
+                    },
+                    "rule": "number",
+                    "score": 0.6,
+                    "notes": [
+                        "'this treaty' -> 'the Treaty of Paris'"
+                    ],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "Who wrote the novel Noli Me Tangere, which was published in 1887?",
+                    "answer": "José Rizal",
+                    "acceptedAnswers": [
+                        "José Rizal",
+                        "Jose Rizal"
+                    ],
+                    "options": [],
+                    "canBeMultipleChoice": false,
+                    "source": {
+                        "sentenceIndex": 4,
+                        "sentence": "José Rizal wrote the novel Noli Me Tangere, which was published in 1887.",
+                        "rewritten": null
+                    },
+                    "rule": "who",
+                    "score": 0.77,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What was a revolutionary society founded by Andres Bonifacio in 1892?",
+                    "answer": "Katipunan",
+                    "acceptedAnswers": [
+                        "Katipunan"
+                    ],
+                    "options": [
+                        "Philippines",
+                        "Spain",
+                        "President"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 5,
+                        "sentence": "The Katipunan was a revolutionary society founded by Andres Bonifacio in 1892.",
+                        "rewritten": null
+                    },
+                    "rule": "definition",
+                    "score": 1,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                }
+            ],
+            "skipped": [],
+            "stats": {
+                "sentences": 6,
+                "candidates": 25,
+                "milliseconds": 2.08
+            }
+        }
+    },
+    "it": {
+        "request": {
+            "text": "A database is an organized collection of data stored electronically. Structured Query Language (SQL) is used to manage data in relational databases. A primary key is a column that uniquely identifies each row in a table. The process of organizing data to reduce redundancy is known as normalization. MySQL was first released in 1995. HTTP refers to the protocol used to transfer web pages between servers and browsers. This makes it the foundation of the web.",
+            "mode": "basic",
+            "language": "en",
+            "count": 10,
+            "formats": [
+                "objective",
+                "enumeration",
+                "trueFalse"
+            ],
+            "sourceId": null
+        },
+        "result": {
+            "mode": "basic",
+            "questions": [
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What term refers to an organized collection of data stored electronically?",
+                    "answer": "database",
+                    "acceptedAnswers": [
+                        "database",
+                        "databases"
+                    ],
+                    "options": [
+                        "normalization",
+                        "primary key",
+                        "column"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 0,
+                        "sentence": "A database is an organized collection of data stored electronically.",
+                        "rewritten": null
+                    },
+                    "rule": "definition",
+                    "score": 1,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What does SQL stand for?",
+                    "answer": "Structured Query Language",
+                    "acceptedAnswers": [
+                        "Structured Query Language",
+                        "SQL"
+                    ],
+                    "options": [],
+                    "canBeMultipleChoice": false,
+                    "source": {
+                        "sentenceIndex": 1,
+                        "sentence": "Structured Query Language (SQL) is used to manage data in relational databases.",
+                        "rewritten": null
+                    },
+                    "rule": "acronym",
+                    "score": 0.81,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What term refers to a column that uniquely identifies each row in a table?",
+                    "answer": "primary key",
+                    "acceptedAnswers": [
+                        "primary key"
+                    ],
+                    "options": [
+                        "database",
+                        "normalization",
+                        "organized collection"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 2,
+                        "sentence": "A primary key is a column that uniquely identifies each row in a table.",
+                        "rewritten": null
+                    },
+                    "rule": "definition",
+                    "score": 1,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What is the process of organizing data to reduce redundancy known as?",
+                    "answer": "normalization",
+                    "acceptedAnswers": [
+                        "normalization"
+                    ],
+                    "options": [
+                        "database",
+                        "primary key",
+                        "column"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 3,
+                        "sentence": "The process of organizing data to reduce redundancy is known as normalization.",
+                        "rewritten": null
+                    },
+                    "rule": "called",
+                    "score": 0.95,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "In what year was MySQL first released?",
+                    "answer": "1995",
+                    "acceptedAnswers": [
+                        "1995"
+                    ],
+                    "options": [
+                        "1993",
+                        "1998",
+                        "1990"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 4,
+                        "sentence": "MySQL was first released in 1995.",
+                        "rewritten": null
+                    },
+                    "rule": "yearQuestion",
+                    "score": 0.85,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                },
+                {
+                    "format": "objective",
+                    "language": "en",
+                    "prompt": "What term refers to the protocol used to transfer web pages between servers and browsers?",
+                    "answer": "HTTP",
+                    "acceptedAnswers": [
+                        "HTTP"
+                    ],
+                    "options": [
+                        "SQL",
+                        "MySQL",
+                        "Structured Query Language"
+                    ],
+                    "canBeMultipleChoice": true,
+                    "source": {
+                        "sentenceIndex": 5,
+                        "sentence": "HTTP refers to the protocol used to transfer web pages between servers and browsers.",
+                        "rewritten": null
+                    },
+                    "rule": "definition",
+                    "score": 1,
+                    "notes": [],
+                    "origin": "basic",
+                    "explanation": null,
+                    "difficulty": null
+                }
+            ],
+            "skipped": [
+                {
+                    "sentenceIndex": 6,
+                    "sentence": "This makes it the foundation of the web.",
+                    "reason": "pointsBack"
+                }
+            ],
+            "stats": {
+                "sentences": 7,
+                "candidates": 15,
+                "milliseconds": 0.99
+            }
+        }
+    }
+}

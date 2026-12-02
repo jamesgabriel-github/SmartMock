@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartmock.local/schemas/generation.schema.json",
+  "title": "SmartMock question generation",
+  "description": "Request and result of generating draft questions from text. Basic mode (rules) and Smart Mock (AI) both return this same result, so the rest of the app never needs to know which one ran.",
+
+  "$defs": {
+    "GenerationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "mode"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "description": "Cleaned text from a paragraph, page or file chunk." },
+        "mode": { "enum": ["basic", "smart"], "description": "basic = rule-based, no AI. smart = Smart Mock (AI)." },
+        "language": { "enum": ["auto", "en", "fil"], "default": "auto", "description": "auto picks the language per sentence." },
+        "count": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+        "formats": {
+          "type": "array",
+          "items": { "enum": ["objective", "enumeration", "trueFalse"] },
+          "default": ["objective", "enumeration", "trueFalse"]
+        },
+        "sourceId": { "type": ["integer", "null"], "description": "The sources table row this text came from, if any." }
+      }
+    },
+
+    "GenerationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "questions", "skipped", "stats"],
+      "properties": {
+        "mode": { "enum": ["basic", "smart"] },
+        "questions": { "type": "array", "items": { "$ref": "#/$defs/GeneratedQuestion" } },
+        "skipped": {
+          "type": "array",
+          "description": "Sentences that could not become questions, shown to the user so nothing is silently lost.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sentenceIndex", "sentence", "reason"],
+            "properties": {
+              "sentenceIndex": { "type": "integer", "minimum": 0 },
+              "sentence": { "type": "string" },
+              "reason": { "enum": ["tooShort", "tooLong", "isQuestion", "pointsBack", "lowScore", "noFact", "duplicateAnswer"] }
+            }
+          }
+        },
+        "stats": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sentences", "candidates", "milliseconds"],
+          "properties": {
+            "sentences": { "type": "integer", "minimum": 0 },
+            "candidates": { "type": "integer", "minimum": 0 },
+            "milliseconds": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+
+    "GeneratedQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "language", "prompt", "answer", "acceptedAnswers", "options", "canBeMultipleChoice", "source", "rule", "score", "origin"],
+      "properties": {
+        "format": {
+          "enum": ["objective", "enumeration", "trueFalse"],
+          "description": "objective = one answer, runs as multiple choice or identification. enumeration = list every item. trueFalse = a statement to judge."
+        },
+        "language": { "enum": ["en", "fil"] },
+        "prompt": { "type": "string", "description": "Question text. For trueFalse, the statement alone; the app shows the label (True or false / Tama o Mali) from the rules file. Blanks are written as _____." },
+        "answer": { "type": "string", "description": "Correct answer. For enumeration, items joined with '; '. For trueFalse, 'True' or 'False'." },
+        "acceptedAnswers": { "type": "array", "items": { "type": "string" }, "description": "Alternates for identification grading, the answer included." },
+        "options": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Wrong options only: exactly 3, or empty when no 3 good ones exist.",
+          "anyOf": [{ "maxItems": 0 }, { "minItems": 3, "maxItems": 3 }]
+        },
+        "canBeMultipleChoice": { "type": "boolean", "description": "True when options holds 3 wrong options." },
+        "items": { "type": "array", "items": { "type": "string" }, "description": "Enumeration only: each expected item, any order." },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sentenceIndex", "sentence"],
+          "properties": {
+            "sentenceIndex": { "type": "integer", "minimum": 0 },
+            "sentence": { "type": "string", "description": "The sentence as written in the text." },
+            "rewritten": { "type": ["string", "null"], "description": "The sentence after fixes such as 'It' replaced by the topic, if any." }
+          }
+        },
+        "rule": {
+          "type": "string",
+          "description": "Which rule made it, e.g. definition, called, alsoKnownAs, acronym, who, yearQuestion, enumeration, date, year, listItem, name, person, title, number, keyTerm, trueFalse. Smart Mock uses 'ai'."
+        },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "notes": { "type": "array", "items": { "type": "string" }, "description": "Fixes applied, shown to the user when editing." },
+        "origin": { "enum": ["basic", "smart"] },
+        "explanation": { "type": ["string", "null"], "description": "Optional. Basic mode leaves it empty; Smart Mock can fill it." },
+        "difficulty": { "enum": ["easy", "medium", "hard", null], "description": "Optional. Basic mode leaves it null." }
+      }
+    }
+  },
+
+  "oneOf": [
+    { "$ref": "#/$defs/GenerationRequest" },
+    { "$ref": "#/$defs/GenerationResult" }
+  ]
+}

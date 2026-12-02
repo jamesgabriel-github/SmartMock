@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["questions"],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["format", "prompt", "answer", "acceptedAnswers", "options", "items", "sourceQuote", "explanation", "difficulty"],
+        "properties": {
+          "format": { "type": "string", "enum": ["objective", "enumeration", "trueFalse"] },
+          "prompt": { "type": "string" },
+          "answer": { "type": "string" },
+          "acceptedAnswers": { "type": "array", "items": { "type": "string" } },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "items": { "type": "array", "items": { "type": "string" } },
+          "sourceQuote": { "type": "string" },
+          "explanation": { "type": "string" },
+          "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] }
+        }
+      }
+    }
+  }
+}
