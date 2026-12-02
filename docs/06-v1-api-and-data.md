@@ -313,7 +313,7 @@ Auth column: **User** = signed in, **Anyone** = works signed out too. All POST, 
 | `GET /api/health` | Anyone | | `{ "status": "ok" }` |
 | `GET /api/auth/antiforgery` | Anyone | | 204, sets the `XSRF-TOKEN` cookie |
 | `POST /api/auth/register` | Anyone | `{ displayName, email, password, birthdate }` (`yyyy-MM-dd`) | 201 `Me`, and signs in. Errors: `email_invalid`, `email_taken`, `password_too_short`, `name_required`, `name_too_long`, `birthdate_required`, `birthdate_invalid`, `too_young` |
-| `POST /api/auth/login` | Anyone | `{ email, password }` | 200 `Me`. Errors: 401 `login_failed`, 423 `locked_out` |
+| `POST /api/auth/login` | Anyone | `{ email, password, keepLoggedIn }` | 200 `Me`. Errors: 401 `login_failed`, 423 `locked_out`. With `keepLoggedIn` true the cookie lasts 14 days, renewing with use; otherwise, and after register, it's a session cookie (Gab, 2026-12-02). |
 | `POST /api/auth/logout` | User | | 204 |
 | `GET /api/me` | User | | `Me` |
 | `GET /api/me/preferences` | User | | `{ language }` |

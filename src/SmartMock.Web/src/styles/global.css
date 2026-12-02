@@ -94,3 +94,45 @@
     resize: vertical;
   }
 }
+
+@layer components {
+  /* A hand-drawn-looking highlighter stroke behind text. */
+  mark.highlight {
+    background: linear-gradient(100deg, transparent 2%, var(--hl) 4%, var(--hl) 96%, transparent 98%);
+    color: var(--on-hl);
+    padding: 0 0.18em;
+    border-radius: 0.2em 0.5em 0.3em 0.45em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* The phone panel for log in and sign up: a modal <dialog> attached to the bottom. */
+  .sheet-dialog {
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    width: 100%;
+    max-width: 100%;
+    max-height: min(92dvh, calc(100dvh - 24px));
+    overflow: visible;
+  }
+
+  .sheet-dialog[open] {
+    display: flex;
+    animation: sheet-in 0.3s var(--ease);
+  }
+
+  .sheet-dialog::backdrop {
+    background: var(--backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: fade-in 0.2s ease-out;
+  }
+
+  /* On phones a toast sits above the tab bar. */
+  body:has([data-tabbar]) [data-toast] {
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}

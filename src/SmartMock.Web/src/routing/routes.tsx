@@ -1,0 +1,39 @@
+import type { RouteObject } from 'react-router'
+import { AppShell } from '../components/AppShell/AppShell'
+import { AuthPage } from '../pages/Auth/AuthPage'
+import { BanksPage } from '../pages/Banks/BanksPage'
+import { HomePage } from '../pages/Home/HomePage'
+import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
+import { ResultsPage } from '../pages/Results/ResultsPage'
+import { RequireSignedIn, RequireSignedOut } from './guards'
+
+/* The routes in docs/05 section 4. The others arrive with their screens. */
+export const routes: RouteObject[] = [
+  {
+    element: <RequireSignedIn />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/banks', element: <BanksPage /> },
+          { path: '/results', element: <ResultsPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireSignedOut />,
+    children: [
+      // One page for both paths, so switching tabs doesn't rebuild it (or the phone panel).
+      {
+        element: <AuthPage />,
+        children: [
+          { path: '/login', element: null },
+          { path: '/signup', element: null },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+]

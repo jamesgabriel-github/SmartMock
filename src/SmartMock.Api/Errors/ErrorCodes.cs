@@ -1,0 +1,22 @@
+namespace SmartMock.Api.Errors;
+
+/// <summary>Codes from docs/06 section 8. Add each one with the endpoint that first returns it.</summary>
+public static class ErrorCodes
+{
+    public const string ValidationFailed = "validation_failed";
+    public const string NotFound = "not_found";
+    public const string AntiforgeryFailed = "antiforgery_failed";
+    public const string RateLimited = "rate_limited";
+    public const string ServerError = "server_error";
+
+    public const string EmailInvalid = "email_invalid";
+    public const string EmailTaken = "email_taken";
+    public const string PasswordTooShort = "password_too_short";
+    public const string NameRequired = "name_required";
+    public const string NameTooLong = "name_too_long";
+    public const string BirthdateRequired = "birthdate_required";
+    public const string BirthdateInvalid = "birthdate_invalid";
+    public const string TooYoung = "too_young";
+    public const string LoginFailed = "login_failed";
+    public const string LockedOut = "locked_out";
+}

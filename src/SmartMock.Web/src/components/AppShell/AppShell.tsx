@@ -1,0 +1,154 @@
+/* The signed-in shell (docs/05 section 4): a header with the navigation on desktop,
+   and a bottom tab bar on phones. */
+import type { ComponentType, ReactNode } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useMe, type Me } from '../../api/session'
+import { cx } from '../cx'
+import { BanksIcon, HomeIcon, LogoIcon, ResultsIcon } from '../icons'
+import { PHONE, useMediaQuery } from '../useMediaQuery'
+import { AccountMenu } from './AccountMenu'
+
+const pages: ReadonlyArray<{ to: string; label: string; Icon: ComponentType<{ className?: string }> }> = [
+  { to: '/', label: 'Home', Icon: HomeIcon },
+  { to: '/banks', label: 'Banks', Icon: BanksIcon },
+  { to: '/results', label: 'Results', Icon: ResultsIcon },
+]
+
+const initial = (me: Me) => Array.from(me.displayName)[0]?.toUpperCase() ?? ''
+
+function Header({ me, phone }: { me: Me; phone: boolean }) {
+  return (
+    <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-line bg-bg/85 backdrop-blur-[10px]">
+      <div className="mx-auto flex max-w-[1040px] items-center gap-[18px] py-2.5 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]">
+        <Link to="/" aria-label="SmartMock home" className="flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight">
+          <LogoIcon />
+          <span className="min-[721px]:max-[880px]:hidden">SmartMock</span>
+        </Link>
+        {!phone && (
+          <nav aria-label="Main" className="flex gap-1">
+            {pages.map(({ to, label, Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  cx(
+                    'flex items-center gap-2 rounded-full px-4 py-[9px] text-[0.95rem] font-bold transition-[background-color,color] duration-150 ease-soft max-[880px]:px-[13px]',
+                    isActive ? 'bg-ink text-bg' : 'text-muted hover:bg-sunk hover:text-ink',
+                  )
+                }
+              >
+                <Icon />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        )}
+        <span className="flex-1" />
+        {!phone && (
+          <AccountMenu
+            me={me}
+            menuClassName="top-[46px] right-0 w-[260px]"
+            buttonClassName={() =>
+              'grid size-9 cursor-pointer place-items-center rounded-full border-2 border-ink bg-hl-1 font-display font-extrabold text-on-hl'
+            }
+          >
+            {() => initial(me)}
+          </AccountMenu>
+        )}
+      </div>
+    </header>
+  )
+}
+
+const tab = (active: boolean) =>
+  cx(
+    'grid min-h-14 w-full cursor-pointer justify-items-center gap-1 pt-1 pb-0.5 font-bold',
+    active ? 'text-ink' : 'text-muted',
+  )
+
+function TabIcon({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cx(
+        'grid h-8 w-14 place-items-center rounded-full transition-[background-color,color] duration-200 ease-soft',
+        active && 'bg-ink text-bg',
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+const tabLabel = 'text-[0.72rem] leading-tight'
+
+function TabBar({ me }: { me: Me }) {
+  return (
+    <nav
+      aria-label="Main"
+      data-tabbar
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 items-end border-t border-line bg-surface pt-1.5 pr-[max(4px,env(safe-area-inset-right,0px))] pb-[calc(6px+env(safe-area-inset-bottom,0px))] pl-[max(4px,env(safe-area-inset-left,0px))] shadow-float"
+    >
+      {pages.map(({ to, label, Icon }) => (
+        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => tab(isActive)}>
+          {({ isActive }) => (
+            <>
+              <TabIcon active={isActive}>
+                <Icon className="size-[23px]" />
+              </TabIcon>
+              <span className={tabLabel}>{label}</span>
+            </>
+          )}
+        </NavLink>
+      ))}
+      <AccountMenu
+        me={me}
+        className="grid"
+        menuClassName="right-1 bottom-[calc(100%+14px)] w-[min(280px,calc(100vw-24px))]"
+        buttonClassName={tab}
+      >
+        {(open) => (
+          <>
+            <TabIcon active={open}>
+              <span
+                aria-hidden="true"
+                className={cx(
+                  'grid size-[26px] place-items-center rounded-full border-2 bg-hl-1 font-display text-[0.8rem] font-extrabold text-on-hl',
+                  open ? 'border-bg' : 'border-current',
+                )}
+              >
+                {initial(me)}
+              </span>
+            </TabIcon>
+            <span className={tabLabel}>Account</span>
+          </>
+        )}
+      </AccountMenu>
+    </nav>
+  )
+}
+
+export function AppShell({ children }: { children?: ReactNode }) {
+  const me = useMe().data
+  const phone = useMediaQuery(PHONE)
+  const { pathname } = useLocation()
+  if (!me) return null
+
+  return (
+    <>
+      <Header me={me} phone={phone} />
+      <main
+        className={cx(
+          'mx-auto max-w-[1040px] pt-7 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]',
+          // Room for the tab bar, so nothing hides behind it.
+          phone ? 'pb-[calc(100px+env(safe-area-inset-bottom,0px))]' : 'pb-[90px]',
+        )}
+      >
+        <div key={pathname} className="animate-view-in">
+          {children ?? <Outlet />}
+        </div>
+      </main>
+      {phone && <TabBar me={me} />}
+    </>
+  )
+}

@@ -2,7 +2,7 @@
 
 SmartMock is a web app for students and reviewers who learn by testing themselves. Write your own questions or generate editable drafts from notes, files or web pages, then take mock tests in Practice or Exam mode, with voice support. Share a bank with a short code so classmates can practice too. Available in English and Tagalog.
 
-> **Status (2 December 2026):** version 1 is being built one milestone at a time, following the [build guide](docs/04-build-guide-claude-code.md). Milestone 1 (the project skeleton) is done. There's no database yet, so the database steps below start working in Milestone 2.
+> **Status (2 December 2026):** version 1 is being built one milestone at a time, following the [build guide](docs/04-build-guide-claude-code.md). Milestones 1 (the project skeleton) and 2 (database, accounts and the app shell) are done.
 
 ## What version 1 does
 
@@ -61,11 +61,11 @@ Run these from the project root.
    cd src/SmartMock.Web
    npm install
    ```
-3. From Milestone 2 on, save your local database connection in .NET user secrets, so it never goes into Git. Replace `<your password>` with your PostgreSQL password:
+3. Save your local database connection in .NET user secrets, so it never goes into Git. Replace `<your password>` with your PostgreSQL password:
    ```
    dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=smartmock;Username=postgres;Password=<your password>" --project src/SmartMock.Api
    ```
-4. From Milestone 2 on, create the database and its tables:
+4. Create the database and its tables (run this again after pulling new migrations):
    ```
    dotnet ef database update --project src/SmartMock.Api
    ```
@@ -92,6 +92,10 @@ dotnet test
 cd src/SmartMock.Web && npm test
 cd src/SmartMock.Web && npm run lint
 ```
+
+- `dotnet test` needs PostgreSQL running and the connection saved in step 3. The API tests make their own `smartmock_test_...` database and delete it afterward, so your data isn't touched. If a run is stopped halfway, delete the leftover database in pgAdmin.
+- Stop a running API before `dotnet build` or `dotnet test`, because Windows locks its files.
+- If `npm test` says "Vitest failed to find the runner", the terminal's path starts with a lowercase `d:`. Run `cd D:\SmartMock\src\SmartMock.Web` (capital D) and try again.
 
 ### Build for production
 

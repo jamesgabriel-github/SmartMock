@@ -1,0 +1,73 @@
+/* The whole app against a pretend API. */
+import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter } from 'react-router'
+import { vi } from 'vitest'
+import App from '../App'
+import { createQueryClient, type Me } from '../api/session'
+import { routes } from '../routing/routes'
+
+export const ana: Me = {
+  id: '3f0c8e8a-0000-0000-0000-000000000001',
+  displayName: 'Ana Reyes',
+  firstName: 'Ana',
+  email: 'ana@example.com',
+  age: 18,
+  language: 'en',
+}
+
+type Reply = { status: number; body?: unknown }
+
+export type Call = { method: string; path: string; headers: Record<string, string>; body: unknown }
+
+export const problem = (status: number, code?: string, errors?: Record<string, string[]>): Reply => ({
+  status,
+  body: { status, code, errors },
+})
+
+/** Replaces fetch. Signing in and out changes what GET /api/me answers, as the real API does. */
+export function fakeApi({ signedIn = false, replies = {} as Record<string, Reply> } = {}) {
+  const api = { signedIn, replies, calls: [] as Call[] }
+  let token = 0
+
+  vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
+    const method = init.method ?? 'GET'
+    const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined
+    api.calls.push({ method, path, headers: (init.headers ?? {}) as Record<string, string>, body })
+
+    const key = `${method} ${path}`
+    let reply = api.replies[key]
+    if (!reply) {
+      if (key === 'GET /api/auth/antiforgery') {
+        document.cookie = `XSRF-TOKEN=token-${++token}; path=/`
+        reply = { status: 204 }
+      } else if (key === 'GET /api/me') {
+        reply = api.signedIn ? { status: 200, body: ana } : { status: 401 }
+      } else if (key === 'POST /api/auth/login' || key === 'POST /api/auth/register') {
+        api.signedIn = true
+        reply = { status: 200, body: ana }
+      } else if (key === 'POST /api/auth/logout') {
+        api.signedIn = false
+        reply = { status: 204 }
+      } else {
+        reply = problem(404, 'not_found')
+      }
+    }
+
+    const content = reply.body === undefined ? null : JSON.stringify(reply.body)
+    return new Response(content, { status: reply.status })
+  })
+
+  return api
+}
+
+export function renderApp(path: string, state?: unknown) {
+  const client = createQueryClient()
+  const url = new URL(path, 'http://localhost')
+  const router = createMemoryRouter(routes, {
+    initialEntries: [{ pathname: url.pathname, search: url.search, state }],
+  })
+  const user = userEvent.setup()
+  render(<App client={client} appRouter={router} />)
+  return { user, router, client }
+}

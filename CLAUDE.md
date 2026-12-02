@@ -71,18 +71,21 @@ If the docs disagree, this file wins, then `05` and `06`, then `docs/README.md`,
 ```
 README.md                       What SmartMock is and how to run it (Gab, 2026-12-02)
 CLAUDE.md
+PROGRESS.md                     Where the build stands, for starting a new session
 SmartMock.slnx                  Solution file
 src/SmartMock.Api/              ASP.NET Core API; serves the built React app in production
 src/SmartMock.Generation/       Basic mode generator and text cleaning; pure C#, no web or database code
 src/SmartMock.Web/              React app
   public/fonts/                 Self-hosted fonts and their OFL-*.txt licenses
   src/api/                      fetch wrapper (antiforgery header, problem details) and TanStack Query hooks
-  src/components/               Shared components: Button, Pill, Field, InlineConfirm, Toast, Ring, icons
+  src/components/               Shared components: Button, Pill, Field, InlineConfirm, Toast, Ring, icons; AppShell/
   src/pages/                    One folder per screen in docs/05
+  src/routing/                  The route table and the signed-in and signed-out guards
   src/i18n/                     en.ts, tl.ts and t()
   src/styles/                   tokens.css and global styles
+  src/test/                     Vitest setup and a pretend API for whole-app tests
 tests/SmartMock.Generation.Tests/
-tests/SmartMock.Api.Tests/      Integration tests with WebApplicationFactory
+tests/SmartMock.Api.Tests/      Integration tests with WebApplicationFactory, on a throwaway PostgreSQL database
 docs/                           Planning docs (read-only unless asked)
 ```
 
@@ -91,7 +94,7 @@ docs/                           Planning docs (read-only unless asked)
 
 ## Commands
 
-Run these from the project root. Keep this list, and Getting started in `README.md`, correct when the setup changes. The `dotnet ef` commands are planned: there's no database yet.
+Run these from the project root. Keep this list, and Getting started in `README.md`, correct when the setup changes. `dotnet test` needs the local PostgreSQL and the `ConnectionStrings:Default` user secret: the API tests make a `smartmock_test_*` database and drop it afterward. Stop a running API before building.
 
 ```
 dotnet build
@@ -103,7 +106,7 @@ cd src/SmartMock.Web && npm test           # Vitest
 cd src/SmartMock.Web && npm run lint
 cd src/SmartMock.Web && npm run build
 dotnet publish src/SmartMock.Api -c Release   # also builds React into wwwroot
-dotnet ef migrations add <Name> --project src/SmartMock.Api
+dotnet ef migrations add <Name> --project src/SmartMock.Api --output-dir Data/Migrations
 dotnet ef database update --project src/SmartMock.Api
 ```
 
@@ -222,7 +225,7 @@ dotnet ef database update --project src/SmartMock.Api
   **Wrong-code limit** (Gab, 2026-12-02). After 20 wrong codes in an hour, block share-code lookups for an hour: every share endpoint returns 429 `share_tries_used`, even for a right code, so a guesser can't keep probing. Count by account when signed in and by IP address when signed out, in memory only. A guest test that's already open keeps working. The numbers and the details are in section 4.4 of `docs/06`.
 
   Test that a turned-off, replaced or ended code returns 404 (also for a guest test already started), that the 21st wrong code is blocked, that the preview never contains answers, that a guest test never returns an answer before it's checked or submitted, and that a signed-out request to any other endpoint returns 401.
-- **Cookies.** HttpOnly, Secure, SameSite=Lax. Use antiforgery protection on POST, PUT, PATCH and DELETE.
+- **Cookies.** HttpOnly, Secure, SameSite=Lax. Use antiforgery protection on POST, PUT, PATCH and DELETE. In Development only, Secure follows the request, because Vite and the API talk plain HTTP (Gab, 2026-12-02). The readable `XSRF-TOKEN` cookie is the one that isn't HttpOnly.
 - **URL import.** The user gives the URL of a public web page, and the server downloads it.
   - Allow only `http` and `https`.
   - Resolve DNS and refuse loopback, private, link-local and other internal addresses. Check again on every redirect.
@@ -242,3 +245,4 @@ dotnet ef database update --project src/SmartMock.Api
 - **Tests come with every change.** Run `dotnet test`, and `npm test` when React changed, before saying a task is done. If something fails, say so and show the failure.
 - **Small steps.** Keep each change small enough to review. Commit only when Gab asks. Never force-push, never commit secrets, and never edit a migration that has already been applied.
 - **Keep this file correct.** Update it when a command, package or convention changes, and update `README.md` when the setup steps or the stack change.
+- **Progress file.** Gab starts a new conversation for each milestone. Read `PROGRESS.md` at the start, and update it when a milestone is finished. Never put secrets in it.

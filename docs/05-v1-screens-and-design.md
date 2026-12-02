@@ -109,7 +109,7 @@ Charts are plain elements, not a chart library: the 7-day bars are `div`s, the s
 | Route | Screen | Who can open it |
 | --- | --- | --- |
 | `/login`, `/signup` | Log in and sign up (5.1): on desktop the page with the form on that tab; on phones the start page with the panel open on that tab. `?next=<path>` comes back to that page after logging in. | Signed out. Signed-in users go to `/` (or `next`). |
-| `/` | Home | Signed in. Signed out goes to `/login`. |
+| `/` | Home | Signed in. Signed out goes to `/login`; on phones a plain visit like this, and Log out, show the start page with the panel closed (Gab, 2 December 2026). |
 | `/banks` | Question banks | Signed in |
 | `/banks/:bankId` | Bank page. `?tab=generate` opens Generate drafts; `?filter=draft` or `ready` sets the filter. | Owner only (others get the not-found page) |
 | `/test/new?bankId=` | Test setup | Signed in |
@@ -205,7 +205,7 @@ The whole start page fits on one screen, so nothing is cut off on shorter phones
 **The form (both)**
 
 - Log in and Sign up tabs. Switching tabs clears the fields and the error.
-- **Log in:** Email and Password. (The prototype fills in a demo login; the real app starts empty.)
+- **Log in:** Email and Password. (The prototype fills in a demo login; the real app starts empty.) Under them a checkbox, **Keep me logged in**, unticked by default (Gab, 2 December 2026; not in the prototype). Ticked, the login survives closing the browser and lasts 14 days, renewing with use. Unticked, and after sign-up, it's a session cookie.
 - **Sign up:** Name, Email, Password (hint "At least 8 characters."), Birthdate (a date input, hint "You must be 13 or older. Students under 18 are welcome.").
 - **Errors** show one at a time under the fields, checked in the order of the fields: "Enter your name.", "Enter a valid email address.", "Use a password with at least 8 characters.", "Enter your birthdate.", "Enter a real birthdate.", "You need to be at least 13 years old to use SmartMock.", and for a failed log in "That email and password don't match." The fields keep what the user typed.
 - **Submit:** "Log in" or "Create account". Success goes to Home, or to `next` when there is one. Sign-up also logs the user in.
@@ -228,7 +228,7 @@ Made to stand out: an accent-soft background with a dashed accent border and a r
 - Shared preview "Log in to save a copy": the Log in tab, with `next=/s/:code`.
 - A signed-out visitor opening a signed-in page, or any 401: `/login?next=<that path>`.
 
-On phones each of these opens the start page with the panel already open on that tab.
+On phones each of these opens the start page with the panel already open on that tab. A plain visit to `/` while signed out, and Log out, leave the panel closed (Gab, 2 December 2026).
 
 **Language switch** (not in the prototype): a small "English | Tagalog" switch at the top right of the signed-out pages (on phones, at the right of the top bar). It starts from the browser language and is kept in `localStorage` only.
 
@@ -624,7 +624,7 @@ Under `prefers-reduced-motion: reduce`, turn off every animation and transition,
 - Rings have an `aria-label` such as "Best score 80%" or "No tests yet". Decorative SVGs are `aria-hidden`.
 - `<html lang>` is `en` or `fil`, following the app language.
 - The question navigator buttons are labelled "Question {n}", and the current one has `aria-current`.
-- Colors meet WCAG AA for text in both themes. Right and wrong never rely on color alone: there's always the check, ½ or cross, and the words.
+- Colors meet WCAG AA for text in both themes, with one accepted exception (Gab, 2 December 2026, after comparing darker shades): in light mode, small green, orange and red text can fall below 4.5:1. On their soft backgrounds, as in the pills, green is 2.99:1, orange 4.16:1 and red 3.83:1; on the page background they're 3.04, 4.14 and 4.08; on white, green is 3.44. The colors stay as listed in section 2. Right and wrong never rely on color alone: there's always the check, ½ or cross, and the words.
 - Tap targets are at least 44px on phones.
 - The phone log in / sign up panel is a native modal `<dialog>` labelled by its title. Escape and the × button close it, focus starts on its title, and focus goes back to the button that opened it (see 5.1).
 

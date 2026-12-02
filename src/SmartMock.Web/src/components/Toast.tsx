@@ -21,6 +21,7 @@ export function Toast({ message, onDismiss }: ToastProps) {
   return (
     <div
       role="status"
+      data-toast
       className="pointer-events-none fixed inset-x-4 bottom-[calc(22px+env(safe-area-inset-bottom,0px))] z-50 flex justify-center"
     >
       {message !== null && (

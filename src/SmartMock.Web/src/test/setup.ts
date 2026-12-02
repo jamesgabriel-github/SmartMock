@@ -1,5 +1,31 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
+import { DESKTOP, installMatchMedia, setScreenWidth } from './screen'
 
-afterEach(() => cleanup())
+// Stand-ins for what jsdom lacks.
+installMatchMedia()
+
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+HTMLDialogElement.prototype.showModal = function () {
+  this.setAttribute('open', '')
+}
+
+HTMLDialogElement.prototype.close = function () {
+  if (!this.hasAttribute('open')) return
+  this.removeAttribute('open')
+  // As in a browser, the close event comes a moment later.
+  queueMicrotask(() => this.dispatchEvent(new Event('close')))
+}
+
+beforeEach(() => setScreenWidth(DESKTOP))
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
