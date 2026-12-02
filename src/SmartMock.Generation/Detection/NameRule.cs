@@ -4,7 +4,7 @@ using SmartMock.Generation.Terms;
 namespace SmartMock.Generation.Detection;
 
 /// <summary>Blanks a person, a title or another name.</summary>
-public sealed class NameRule(BasicModeRules rules, QuestionBuilder builder) : IDetectionRule
+public sealed class NameRule(BasicModeRules rules) : IDetectionRule
 {
     public bool Detect(SentenceContext sentence, Findings findings)
     {
@@ -25,7 +25,7 @@ public sealed class NameRule(BasicModeRules rules, QuestionBuilder builder) : ID
                 _ => (RuleNames.Name, rules.Scoring.Weights.Name),
             };
 
-            findings.Add(sentence, rule, weight, name.Kind, builder.Blank(sentence.Text, name.Span), name.Span.Text);
+            findings.AddBlank(sentence, rule, weight, name.Kind, name.Span);
         }
 
         return sentence.Names.Count > 0;

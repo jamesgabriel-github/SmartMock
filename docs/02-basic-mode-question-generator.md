@@ -184,12 +184,24 @@ Every match becomes a candidate with a score; the generator then keeps the best 
 Selection:
 
 1. Drop candidates scoring under 0.4.
-2. Keep only the highest-scoring candidate per sentence.
-3. Keep each answer once across the whole set (no two questions with the answer "photosynthesis").
-4. Take the top N by score (the user picks N, default 10), then put them back in the order of the text, so the test follows the reading.
+2. Go from the highest score down, keeping one candidate per sentence. On a tie the earlier sentence wins, then the rule that ran first.
+3. Keep each answer once across the whole set (no two questions with the answer "photosynthesis"). A sentence whose best answer is taken gives its next best (Gab, 2 December 2026).
+4. Take the top N by score (the user picks N: 1 to 50, default 10), then put them back in the order of the text, so the test follows the reading.
 5. Make some of them true or false (see Extra question types).
 
-Every sentence that didn't become a question is listed with a reason. A sentence that had a good question but didn't make the top N gets `overLimit` (Gab, 2 December 2026).
+**The same answer** (Gab, 2 December 2026): two answers that share a spelling, such as singular and plural, an acronym and its long form, with and without accents, or "20 million" and "20,000,000". An enumeration is compared as a whole list, so one containing "nucleus" doesn't stop a "nucleus" question.
+
+Every sentence that didn't become a question is listed with a reason:
+
+| Reason | When |
+| --- | --- |
+| `isQuestion`, `pointsBack`, `tooShort`, `tooLong` | The filters skipped it |
+| `noFact` | No rule found anything |
+| `lowScore` | Everything found scored under 0.4 |
+| `duplicateAnswer` | Every good answer in it is already used |
+| `overLimit` | It had a good, unused answer but didn't make the top N |
+
+**Requests basic mode refuses** (Gab, 2 December 2026): a count below 1 or above 50, mode `smart`, and language `fil` until the Filipino rules are built. `auto` uses the English rules. The formats limit what is made; true or false is made from objective questions, so asking for `trueFalse` without `objective` gives none.
 
 ## Worked example
 
@@ -235,7 +247,7 @@ Three more types come almost free, because they reuse the facts and wrong option
 
 These could be added in the test setup next to multiple choice and identification, or left for later.
 
-**How true or false is made in version 1** (Gab, 2 December 2026). After the questions are picked and put in text order, every third one (the 3rd, 6th, 9th and so on) becomes true or false if it's a fill-in-the-blank with 3 wrong options. It **replaces** the fill-in-the-blank, so the number of questions stays the same and no fact is asked twice. They alternate, starting with False: a False statement has a wrong option in the blank, a True one has the answer put back. The score is the replaced question's score × 0.9.
+**How true or false is made in version 1** (Gab, 2 December 2026). After the questions are picked and put in text order, every third one (the 3rd, 6th, 9th and so on) becomes true or false if it's a fill-in-the-blank with 3 wrong options. It **replaces** the fill-in-the-blank, so the number of questions stays the same and no fact is asked twice. They alternate, starting with False: a False statement has a wrong option in the blank, a True one has the answer put back. The score is the replaced question's score × 0.9. A False statement uses the first wrong option that keeps "a" or "an" before the blank correct, judged by whether it starts with a vowel; if none does, the question stays a fill-in-the-blank. A word that lands at the start of the statement gets a capital.
 
 ## Filipino and Taglish
 

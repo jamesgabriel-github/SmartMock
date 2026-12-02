@@ -303,7 +303,7 @@ API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{i
 - **Question** (or **Statement** for true or false). For objective questions the hint is "Use _____ for a fill-in-the-blank."
 - **Objective:**
   - **Correct answer**.
-  - **Also accept (comma separated)**, with the hint "For identification. Small typos are already forgiven."
+  - **Also accept (comma separated)**, with the hint "For identification. Small typos are already forgiven." A comma inside a number doesn't separate, so "20,000,000" stays one answer (Gab, 2 December 2026).
   - **Wrong options:** three fields. The hint reads "Has 3 wrong options, so it can run as multiple choice or identification." or "Needs {n} more to run as multiple choice. Until then it runs as identification."
 - **Enumeration:** "Items (any order)", one field per item, starting with 3. Remove shows when there are more than 2; there's also Add item.
 - **True or false:** a True or False choice.

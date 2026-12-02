@@ -40,7 +40,14 @@
     },
     "minScore": 0.4,
     "maxPerSentence": 1,
-    "defaultQuestionCount": 10
+    "defaultQuestionCount": 10,
+    "maxQuestionCount": 50
+  },
+
+  "trueFalse": {
+    "every": 3,
+    "scoreFactor": 0.9,
+    "firstIsTrue": false
   },
 
   "distractors": {

@@ -5,7 +5,7 @@ using SmartMock.Generation.Text;
 namespace SmartMock.Generation.Detection;
 
 /// <summary>Blanks a key term. The more the text uses it, the higher it scores.</summary>
-public sealed class KeyTermRule(BasicModeRules rules, QuestionBuilder builder, TermExtractor terms) : IDetectionRule
+public sealed class KeyTermRule(BasicModeRules rules, TermExtractor terms) : IDetectionRule
 {
     public bool Detect(SentenceContext sentence, Findings findings)
     {
@@ -24,9 +24,9 @@ public sealed class KeyTermRule(BasicModeRules rules, QuestionBuilder builder, T
 
             var uses = sentence.Profile.Uses(Words.Split(term)[0]);
             var weight = Math.Min(weights.KeyTermBase + weights.KeyTermPerUse * uses, weights.KeyTermMax);
-            var answer = new Span(at, sentence.Text.Substring(at, term.Length));
+            var written = new Span(at, sentence.Text.Substring(at, term.Length));
 
-            findings.Add(sentence, RuleNames.KeyTerm, weight, AnswerKind.Term, builder.Blank(sentence.Text, answer), term);
+            findings.AddBlank(sentence, RuleNames.KeyTerm, weight, AnswerKind.Term, written, term);
         }
 
         return found.Count > 0;

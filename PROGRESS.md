@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 4 (2026-12-02).
-- **In progress:** Milestone 5: basic mode generator (logic only). Steps 1 to 3 of 4 are done, not committed yet. See "Milestone 5 so far".
+- **Last finished:** Milestone 5 (2026-12-02).
+- **In progress:** nothing. Next is Milestone 6.
 
 ## Milestones
 
@@ -17,7 +17,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 2 | Database, accounts and the app shell | Done |
 | 3 | Preferences and app language | Done |
 | 4 | Banks and the question editor | Done |
-| 5 | Basic mode generator (logic only) | In progress |
+| 5 | Basic mode generator (logic only) | Done |
 | 6 | Generate drafts from text, a web page or a file | |
 | 7 | Review drafts | |
 | 8 | Taking tests and results | |
@@ -76,16 +76,39 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 - Tests at the end: 125 .NET and 271 Vitest, all passing; lint and build clean.
 - Checked in headless Edge on a temporary database: the milestone's check list, and no sideways scrolling or clipped cards at 360, 390, 412, 721 and 1280px in both languages, light and dark. Not tried on a real phone.
 
-## Milestone 5 so far
+### Milestone 5
 
-The plan has four steps, and Claude stops after each one so Gab can check it.
+- **Generator:** `RuleBasedQuestionGenerator(BasicModeRules, TimeProvider)` in `src/SmartMock.Generation`. It cleans and splits the text, runs the rules (`TextAnalyzer`), adds wrong options and accepted answers (`AnswerCompleter`), picks the best (`QuestionRanker`) and makes true or false (`TrueFalseMaker`). It keeps nothing between runs. It isn't registered in the API yet.
+- **Rules:** new keys in both copies of `basic-mode-rules.json`, such as `limits`, `trueFalse` and `scoring.maxQuestionCount`. A test checks the copies match.
+- **Samples:** all 17 expected questions and the skipped sentences match `sample-output.json`. Only the stats differ: timing, and 15 candidates against 13 (biology) and 17 against 15 (databases), because the C# also finds a key term after a capital "The" or "A".
+- **Fixed:** the question editor split **Also accept** at every comma, so "20,000,000" became "20", "000" and "000". A comma inside a number no longer separates (`pages/Bank/questionForm.ts`, also written into `docs/05`).
+- Tests at the end: 287 generator, 125 API and 280 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
+- A 100,000-character made-up text takes about 2 seconds.
 
-1. **Text and sentences (done):** in `src/SmartMock.Generation`: the rules file and `BasicModeRules`, the request and result types, `IQuestionGenerator`, `GenerationJson`, `TextCleaner`, `SentenceSplitter` and `SentenceFilter` (length, questions, linking words).
-2. **Facts and questions (done):** `Terms/` (`TermExtractor`, `TextProfile`, `TermPool`), `Detection/` (one class per rule, `QuestionBuilder`, `TextAnalyzer`) and `ReferenceRepairer`. `TextAnalyzer.Analyze(text)` gives every candidate question, what became of each sentence, and the term pool. All expected sample questions except the true or false are among the candidates, with matching scores, notes and rewrites.
-3. **Answers and options (done):** `Answers/`. `AnswerCompleter(rules, timeProvider).Complete(analysis)` gives every candidate its accepted answers and wrong options, and takes the identification-only penalty. All expected sample questions except the true or false now match in options, accepted answers and score. At the end: 242 generator and 125 API tests, all passing.
-4. **Selection and samples (next):** picking the best, true or false, skipped reasons, `RuleBasedQuestionGenerator` (it needs a `TimeProvider`), the 3-sample test and a list of any differences.
+Seen on made-up notes, not fixed:
 
-The rules in the next three lists are also written into `docs/02`.
+- Name options mix every kind of name: "What is the largest ocean on the planet?" offers a war, "Earth" and "Random Access Memory".
+- Number options come from unrelated facts ("A leaf has _____ sides" offers 206 and 12). "%" and "percent" count as different units.
+- The singular and plural rule saves the odd wrong alternate ("gas" gives "ga").
+- A list that doesn't start with "The" ("Precipitation includes rain, snow, sleet, and hail.") makes no enumeration.
+- A two-word key term can swallow a verb ("plants need") or cut a longer term ("central processing"). A fuller common-words list would help only a little.
+- "Mount Apo" is taken for a person ("Who is the highest mountain…?"). "Mount" isn't among the words that mark a name as not a person.
+- Both halves of an acronym pair can be wrong options together ("Central Processing Unit" and "CPU").
+
+Gab, 2026-12-02: don't add more generator rules for the last two. Users fix such questions by editing them.
+
+## Decisions made while building
+
+Approved by Gab with the step 4 plan of Milestone 5 (2026-12-02, written into `docs/02`):
+
+- A sentence whose best answer is taken gives its next best.
+- Singular and plural, acronym pairs, accents and "20 million" / "20,000,000" count as the same answer. Enumerations are compared as whole lists.
+- A False statement keeps "a" and "an" correct. If no wrong option fits, the question stays a fill-in-the-blank.
+- Basic mode refuses a count below 1 or above 50, mode `smart` and language `fil`. True or false needs `objective` among the formats.
+
+### Basic mode rules (Milestone 5, steps 1 to 3)
+
+These are also written into `docs/02`.
 
 Approved with the plan:
 
@@ -120,20 +143,12 @@ Added during step 3:
 - An answer that's already in the future, or over 100%, isn't held to those two limits.
 - A made-up date is never a February 29 that doesn't exist.
 
-Seen on made-up notes, not fixed:
-
-- Name options mix every kind of name: "What is the largest ocean on the planet?" offers a war, "Earth" and "Random Access Memory".
-- Number options come from unrelated facts ("A leaf has _____ sides" offers 206 and 12). "%" and "percent" count as different units.
-- The singular and plural rule saves the odd wrong alternate ("gas" gives "ga").
-- A list that doesn't start with "The" ("Precipitation includes rain, snow, sleet, and hail.") makes no enumeration.
-- A two-word key term can swallow a verb ("plants need") or cut a longer term ("central processing"). A fuller common-words list would help only a little.
-
-## Decisions made while building
-
 Gab, 2026-12-02, with the Milestone 5 plan (written into `docs/02`, and the second also into `docs/05` and `generation.schema.json`):
 
 - A true-or-false question **replaces** the fill-in-the-blank it's made from (every third question), alternating False and True. The history question it replaces was removed from `sample-output.json`, so the PHP prototype no longer matches that file there.
 - A sentence with a good question beyond the question limit is skipped with the reason `overLimit`, "Over the question limit". Its UI text is added in Milestone 6.
+
+### Milestones 2 to 4
 
 Gab, 2026-12-02, with the Milestone 4 plan (the last two also written into `docs/05` and `docs/06`):
 
@@ -175,6 +190,7 @@ Approved with the Milestone 2 plan:
 
 ## Notes for later milestones
 
+- **Milestone 6, the generator:** register `BasicModeRules.Load()` and `RuleBasedQuestionGenerator` as singletons. `GenerationResult.Sentences` isn't serialized, so add it beside the result when storing it (`docs/06` 5.3). Add the UI text for `overLimit`. `Generation:QuestionsPerRun` can't be over 50.
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 6:** add `questions.source_id` with the `sources` table. The bank page gets its tabs with Generate drafts, and the empty bank gets its full sentence from `docs/05` 5.4 back.
 - **Milestone 7:** the filter, draft styling, Mark ready, Back to draft, Mark all, and the rule-and-score pill. Their endpoints already exist.

@@ -28,6 +28,10 @@ public class RulesFileTests
         Assert.Equal(0.9m, rules.Scoring.Penalties.IdentificationOnly);
         Assert.Equal(0.4m, rules.Scoring.MinScore);
         Assert.Equal(10, rules.Scoring.DefaultQuestionCount);
+        Assert.Equal(50, rules.Scoring.MaxQuestionCount);
+        Assert.Equal(3, rules.TrueFalse.Every);
+        Assert.Equal(0.9m, rules.TrueFalse.ScoreFactor);
+        Assert.False(rules.TrueFalse.FirstIsTrue);
         Assert.Equal(3, rules.Distractors.Needed);
         Assert.Equal([-2, 3, -5, 6, 1, -1], rules.Distractors.YearOffsets);
         Assert.Equal([0.5m, 1.5m, 2m, 3m, 0.75m, 0.25m], rules.Distractors.NumberFactors);

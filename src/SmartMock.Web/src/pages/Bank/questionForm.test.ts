@@ -39,6 +39,25 @@ describe('the question editor’s fields', () => {
     expect(problem(input)).toBeNull()
   })
 
+  it.each([
+    ['Miong, Aguinaldo', ['Miong', 'Aguinaldo']],
+    ['Miong,Aguinaldo,, ', ['Miong', 'Aguinaldo']],
+    ['20,000,000', ['20,000,000']],
+    ['20,000,000, 20 million', ['20,000,000', '20 million']],
+    ['1,200.5,P1,500', ['1,200.5', 'P1,500']],
+    ['5, 200', ['5', '200']],
+    ['1995,1996', ['1995', '1996']],
+    ['Apollo 11,Apollo 12', ['Apollo 11', 'Apollo 12']],
+  ])('split "%s" into the other answers', (alternates, expected) => {
+    expect(toInput({ ...draftFrom(), alternates }).acceptedAnswers).toEqual(expected)
+  })
+
+  it('keep a number with commas whole when a saved question is saved again', () => {
+    const question = aQuestion(1, 1, { answer: '20 million', acceptedAnswers: ['20,000,000', '200', '000'] })
+
+    expect(toInput(draftFrom(question)).acceptedAnswers).toEqual(['20,000,000', '200', '000'])
+  })
+
   it('send only what the format uses', () => {
     const input = toInput({ ...draftFrom(), format: 'trueFalse', prompt: ' Q ', answer: 'typed earlier', truth: 'True' })
 

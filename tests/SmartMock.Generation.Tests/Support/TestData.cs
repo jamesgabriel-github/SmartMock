@@ -19,6 +19,8 @@ internal static class TestData
 
     public static AnswerCompleter Completer { get; } = new(Rules, new FixedTime(2026));
 
+    public static RuleBasedQuestionGenerator Generator { get; } = new(Rules, new FixedTime(2026));
+
     /// <summary>The text's candidates, with their accepted answers and wrong options.</summary>
     public static IReadOnlyList<Candidate> Complete(string text) => Completer.Complete(Analyze(text));
 

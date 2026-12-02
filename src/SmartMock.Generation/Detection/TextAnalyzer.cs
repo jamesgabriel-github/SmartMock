@@ -14,6 +14,7 @@ public sealed partial class TextAnalyzer
     private readonly TermExtractor _terms;
     private readonly ScorePenalties _penalties;
     private readonly EnglishRules _english;
+    private readonly QuestionBuilder _builder;
     private readonly IReadOnlyList<IDetectionRule> _rules;
 
     public TextAnalyzer(BasicModeRules rules)
@@ -25,7 +26,7 @@ public sealed partial class TextAnalyzer
         _repairer = new ReferenceRepairer(_english, _penalties);
         _terms = new TermExtractor(_english);
 
-        var builder = new QuestionBuilder(_english);
+        var builder = _builder = new QuestionBuilder(_english);
 
         // The order settles ties between equal scores: the rule that runs first wins.
         _rules =
@@ -41,11 +42,11 @@ public sealed partial class TextAnalyzer
 
             new EnumerationRule(rules, builder),
             new YearQuestionRule(rules, builder),
-            new DateRule(rules, builder, _terms),
-            new NumberRule(rules, builder, _terms),
+            new DateRule(rules, _terms),
+            new NumberRule(rules, _terms),
             new WhoRule(rules, builder),
-            new NameRule(rules, builder),
-            new KeyTermRule(rules, builder, _terms),
+            new NameRule(rules),
+            new KeyTermRule(rules, _terms),
         ];
     }
 
@@ -57,7 +58,7 @@ public sealed partial class TextAnalyzer
             Acronyms = [.. originals.SelectMany(_terms.Acronyms).DistinctBy(pair => pair.Short)],
         };
 
-        var findings = new Findings();
+        var findings = new Findings(_builder);
         var memory = new ReferenceMemory();
         var sentences = new List<AnalyzedSentence>(originals.Count);
 

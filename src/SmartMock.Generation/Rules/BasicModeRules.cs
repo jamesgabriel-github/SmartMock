@@ -15,6 +15,7 @@ public sealed class BasicModeRules
     public required int Version { get; init; }
     public required FilterRules Filters { get; init; }
     public required ScoringRules Scoring { get; init; }
+    public required TrueFalseRules TrueFalse { get; init; }
     public required DistractorRules Distractors { get; init; }
     public required LanguageRuleSet Languages { get; init; }
 
@@ -45,6 +46,18 @@ public sealed class ScoringRules
     public required decimal MinScore { get; init; }
     public required int MaxPerSentence { get; init; }
     public required int DefaultQuestionCount { get; init; }
+    public required int MaxQuestionCount { get; init; }
+}
+
+public sealed class TrueFalseRules
+{
+    /// <summary>Which picked questions may become true or false: every third one.</summary>
+    public required int Every { get; init; }
+
+    public required decimal ScoreFactor { get; init; }
+
+    /// <summary>The answer of the first one made. They alternate from there.</summary>
+    public required bool FirstIsTrue { get; init; }
 }
 
 public sealed class RuleWeights

@@ -4,7 +4,7 @@ using SmartMock.Generation.Text;
 namespace SmartMock.Generation.Detection;
 
 /// <summary>What the rules have found so far across the text.</summary>
-public sealed class Findings
+public sealed class Findings(QuestionBuilder builder)
 {
     private readonly List<Candidate> _candidates = [];
 
@@ -22,7 +22,8 @@ public sealed class Findings
         AnswerKind kind,
         string prompt,
         string answer,
-        IReadOnlyList<string>? items = null)
+        IReadOnlyList<string>? items = null,
+        Blanked? blank = null)
     {
         // No giveaways: the question mustn't show the answer.
         if ((items ?? [answer]).Any(part => Words.IndexOfWhole(prompt, part) >= 0))
@@ -39,8 +40,17 @@ public sealed class Findings
             Answer = answer,
             Items = items,
             Score = Score.Round(weight * sentence.Penalty),
+            Blank = blank,
         });
     }
+
+    /// <summary>A fill-in-the-blank: the sentence with these words of it blanked out.</summary>
+    /// <param name="answer">The answer, if it isn't written exactly as in the sentence.</param>
+    public void AddBlank(
+        SentenceContext sentence, string rule, decimal weight, AnswerKind kind, Span words, string? answer = null) =>
+        Add(
+            sentence, rule, weight, kind, builder.Blank(sentence.Text, words), answer ?? words.Text,
+            blank: new Blanked(words.Index, words.Text));
 
     /// <summary>A term found by a defining or list rule, which makes the best wrong options.</summary>
     public void AddStrongTerm(SentenceContext sentence, string term)

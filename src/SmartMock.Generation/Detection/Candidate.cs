@@ -22,6 +22,9 @@ public sealed record Candidate
     /// <summary>The rule's weight times the sentence's penalties, to 2 decimals.</summary>
     public required decimal Score { get; init; }
 
+    /// <summary>Fill-in-the-blank only: what was blanked, which a true-or-false statement fills again.</summary>
+    public Blanked? Blank { get; init; }
+
     /// <summary>The answer and its other spellings. Filled in by <c>AnswerCompleter</c>, like the options.</summary>
     public IReadOnlyList<string> AcceptedAnswers { get; init; } = [];
 
@@ -30,6 +33,9 @@ public sealed record Candidate
 
     public bool CanBeMultipleChoice => Options.Count > 0;
 }
+
+/// <summary>Where the blank starts in the prompt, and the sentence's own words that were there.</summary>
+public sealed record Blanked(int At, string Written);
 
 public static class RuleNames
 {

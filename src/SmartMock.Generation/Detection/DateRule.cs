@@ -4,7 +4,7 @@ using SmartMock.Generation.Terms;
 namespace SmartMock.Generation.Detection;
 
 /// <summary>Blanks a date, or a year that isn't part of one.</summary>
-public sealed class DateRule(BasicModeRules rules, QuestionBuilder builder, TermExtractor terms) : IDetectionRule
+public sealed class DateRule(BasicModeRules rules, TermExtractor terms) : IDetectionRule
 {
     public bool Detect(SentenceContext sentence, Findings findings)
     {
@@ -13,9 +13,7 @@ public sealed class DateRule(BasicModeRules rules, QuestionBuilder builder, Term
 
         foreach (var date in dates)
         {
-            findings.Add(
-                sentence, RuleNames.Date, rules.Scoring.Weights.Date, AnswerKind.Date,
-                builder.Blank(sentence.Text, date), date.Text);
+            findings.AddBlank(sentence, RuleNames.Date, rules.Scoring.Weights.Date, AnswerKind.Date, date);
             findings.Pool.Add(AnswerKind.Date, date.Text);
         }
 
@@ -23,9 +21,7 @@ public sealed class DateRule(BasicModeRules rules, QuestionBuilder builder, Term
         {
             if (!dates.Any(date => year.Index >= date.Index && year.End <= date.End))
             {
-                findings.Add(
-                    sentence, RuleNames.Year, rules.Scoring.Weights.Year, AnswerKind.Year,
-                    builder.Blank(sentence.Text, year), year.Text);
+                findings.AddBlank(sentence, RuleNames.Year, rules.Scoring.Weights.Year, AnswerKind.Year, year);
             }
 
             // A year inside a date still makes a good wrong option for another year.

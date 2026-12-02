@@ -36,9 +36,9 @@ public sealed class EnumerationRule(BasicModeRules rules, QuestionBuilder builde
         var at = Words.IndexOfWhole(sentence.Text, last, match.Groups["list"].Index);
         if (at >= 0)
         {
-            findings.Add(
+            findings.AddBlank(
                 sentence, RuleNames.ListItem, rules.Scoring.Weights.ListItem, sentence.KindOf(last),
-                builder.Blank(sentence.Text, new Span(at, sentence.Text.Substring(at, last.Length))), last);
+                new Span(at, sentence.Text.Substring(at, last.Length)), last);
         }
 
         foreach (var item in items)
