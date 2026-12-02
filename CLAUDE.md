@@ -77,7 +77,8 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Controllers/, Contracts/      Endpoints, and one input class per request body
   Data/                         Entities, AppDbContext, OwnedBy (a user's own rows) and Migrations/
   Questions/                    Rules for questions: validation, answer comparison, check_explanation
-  Auth/, Config/, Errors/       Sign-in helpers, options classes, and error codes with problem details
+  Sources/                      Generating drafts: the Hangfire job, its queue and the stored result; Web/ downloads pages safely, Reading/ gets the text out of pages and files
+  Auth/, Config/, Errors/       Sign-in helpers, options classes and rate limits, and error codes with problem details
 src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator) and text cleaning; pure C#, no web or database code
   Rules/                        basic-mode-rules.json (keep it the same as the copy in docs/data) and its class
   Text/                         Cleaning, sentence splitting, filters and pointing-back repairs

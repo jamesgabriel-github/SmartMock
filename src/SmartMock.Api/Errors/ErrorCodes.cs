@@ -32,4 +32,22 @@ public static class ErrorCodes
     public const string TooManyWrongOptions = "too_many_wrong_options";
     public const string WrongOptionMatchesAnswer = "wrong_option_matches_answer";
     public const string StatusInvalid = "status_invalid";
+
+    public const string TextTooShort = "text_too_short";
+    public const string UrlInvalid = "url_invalid";
+    public const string UrlScheme = "url_scheme";
+    public const string UrlPrivate = "url_private";
+    public const string UrlUnreachable = "url_unreachable";
+    public const string UrlTooLarge = "url_too_large";
+    public const string UrlUnsupportedType = "url_unsupported_type";
+    public const string FileMissing = "file_missing";
+    public const string FileType = "file_type";
+    public const string FileTooLarge = "file_too_large";
+    public const string FileUnreadable = "file_unreadable";
+    public const string NoTextFound = "no_text_found";
+    public const string NoQuestions = "no_questions";
+    public const string GenerationFailed = "generation_failed";
+    public const string SourceNotDone = "source_not_done";
+    public const string NoDraftsPicked = "no_drafts_picked";
+    public const string DraftsAlreadySaved = "drafts_already_saved";
 }

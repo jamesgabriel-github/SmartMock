@@ -364,6 +364,10 @@ namespace SmartMock.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("source_excerpt");
 
+                    b.Property<long?>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -383,6 +387,9 @@ namespace SmartMock.Api.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_questions");
 
+                    b.HasIndex("SourceId")
+                        .HasDatabaseName("ix_questions_source_id");
+
                     b.HasIndex("BankId", "Status")
                         .HasDatabaseName("ix_questions_bank_id_status");
 
@@ -397,6 +404,97 @@ namespace SmartMock.Api.Data.Migrations
                             t.HasCheckConstraint("ck_questions_prompt", "char_length(prompt) between 1 and 1000");
 
                             t.HasCheckConstraint("ck_questions_status", "status in ('draft', 'ready')");
+                        });
+                });
+
+            modelBuilder.Entity("SmartMock.Api.Data.Source", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("BankId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DraftsSavedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("drafts_saved_at");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ExtractedText")
+                        .HasColumnType("text")
+                        .HasColumnName("extracted_text");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("text")
+                        .HasColumnName("file_name");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("label");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TextHash")
+                        .HasColumnType("text")
+                        .HasColumnName("text_hash");
+
+                    b.Property<bool>("TextTruncated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("text_truncated");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("text")
+                        .HasColumnName("url");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sources");
+
+                    b.HasIndex("BankId")
+                        .HasDatabaseName("ix_sources_bank_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_sources_user_id");
+
+                    b.ToTable("sources", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sources_kind", "kind in ('text', 'url', 'file')");
+
+                            t.HasCheckConstraint("ck_sources_status", "status in ('queued', 'extracting', 'generating', 'done', 'failed')");
                         });
                 });
 
@@ -451,7 +549,36 @@ namespace SmartMock.Api.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_questions_banks_bank_id");
 
+                    b.HasOne("SmartMock.Api.Data.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_questions_sources_source_id");
+
                     b.Navigation("Bank");
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("SmartMock.Api.Data.Source", b =>
+                {
+                    b.HasOne("SmartMock.Api.Data.Bank", "Bank")
+                        .WithMany()
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sources_banks_bank_id");
+
+                    b.HasOne("SmartMock.Api.Data.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sources_users_user_id");
+
+                    b.Navigation("Bank");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SmartMock.Api.Data.Bank", b =>

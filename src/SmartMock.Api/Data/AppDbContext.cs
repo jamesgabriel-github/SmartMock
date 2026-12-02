@@ -11,12 +11,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<Question> Questions => Set<Question>();
 
+    public DbSet<Source> Sources => Set<Source>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
     {
         base.ConfigureConventions(configuration);
         configuration.Properties<QuestionFormat>().HaveConversion<EnumTextConverter<QuestionFormat>>();
         configuration.Properties<QuestionStatus>().HaveConversion<EnumTextConverter<QuestionStatus>>();
         configuration.Properties<QuestionOrigin>().HaveConversion<EnumTextConverter<QuestionOrigin>>();
+        configuration.Properties<SourceKind>().HaveConversion<EnumTextConverter<SourceKind>>();
+        configuration.Properties<SourceState>().HaveConversion<EnumTextConverter<SourceState>>();
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -79,6 +83,23 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
             question.HasOne(q => q.Bank).WithMany(b => b.Questions).HasForeignKey(q => q.BankId)
                 .OnDelete(DeleteBehavior.Cascade);
             question.HasIndex(q => new { q.BankId, q.Status });
+            question.HasOne(q => q.Source).WithMany().HasForeignKey(q => q.SourceId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Source>(source =>
+        {
+            source.ToTable("sources", table =>
+            {
+                table.HasCheckConstraint("ck_sources_kind", $"kind in ({EnumText.SqlList<SourceKind>()})");
+                table.HasCheckConstraint("ck_sources_status", $"status in ({EnumText.SqlList<SourceState>()})");
+            });
+            source.Property(s => s.Label).IsRequired();
+            source.Property(s => s.TextTruncated).HasDefaultValue(false);
+            source.Property(s => s.Result).HasColumnType("jsonb");
+            source.HasOne(s => s.Bank).WithMany().HasForeignKey(s => s.BankId).OnDelete(DeleteBehavior.Cascade);
+            source.HasOne(s => s.User).WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+            source.HasIndex(s => s.BankId);
+            source.HasIndex(s => s.UserId);
         });
     }
 }

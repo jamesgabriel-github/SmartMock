@@ -24,7 +24,7 @@ describe('the bank page', () => {
 
     expect(screen.getByRole('heading', { name: 'Philippine History' })).toBeInTheDocument()
     expect(screen.getByText('Question bank')).toBeInTheDocument()
-    expect(screen.getByText('No questions yet. Write one.')).toBeInTheDocument()
+    expect(screen.getByText('No questions yet. Write one, or open Generate drafts to make them from your notes.')).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Banks' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -251,7 +251,7 @@ describe('the bank page', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
 
     expect(await screen.findByText('Question deleted')).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByText('No questions yet. Write one.')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('No questions yet. Write one, or open Generate drafts to make them from your notes.')).toBeInTheDocument())
     expect(api.calls.find((c) => c.method === 'DELETE')?.path).toBe('/api/questions/10')
   })
 

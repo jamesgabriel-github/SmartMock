@@ -1,3 +1,4 @@
+using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -5,6 +6,7 @@ using SmartMock.Api.Auth;
 using SmartMock.Api.Config;
 using SmartMock.Api.Data;
 using SmartMock.Api.Errors;
+using SmartMock.Api.Sources;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,6 +69,9 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = cookieSecurity;
 });
 
+builder.Services.AddSourceGeneration(builder.Configuration);
+builder.Services.AddRateLimitPolicies(builder.Configuration);
+
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblems.AddDefaultCode);
 
 // WithViews only because the antiforgery filter lives there; the app has no views.
@@ -97,6 +102,14 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+// After sign-in is known, so signed-in users are counted by account.
+app.UseRateLimiter();
+
+// Hangfire's own pages, at /hangfire, on a developer's computer only.
+if (app.Environment.IsDevelopment())
+{
+    app.UseHangfireDashboard();
+}
 
 // Every controller needs a signed-in user unless it says [AllowAnonymous].
 app.MapControllers().RequireAuthorization();

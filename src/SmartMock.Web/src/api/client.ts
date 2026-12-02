@@ -45,6 +45,11 @@ export function postJson<T = void>(path: string, body?: unknown) {
   return send('POST', path, body) as Promise<T>
 }
 
+/** A POST of a form with a file in it. The browser writes the Content-Type, with the form's boundary. */
+export function postForm<T = void>(path: string, form: FormData) {
+  return send('POST', path, form) as Promise<T>
+}
+
 export function putJson<T = void>(path: string, body?: unknown) {
   return send('PUT', path, body) as Promise<T>
 }
@@ -69,14 +74,15 @@ async function send(method: string, path: string, body?: unknown, signal?: Abort
     await (tokenRequest ?? refreshAntiforgery())
     headers['X-XSRF-TOKEN'] = readCookie('XSRF-TOKEN') ?? ''
   }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const form = body instanceof FormData ? body : null
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
     response = await fetch(path, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
       signal,
     })
   } catch (error) {

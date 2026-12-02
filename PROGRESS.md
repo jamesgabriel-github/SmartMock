@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 5 (2026-12-02).
-- **In progress:** nothing. Next is Milestone 6.
+- **Last finished:** Milestone 6 (2026-12-02).
+- **In progress:** nothing. Next is Milestone 7.
 
 ## Milestones
 
@@ -18,7 +18,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 3 | Preferences and app language | Done |
 | 4 | Banks and the question editor | Done |
 | 5 | Basic mode generator (logic only) | Done |
-| 6 | Generate drafts from text, a web page or a file | |
+| 6 | Generate drafts from text, a web page or a file | Done |
 | 7 | Review drafts | |
 | 8 | Taking tests and results | |
 | 9 | Home, streak, 7-day chart and "in a row" | |
@@ -32,7 +32,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 - .NET SDK 10.0.404, Node 24.11.1, `dotnet-ef` 10.0.5 (older than the EF packages, so it prints a warning; `dotnet tool update --global dotnet-ef` clears it).
 - PostgreSQL 18.4 runs as a Windows service. `psql` isn't on PATH; it's in `C:\Program Files\PostgreSQL\18\bin\`.
-- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts` and `BanksAndQuestions` migrations applied.
+- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts`, `BanksAndQuestions` and `Sources` migrations applied.
 - `npm test` fails with "Vitest failed to find the runner" when the path starts with a lowercase `d:`. Use `D:\`. (A `root` setting in `vite.config.ts` didn't fix it.)
 - No Docker and no Python.
 
@@ -97,6 +97,25 @@ Seen on made-up notes, not fixed:
 
 Gab, 2026-12-02: don't add more generator rules for the last two. Users fix such questions by editing them.
 
+### Milestone 6
+
+- **Database:** table `sources` and `questions.source_id` (migration `Sources`). Hangfire makes its own `hangfire` schema when the app first starts.
+- **API:** the endpoints in `docs/06` section 5.3, and the `generate` rate limit (20 an hour per user, `RateLimits:Generate`).
+- **Reading sources** (`src/SmartMock.Api/Sources/`): `Web/` downloads a page and refuses internal addresses (checked on every redirect and again when connecting). `Reading/` checks files by content and gets the text out of .txt, .md, .pdf, .docx and web pages. `GenerateFromSourceJob` runs it on Hangfire and doesn't retry. A new job error or reader goes here.
+- **Helpers to reuse:** `RateLimitPolicies` for later rate limits, `db.Sources.OwnedBy(userId)`, `postForm`, and `ruleLabel` and `skipLabel` in `pages/Bank/labels.ts`.
+- **Tests:** `Support/FakeWeb.cs` (no test touches the internet), `Support/Documents.cs` (makes PDFs, .docx files and pages), `Support/Runs.cs` (starts and runs generation jobs). The test fixture turns the Hangfire server off, except in `HangfireTests`. In React, `src/test/sources.ts` pretends runs, and `setReducedMotion` is in `src/test/screen.ts`.
+- **React:** the bank page has the Questions and Generate drafts tabs (`?tab=generate`), and `pages/Bank/Generate/` holds the form, the scan and the result.
+- Tests at the end: 287 generator, 273 API and 401 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
+- Checked in headless Edge on a temporary database with the real Hangfire server: a Wikipedia article, a PDF, a .docx, a .md, a PDF with only a picture, a wrong file renamed to .pdf, a file over 10 MB, five internal addresses, saving ticked drafts, and no sideways scrolling at 360, 390, 412, 721 and 1280px in both languages, light and dark. The files were made for the check, not real class notes. Not tried on a real phone.
+- **Fixed during the check:** a web page's "See also", reference, further reading and external link lists were read as article text (about 30,000 of 78,000 characters on Wikipedia's Photosynthesis). They're now left out (`Reading/ArticleText.cs`). On phones, a strip of the list showed above the pinned **Save** bar.
+
+Seen, not fixed:
+
+- The `rate_limited` message says "Wait a minute", but the generate limit is per hour.
+- Leaving the Generate drafts tab forgets a result that wasn't saved, as the prototype does.
+- A long article lists hundreds of skipped sentences (310 for the Wikipedia article).
+- Generator: "What is Such a combination of proteins called?" comes from a sentence that starts with "Such".
+
 ## Decisions made while building
 
 Approved by Gab with the step 4 plan of Milestone 5 (2026-12-02, written into `docs/02`):
@@ -148,6 +167,20 @@ Gab, 2026-12-02, with the Milestone 5 plan (written into `docs/02`, and the seco
 - A true-or-false question **replaces** the fill-in-the-blank it's made from (every third question), alternating False and True. The history question it replaces was removed from `sample-output.json`, so the PHP prototype no longer matches that file there.
 - A sentence with a good question beyond the question limit is skipped with the reason `overLimit`, "Over the question limit". Its UI text is added in Milestone 6.
 
+### Milestone 6
+
+Approved by Gab with the plan (2026-12-02):
+
+- Common Markdown marks are removed from .md files (headings, bold and italics, list bullets, link addresses); the words stay.
+- The `generate` rate limit is built now, not in Milestone 14.
+- The downloader names itself only `SmartMock`. Web pages lose headings, tables and reference marks such as [1].
+- Files are checked by content. A .docx that unpacks to something huge is refused. Text that isn't UTF-8 is read as Windows-1252.
+- The job doesn't retry, and always deletes the temporary upload. Saving drafts works once, even if sent twice at the same moment.
+- A cut text says "That was long, so SmartMock read only the first 100,000 characters."
+- After saving, the bank shows the Questions tab with the new drafts on top.
+
+Added during the browser check (not yet seen by Gab): the closing lists of a web page are left out.
+
 ### Milestones 2 to 4
 
 Gab, 2026-12-02, with the Milestone 4 plan (the last two also written into `docs/05` and `docs/06`):
@@ -190,24 +223,24 @@ Approved with the Milestone 2 plan:
 
 ## Notes for later milestones
 
-- **Milestone 6, the generator:** register `BasicModeRules.Load()` and `RuleBasedQuestionGenerator` as singletons. `GenerationResult.Sentences` isn't serialized, so add it beside the result when storing it (`docs/06` 5.3). Add the UI text for `overLimit`. `Generation:QuestionsPerRun` can't be over 50.
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
-- **Milestone 6:** add `questions.source_id` with the `sources` table. The bank page gets its tabs with Generate drafts, and the empty bank gets its full sentence from `docs/05` 5.4 back.
-- **Milestone 7:** the filter, draft styling, Mark ready, Back to draft, Mark all, and the rule-and-score pill. Their endpoints already exist.
+- **Milestone 7:** the filter, draft styling, Mark ready, Back to draft, Mark all, and the rule-and-score pill. Their endpoints already exist. After saving drafts, open the Questions tab filtered to Drafts (`onSaved` in `BankPage.tsx`), and use `ruleLabel` for the pill.
 - **Milestone 8:** add Take a test to the bank cards and the bank band, and fill `bestPercent`. Ask Gab how identification grading treats `-5` and `5`: `docs/06` 4.2 removes punctuation, so they'd grade as the same answer, although the editor lets one be a wrong option for the other.
+- **CleanUpJob** (`docs/06`, daily at 03:00 Manila) isn't built: unsaved sources stay for now. `Generation:UnsavedSourceDays` is already in config. Build it by Milestone 8, with unfinished attempts.
 - **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper.
 - **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
 - **Milestone 7:** the drafts badge on Banks, header and tab bar.
 - **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.
-- **Milestone 14:** rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
+- **Milestone 14:** check that Hangfire starts with the limited database login (`docs/06` section 11). Rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
 - **Added beyond `docs/05`:** a `danger` button variant (from the prototype), a `--flame` color token, a `--backdrop` token, and buttons at least 44px tall on phones.
 - **Versions held back:** TypeScript 6.0 (`typescript-eslint` doesn't support 7), `jsdom` 29 (30 and later need a newer Node), and `Microsoft.AspNetCore.*` packages on 10.0.x (11 targets .NET 11).
 
 ## Waiting on Gab
 
-Nothing right now.
+- Commit and push Milestone 6.
+- Should the `rate_limited` message stop saying "Wait a minute", since the generate limit is per hour?
 
 ## How to start the next session
 

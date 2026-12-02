@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
-import { DESKTOP, installMatchMedia, setScreenWidth } from './screen'
+import { DESKTOP, installMatchMedia, setReducedMotion, setScreenWidth } from './screen'
 
 // Stand-ins for what jsdom lacks.
 installMatchMedia()
@@ -23,7 +23,10 @@ HTMLDialogElement.prototype.close = function () {
   queueMicrotask(() => this.dispatchEvent(new Event('close')))
 }
 
-beforeEach(() => setScreenWidth(DESKTOP))
+beforeEach(() => {
+  setScreenWidth(DESKTOP)
+  setReducedMotion(false)
+})
 
 afterEach(() => {
   cleanup()

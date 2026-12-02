@@ -12,6 +12,11 @@ public class Question
 
     public Bank Bank { get; set; } = null!;
 
+    /// <summary>The generation run it came from. Null for a hand-written question.</summary>
+    public long? SourceId { get; set; }
+
+    public Source? Source { get; set; }
+
     public QuestionFormat Format { get; set; }
 
     /// <summary>For true or false, the statement. Blanks are _____.</summary>
@@ -39,7 +44,7 @@ public class Question
 
     public QuestionOrigin Origin { get; set; }
 
-    // Filled by the generator (Milestone 6 on).
+    // Filled by the generator.
 
     public string? Rule { get; set; }
 

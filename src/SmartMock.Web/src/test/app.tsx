@@ -43,7 +43,7 @@ export function fakeApi({
 
   vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET'
-    const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined
+    const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : (init.body ?? undefined)
     api.calls.push({ method, path, headers: (init.headers ?? {}) as Record<string, string>, body })
 
     const key = `${method} ${path}`

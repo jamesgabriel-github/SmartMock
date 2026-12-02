@@ -2,7 +2,7 @@
 
 SmartMock is a web app for students and reviewers who learn by testing themselves. Write your own questions or generate editable drafts from notes, files or web pages, then take mock tests in Practice or Exam mode, with voice support. Share a bank with a short code so classmates can practice too. Available in English and Tagalog.
 
-> **Status (2 December 2026):** version 1 is being built one milestone at a time, following the [build guide](docs/04-build-guide-claude-code.md). Milestones 1 (the project skeleton) and 2 (database, accounts and the app shell) are done.
+> **Status (2 December 2026):** version 1 is being built one milestone at a time, following the [build guide](docs/04-build-guide-claude-code.md). Milestones 1 to 6 are done: accounts, preferences in English and Tagalog, question banks with the question editor, and generating drafts from text, a web page or a file. Reviewing drafts is next.
 
 ## What version 1 does
 

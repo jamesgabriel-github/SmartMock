@@ -5,9 +5,11 @@ export const DESKTOP = 1280
 export const PHONE_WIDTH = 390
 
 let width = DESKTOP
+let reducedMotion = false
 const listeners = new Set<() => void>()
 
 function matches(query: string) {
+  if (query.includes('prefers-reduced-motion')) return reducedMotion
   const maxWidth = /max-width:\s*(\d+)px/.exec(query)
   return maxWidth ? width <= Number(maxWidth[1]) : false
 }
@@ -27,6 +29,13 @@ export function installMatchMedia() {
 export function setScreenWidth(next: number) {
   act(() => {
     width = next
+    listeners.forEach((listener) => listener())
+  })
+}
+
+export function setReducedMotion(next: boolean) {
+  act(() => {
+    reducedMotion = next
     listeners.forEach((listener) => listener())
   })
 }

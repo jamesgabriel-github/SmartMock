@@ -106,6 +106,41 @@
     -webkit-box-decoration-break: clone;
   }
 
+  /* A sentence in the generator's scan: not read yet, being read, became a question, or skipped. The
+     highlighter sweeps across the ones that became questions. */
+  .scan-sentence {
+    color: var(--muted);
+    background-image: linear-gradient(var(--hl-0), var(--hl-0));
+    background-repeat: no-repeat;
+    background-position: 0 60%;
+    background-size: 0% 80%;
+    padding: 1px 2px;
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition:
+      background-size 0.35s var(--ease),
+      color 0.3s,
+      opacity 0.3s;
+  }
+
+  .scan-sentence.is-question {
+    background-size: 100% 80%;
+    color: var(--on-hl);
+    font-weight: 600;
+  }
+
+  .scan-sentence.is-skipped {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
+    opacity: 0.55;
+  }
+
+  .scan-sentence.is-now {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
   /* A band in a bank's highlighter. The text on it is dark in both themes. */
   .on-highlight {
     background: var(--hl);

@@ -1,7 +1,7 @@
-/* The bank page (docs/05 section 5.4). Share and Take a test join the band, and Generate drafts becomes a
-   second tab, with their milestones. */
-import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+/* The bank page (docs/05 section 5.4), with its Questions and Generate drafts tabs. Share and Take a test join
+   the band with their milestones. */
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useParams, useSearchParams } from 'react-router'
 import { useBank, type BankDetail } from '../../api/banks'
 import { ApiError } from '../../api/client'
 import { useQuestions } from '../../api/questions'
@@ -13,6 +13,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { LoadError } from '../../components/LoadError'
 import { useT } from '../../i18n/languageContext'
 import { NotFound } from '../NotFound/NotFoundPage'
+import { GenerateTab } from './Generate/GenerateTab'
 import { QuestionCard } from './QuestionCard'
 import { QuestionEditor } from './QuestionEditor'
 
@@ -37,7 +38,92 @@ function Bank({ id }: { id: number }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-[22px]">
       <Crumb to="/banks">{t('bank.crumb')}</Crumb>
       <Band bank={bank.data} />
-      <Questions bankId={id} />
+      {/* Another bank starts its tabs afresh. */}
+      <BankTabs key={id} bankId={id} />
+    </div>
+  )
+}
+
+type Tab = 'questions' | 'generate'
+
+const tabs: Tab[] = ['questions', 'generate']
+
+/** The two tabs. Generate drafts is ?tab=generate, so it can be linked to and survives a refresh. */
+function BankTabs({ bankId }: { bankId: number }) {
+  const t = useT()
+  const [search, setSearch] = useSearchParams()
+  const tab: Tab = search.get('tab') === 'generate' ? 'generate' : 'questions'
+  const id = useId()
+  const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
+  /** Set when drafts are saved: the button that did it is going, so its tab takes the focus. */
+  const justSaved = useRef(false)
+
+  useEffect(() => {
+    if (justSaved.current && tab === 'questions') {
+      justSaved.current = false
+      buttons.current.questions?.focus()
+    }
+  }, [tab])
+
+  function open(next: Tab) {
+    setSearch(
+      (current) => {
+        if (next === 'generate') current.set('tab', next)
+        else current.delete('tab')
+        return current
+      },
+      { replace: true },
+    )
+  }
+
+  // Arrow keys move between tabs, as in any tab list.
+  function move(event: KeyboardEvent) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const next = tab === 'questions' ? 'generate' : 'questions'
+    open(next)
+    buttons.current[next]?.focus()
+  }
+
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[18px]">
+      <div role="tablist" aria-label={t('bank.tabs')} className="flex gap-1.5 border-b-2 border-line">
+        {tabs.map((name) => (
+          <button
+            key={name}
+            ref={(button) => {
+              buttons.current[name] = button
+            }}
+            type="button"
+            role="tab"
+            id={`${id}-${name}`}
+            aria-selected={tab === name}
+            aria-controls={tab === name ? `${id}-panel` : undefined}
+            tabIndex={tab === name ? 0 : -1}
+            onClick={() => open(name)}
+            onKeyDown={move}
+            className={cx(
+              '-mb-0.5 cursor-pointer border-b-[3px] px-4 py-2.5 font-bold transition-colors duration-150 hover:text-ink phone:min-h-11',
+              tab === name ? 'border-accent text-ink' : 'border-transparent text-muted',
+            )}
+          >
+            {t(name === 'questions' ? 'bank.questions' : 'bank.generate')}
+          </button>
+        ))}
+      </div>
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="min-w-0">
+        {tab === 'questions' ? (
+          <Questions bankId={bankId} />
+        ) : (
+          <GenerateTab
+            bankId={bankId}
+            onSaved={() => {
+              justSaved.current = true
+              open('questions')
+            }}
+          />
+        )}
+      </div>
     </div>
   )
 }

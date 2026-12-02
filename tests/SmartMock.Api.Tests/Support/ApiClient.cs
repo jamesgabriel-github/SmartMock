@@ -39,12 +39,19 @@ public sealed class ApiClient(WebApplicationFactory<Program> factory) : IDisposa
     public Task<HttpResponseMessage> DeleteAsync(string path, bool withToken = true) =>
         SendAsync(HttpMethod.Delete, path, null, withToken);
 
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body, bool withToken)
+    /// <summary>A POST with a body that isn't JSON, such as a file upload.</summary>
+    public Task<HttpResponseMessage> PostContentAsync(string path, HttpContent content, bool withToken = true) =>
+        SendContentAsync(HttpMethod.Post, path, content, withToken);
+
+    private Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body, bool withToken) =>
+        SendContentAsync(method, path, body is null ? null : JsonContent.Create(body), withToken);
+
+    private async Task<HttpResponseMessage> SendContentAsync(
+        HttpMethod method, string path, HttpContent? content, bool withToken)
     {
         if (withToken && _token is null) await RefreshTokenAsync();
 
-        var request = new HttpRequestMessage(method, path);
-        if (body is not null) request.Content = JsonContent.Create(body);
+        var request = new HttpRequestMessage(method, path) { Content = content };
         if (withToken) request.Headers.Add("X-XSRF-TOKEN", _token);
         return await Http.SendAsync(request);
     }

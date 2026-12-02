@@ -1,10 +1,15 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Npgsql;
+using SmartMock.Api.Config;
 using SmartMock.Api.Data;
+using SmartMock.Api.Sources;
+using SmartMock.Api.Sources.Web;
 
 namespace SmartMock.Api.Tests.Support;
 
@@ -17,7 +22,17 @@ public sealed class DatabaseFixture : IAsyncLifetime
 {
     private const string DatabasePrefix = "smartmock_test_";
 
+    private readonly string _uploads = Path.Combine(Path.GetTempPath(), DatabasePrefix + Guid.NewGuid().ToString("N"));
+
     public WebApplicationFactory<Program> Factory { get; private set; } = null!;
+
+    /// <summary>The only internet the API under test can reach.</summary>
+    public FakeWeb Web { get; } = new();
+
+    /// <summary>What was queued for the background job, which tests run themselves.</summary>
+    public FakeQueue Queue { get; } = new();
+
+    private string _connection = "";
 
     public async Task InitializeAsync()
     {
@@ -34,14 +49,31 @@ public sealed class DatabaseFixture : IAsyncLifetime
             Database = DatabasePrefix + Guid.NewGuid().ToString("N")[..12],
         };
 
-        // "Testing" rather than Development, so cookies and redirects behave as they do in production.
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
-            .UseEnvironment("Testing")
-            .UseSetting("ConnectionStrings:Default", connection.ConnectionString));
+        _connection = connection.ConnectionString;
+        Factory = CreateFactory(runJobs: false);
 
         await using var scope = Factory.Services.CreateAsyncScope();
         await OwnDatabase(scope).MigrateAsync();
     }
+
+    /// <summary>The API on this fixture's database and pretend internet. With <paramref name="runJobs"/>, Hangfire
+    /// runs for real; without it, jobs are only noted in <see cref="Queue"/>.</summary>
+    public WebApplicationFactory<Program> CreateFactory(bool runJobs) =>
+        // "Testing" rather than Development, so cookies and redirects behave as they do in production.
+        new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+            .UseEnvironment("Testing")
+            .UseSetting("ConnectionStrings:Default", _connection)
+            .UseSetting("Jobs:RunServer", runJobs ? "true" : "false")
+            .UseSetting("Uploads:TempDirectory", _uploads)
+            .ConfigureTestServices(services =>
+            {
+                services.AddSingleton<IHostResolver>(Web);
+                services.AddSingleton(provider => new WebDownloader(
+                    Web,
+                    provider.GetRequiredService<AddressGuard>(),
+                    provider.GetRequiredService<IOptions<UrlImportOptions>>()));
+                if (!runJobs) services.AddSingleton<IGenerationQueue>(Queue);
+            }));
 
     public async Task DisposeAsync()
     {
@@ -51,6 +83,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         }
 
         await Factory.DisposeAsync();
+        if (Directory.Exists(_uploads)) Directory.Delete(_uploads, recursive: true);
     }
 
     public ApiClient CreateClient() => new(Factory);
