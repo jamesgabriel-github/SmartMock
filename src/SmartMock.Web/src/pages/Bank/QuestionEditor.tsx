@@ -24,7 +24,7 @@ type QuestionEditorProps = {
   /** The question being edited, or nothing for a new one. */
   question?: Question
   /** After saving or Cancel. */
-  onDone: () => void
+  onDone: (saved: boolean) => void
 }
 
 const fields = ['format', 'prompt', 'answer', 'items', 'wrongOptions']
@@ -62,7 +62,7 @@ export function QuestionEditor({ bankId, question, onDone }: QuestionEditorProps
     try {
       await save.mutateAsync(input)
       toast(t(question ? 'question.saved' : 'question.added'))
-      onDone()
+      onDone(true)
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'validation_failed') setError(errorCode(failure, fields))
       else showError(failure)
@@ -151,7 +151,7 @@ export function QuestionEditor({ bankId, question, onDone }: QuestionEditorProps
         <Button type="submit" variant="primary" disabled={save.isPending}>
           {t('editor.save')}
         </Button>
-        <Button variant="ghost" onClick={onDone}>
+        <Button variant="ghost" onClick={() => onDone(false)}>
           {t('common.cancel')}
         </Button>
       </div>

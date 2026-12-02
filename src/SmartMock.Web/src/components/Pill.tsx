@@ -12,11 +12,19 @@ const tones: Record<PillTone, string> = {
   accent: 'border-transparent bg-accent-soft text-accent',
 }
 
-export function Pill({ tone = 'neutral', children }: { tone?: PillTone; children: ReactNode }) {
+type PillProps = {
+  tone?: PillTone
+  /** For a pill that can be longer than a narrow phone is wide. */
+  wrap?: boolean
+  children: ReactNode
+}
+
+export function Pill({ tone = 'neutral', wrap, children }: PillProps) {
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-full border-[1.5px] px-2 py-0.5 text-[0.72rem] font-bold',
+        'inline-flex items-center gap-1 rounded-full border-[1.5px] px-2 py-0.5 text-[0.72rem] font-bold',
+        wrap ? 'min-w-0 wrap-anywhere' : 'whitespace-nowrap',
         tones[tone],
       )}
     >

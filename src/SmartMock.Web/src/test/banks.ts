@@ -90,6 +90,22 @@ export function bankReply(store: BankStore, method: string, path: string, body: 
     return { status: 200, body: { ...counted(store, bank), share: null } }
   }
 
+  const markAll = /^\/api\/banks\/(\d+)\/questions\/mark-all-ready$/.exec(path)
+  if (markAll) {
+    if (!store.banks.some((b) => b.id === Number(markAll[1]))) return notFound
+    const drafts = store.questions.filter((q) => q.bankId === Number(markAll[1]) && q.status === 'draft')
+    store.questions = store.questions.map((q) => (drafts.includes(q) ? { ...q, status: 'ready' } : q))
+    return { status: 200, body: { updated: drafts.length } }
+  }
+
+  const oneStatus = /^\/api\/questions\/(\d+)\/status$/.exec(path)
+  if (oneStatus) {
+    const index = store.questions.findIndex((q) => q.id === Number(oneStatus[1]))
+    if (index < 0) return notFound
+    store.questions[index] = { ...store.questions[index], status: (body as { status: Question['status'] }).status }
+    return { status: 200, body: store.questions[index] }
+  }
+
   const oneQuestion = /^\/api\/questions\/(\d+)$/.exec(path)
   if (oneQuestion) {
     const index = store.questions.findIndex((q) => q.id === Number(oneQuestion[1]))

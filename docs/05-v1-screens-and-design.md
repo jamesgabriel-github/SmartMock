@@ -284,7 +284,7 @@ API: `GET /api/banks`, `POST /api/banks`, `PATCH /api/banks/{id}`, `DELETE /api/
 - **Toolbar:**
   - A filter: All, Drafts and Ready, each with its count.
   - **Mark all drafts ready**, shown only when there are drafts. It shows "{n} drafts marked Ready".
-  - **Write a question** (primary), which opens the editor (5.5) at the top of the list.
+  - **Write a question** (primary), which opens the editor (5.5) at the top of the list. Saving the new question while the Drafts filter is on switches to All, because a hand-written question is Ready (Gab, 2 December 2026).
 - **Question cards**, newest first. Drafts have a warning-colored edge.
   - Pills: status (Draft or Ready), format ("Objective · MC or ID", "Objective · ID only", "Enumeration", "True or false"), origin ("Generated · {rule} · {score}" or "Written by hand") and, when flagged, "Check this explanation" in red.
   - The question, "Answer {answer}" with "· also accepts {alternates}", "Wrong options {a} · {b} · {c}" for objective questions, and the source excerpt.

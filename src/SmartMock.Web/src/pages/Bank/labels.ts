@@ -10,6 +10,13 @@ export function ruleLabel(t: Translate, rule: string) {
 
 export const skipLabel = (t: Translate, reason: SkipReason) => t(`skip.${reason}`)
 
+/** Where a saved question came from: written by hand, or generated, with its rule and score. */
+export function originLabel(t: Translate, question: Pick<Question, 'origin' | 'rule' | 'score'>) {
+  if (question.origin === 'manual') return t('question.manual')
+  const parts = [t('question.generated'), question.rule && ruleLabel(t, question.rule), question.score?.toFixed(2)]
+  return parts.filter(Boolean).join(' · ')
+}
+
 export function formatLabel(t: Translate, question: Pick<Question, 'format' | 'canBeMultipleChoice'>) {
   if (question.format === 'enumeration') return t('format.enumeration')
   if (question.format === 'trueFalse') return t('format.trueFalse')

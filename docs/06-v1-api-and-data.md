@@ -513,7 +513,7 @@ English text for `en.ts`. `{n}` and similar are variables. Every code also needs
 | `validation_failed` | 400 | (Show the field codes below.) |
 | `not_found` | 404 | We couldn't find that page. |
 | `antiforgery_failed` | 400 | Your session expired. Refresh the page and try again. |
-| `rate_limited` | 429 | Too many tries. Wait a minute and try again. |
+| `rate_limited` | 429 | Too many tries. Wait a while and try again. |
 | `server_error` | 500 | Something went wrong. Try again. |
 | `email_invalid` | 400 | Enter a valid email address. |
 | `email_taken` | 409 | An account with this email already exists. Log in instead. |

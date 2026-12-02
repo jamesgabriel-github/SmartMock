@@ -2,6 +2,7 @@
    and a bottom tab bar on phones. */
 import type { ComponentType, ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useDraftCount } from '../../api/banks'
 import { useMe, type Me } from '../../api/session'
 import { useT } from '../../i18n/languageContext'
 import type { MessageKey } from '../../i18n/t'
@@ -18,8 +19,24 @@ const pages: ReadonlyArray<{ to: string; label: MessageKey; Icon: ComponentType<
 
 const initial = (me: Me) => Array.from(me.displayName)[0]?.toUpperCase() ?? ''
 
+const badge =
+  'grid place-items-center rounded-full font-mono font-extrabold leading-none transition-[background-color,color] duration-150'
+
+/** What the number on Banks means, for screen readers. It comes after the word Banks. */
+function DraftsSpoken({ drafts }: { drafts: number }) {
+  const t = useT()
+  if (drafts === 0) return null
+  return (
+    <>
+      {' '}
+      <span className="sr-only">{t(drafts === 1 ? 'nav.draftsOne' : 'nav.drafts', { n: drafts })}</span>
+    </>
+  )
+}
+
 function Header({ me, phone }: { me: Me; phone: boolean }) {
   const t = useT()
+  const drafts = useDraftCount()
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-line bg-bg/85 backdrop-blur-[10px]">
       <div className="mx-auto flex max-w-[1040px] items-center gap-[18px] py-2.5 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]">
@@ -41,8 +58,27 @@ function Header({ me, phone }: { me: Me; phone: boolean }) {
                   )
                 }
               >
-                <Icon />
-                <span>{t(label)}</span>
+                {({ isActive }) => (
+                  <>
+                    <Icon />
+                    <span>{t(label)}</span>
+                    {to === '/banks' && drafts > 0 && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className={cx(
+                            badge,
+                            'h-5 min-w-5 px-1.5 text-[0.72rem]',
+                            isActive ? 'bg-bg text-ink' : 'bg-accent text-on-accent',
+                          )}
+                        >
+                          {drafts}
+                        </span>
+                        <DraftsSpoken drafts={drafts} />
+                      </>
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -74,7 +110,7 @@ function TabIcon({ active, children }: { active: boolean; children: ReactNode })
   return (
     <span
       className={cx(
-        'grid h-8 w-14 place-items-center rounded-full transition-[background-color,color] duration-200 ease-soft',
+        'relative grid h-8 w-14 place-items-center rounded-full transition-[background-color,color] duration-200 ease-soft',
         active && 'bg-ink text-bg',
       )}
     >
@@ -88,6 +124,7 @@ const tabLabel = 'text-[0.72rem] leading-tight'
 function TabBar({ me }: { me: Me }) {
   const t = useT()
   const onPreferences = useLocation().pathname === '/preferences'
+  const drafts = useDraftCount()
 
   return (
     <nav
@@ -101,8 +138,22 @@ function TabBar({ me }: { me: Me }) {
             <>
               <TabIcon active={isActive}>
                 <Icon className="size-[23px]" />
+                {to === '/banks' && drafts > 0 && (
+                  <span
+                    aria-hidden="true"
+                    // Anchored on its left, so a longer number grows away from the icon.
+                    className={cx(
+                      badge,
+                      'absolute -top-[5px] left-8 h-[18px] min-w-[18px] px-[5px] text-[0.66rem]',
+                      'bg-accent text-on-accent shadow-[0_0_0_2px_var(--surface)]',
+                    )}
+                  >
+                    {drafts}
+                  </span>
+                )}
               </TabIcon>
               <span className={tabLabel}>{t(label)}</span>
+              {to === '/banks' && <DraftsSpoken drafts={drafts} />}
             </>
           )}
         </NavLink>

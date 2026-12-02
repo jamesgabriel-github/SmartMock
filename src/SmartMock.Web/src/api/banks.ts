@@ -42,6 +42,11 @@ export function useBanks() {
   return useQuery({ queryKey: banksKey, queryFn: ({ signal }) => getJson<BankSummary[]>('/api/banks', signal) })
 }
 
+/** The drafts waiting in all banks, for the badge on Banks. 0 until the list is in. */
+export function useDraftCount() {
+  return useBanks().data?.reduce((sum, bank) => sum + bank.draftCount, 0) ?? 0
+}
+
 export function useBank(id: number) {
   return useQuery({ queryKey: bankKey(id), queryFn: ({ signal }) => getJson<BankDetail>(`/api/banks/${id}`, signal) })
 }

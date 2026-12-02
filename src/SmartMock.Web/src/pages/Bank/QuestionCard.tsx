@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { useDeleteQuestion, type Question } from '../../api/questions'
+import { useDeleteQuestion, useSetQuestionStatus, type Question } from '../../api/questions'
 import { useErrorToast } from '../../api/useErrorToast'
 import { Button } from '../../components/Button'
+import { cx } from '../../components/cx'
 import { Excerpt } from '../../components/Excerpt'
 import { InlineConfirm } from '../../components/InlineConfirm'
 import { Pill } from '../../components/Pill'
 import { useToast } from '../../components/toastContext'
 import { useT } from '../../i18n/languageContext'
-import { answerText, formatLabel } from './labels'
+import { answerText, formatLabel, originLabel } from './labels'
 
 type QuestionCardProps = {
   question: Question
@@ -15,25 +16,44 @@ type QuestionCardProps = {
   onEdit: () => void
   /** True right after its editor closes, so the focus comes back. */
   focusEdit: boolean
+  /** Called before a change that can take this card off the list. */
+  onLeaving: () => void
 }
 
 const label = 'mr-1.5 text-[0.68rem] font-bold tracking-[0.08em] text-muted uppercase'
 
-export function QuestionCard({ question, index, onEdit, focusEdit }: QuestionCardProps) {
+/* A draft has a dashed edge in the warning color over a light tint of it, so it stands out while reviewing. */
+const draftCard =
+  'border-dashed border-[color-mix(in_srgb,var(--warn)_55%,var(--line))] bg-[color-mix(in_srgb,var(--warn-soft)_40%,var(--surface))]'
+
+export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: QuestionCardProps) {
   const t = useT()
   const toast = useToast()
   const showError = useErrorToast()
+  const setStatus = useSetQuestionStatus(question.bankId, question.id)
   const remove = useDeleteQuestion(question.bankId, question.id)
   const [confirming, setConfirming] = useState(false)
   const [cancelled, setCancelled] = useState(false)
+  const draft = question.status === 'draft'
 
   function cancel() {
     setConfirming(false)
     setCancelled(true)
   }
 
+  async function changeStatus() {
+    if (setStatus.isPending) return
+    onLeaving()
+    try {
+      await setStatus.mutateAsync(draft ? 'ready' : 'draft')
+    } catch (error) {
+      showError(error, ['status'])
+    }
+  }
+
   async function deleteQuestion() {
     if (remove.isPending) return
+    onLeaving()
     try {
       await remove.mutateAsync()
       toast(t('question.deleted'))
@@ -45,16 +65,21 @@ export function QuestionCard({ question, index, onEdit, focusEdit }: QuestionCar
 
   return (
     <li
-      className="grid min-w-0 animate-pop-in gap-2 rounded-card border-[1.5px] border-line bg-surface px-[17px] py-[15px] transition-shadow duration-200 hover:shadow-raised"
+      data-question={question.id}
+      // Takes the focus when the card above it leaves the list.
+      tabIndex={-1}
+      className={cx(
+        'grid min-w-0 animate-pop-in gap-2 rounded-card border-[1.5px] px-[17px] py-[15px] transition-shadow duration-200 hover:shadow-raised',
+        draft ? draftCard : 'border-line bg-surface',
+      )}
       style={{ animationDelay: `${Math.min(index, 10) * 30}ms` }}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <Pill tone={question.status === 'draft' ? 'warn' : 'good'}>
-          {t(question.status === 'draft' ? 'question.draft' : 'question.ready')}
-        </Pill>
+        <Pill tone={draft ? 'warn' : 'good'}>{t(draft ? 'question.draft' : 'question.ready')}</Pill>
         <Pill>{formatLabel(t, question)}</Pill>
-        {/* The generated pill, with its rule and score, comes with draft review (Milestone 7). */}
-        {question.origin === 'manual' && <Pill tone="quiet">{t('question.manual')}</Pill>}
+        <Pill tone="quiet" wrap>
+          {originLabel(t, question)}
+        </Pill>
         {question.checkExplanation && <Pill tone="bad">{t('question.checkExplanation')}</Pill>}
       </div>
       <p className="font-bold whitespace-pre-line wrap-anywhere">{question.prompt}</p>
@@ -82,6 +107,10 @@ export function QuestionCard({ question, index, onEdit, focusEdit }: QuestionCar
         />
       ) : (
         <div className="flex flex-wrap items-center gap-1 border-t border-dashed border-line pt-2.5">
+          {/* One button in both states, so the focus stays on it when the status changes. */}
+          <Button size="sm" variant={draft ? 'primary' : 'ghost'} onClick={() => void changeStatus()}>
+            {t(draft ? 'question.markReady' : 'question.backToDraft')}
+          </Button>
           <Button size="sm" autoFocus={focusEdit} onClick={onEdit}>
             {t('question.edit')}
           </Button>

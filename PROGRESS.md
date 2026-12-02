@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 6 (2026-12-02).
-- **In progress:** nothing. Next is Milestone 7.
+- **Last finished:** Milestone 7 (2026-12-02).
+- **In progress:** nothing. Next is Milestone 8.
 
 ## Milestones
 
@@ -19,7 +19,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 4 | Banks and the question editor | Done |
 | 5 | Basic mode generator (logic only) | Done |
 | 6 | Generate drafts from text, a web page or a file | Done |
-| 7 | Review drafts | |
+| 7 | Review drafts | Done |
 | 8 | Taking tests and results | |
 | 9 | Home, streak, 7-day chart and "in a row" | |
 | 10 | Share a bank by code | |
@@ -111,12 +111,38 @@ Gab, 2026-12-02: don't add more generator rules for the last two. Users fix such
 
 Seen, not fixed:
 
-- The `rate_limited` message says "Wait a minute", but the generate limit is per hour.
 - Leaving the Generate drafts tab forgets a result that wasn't saved, as the prototype does.
 - A long article lists hundreds of skipped sentences (310 for the Wikipedia article).
 - Generator: "What is Such a combination of proteins called?" comes from a sentence that starts with "Such".
 
+### Milestone 7
+
+- **No API or database change.** The status, mark-all-ready and filter endpoints came with Milestone 4.
+- **React:** the Questions tab is now `pages/Bank/QuestionsTab.tsx`, with the All, Drafts and Ready filter (`?filter=`), Mark all drafts ready, draft cards, Mark ready and Back to draft, and the "Generated · rule · score" pill (`originLabel` in `pages/Bank/labels.ts`). The drafts badge is on Banks in the header and tab bar (`useDraftCount` in `api/banks.ts`, so the shell now loads the bank list). `Tabs` takes `pressed` for a filter, and `Pill` takes `wrap`.
+- Tests at the end: 287 generator, 273 API and 444 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
+- Checked in headless Edge on a temporary database: the milestone's check list on drafts generated from Wikipedia's Photosynthesis, and no sideways scrolling or clipped cards at 360, 390, 412, 721 and 1280px in both languages, light and dark. Not tried on a real phone.
+
+Seen on that article, not fixed:
+
+- "The term photosynthesis usually refers to…" gives the answer "term photosynthesis usually".
+- A sentence starting "Such archaeal photosynthesis…" became a question with the rule Person and the answer "Purple Earth".
+
 ## Decisions made while building
+
+### Milestone 7
+
+Gab, 2026-12-02, with the Milestone 7 plan:
+
+- Saving a new question while the Drafts filter is on switches to All (also written into `docs/05`).
+- `rate_limited` now reads "Too many tries. Wait a while and try again." (also in `docs/06`).
+
+Approved with the Milestone 7 plan:
+
+- The card being edited stays on the list if the filter changes.
+- When a card leaves the list (a status change under a filter, or Delete), the focus moves to the next card, or to the filter if there isn't one.
+- One draft marked by Mark all has its own singular wording.
+
+Added during the browser check (not yet seen by Gab): Mark all and Write a question stay together when the toolbar wraps, and the badge on the phone tab bar grows to the right, away from the icon.
 
 Approved by Gab with the step 4 plan of Milestone 5 (2026-12-02, written into `docs/02`):
 
@@ -224,14 +250,12 @@ Approved with the Milestone 2 plan:
 ## Notes for later milestones
 
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
-- **Milestone 7:** the filter, draft styling, Mark ready, Back to draft, Mark all, and the rule-and-score pill. Their endpoints already exist. After saving drafts, open the Questions tab filtered to Drafts (`onSaved` in `BankPage.tsx`), and use `ruleLabel` for the pill.
-- **Milestone 8:** add Take a test to the bank cards and the bank band, and fill `bestPercent`. Ask Gab how identification grading treats `-5` and `5`: `docs/06` 4.2 removes punctuation, so they'd grade as the same answer, although the editor lets one be a wrong option for the other.
+- **Milestone 8:** only Ready questions go into tests; nothing enforces that until tests exist. Add Take a test to the bank cards and the bank band, and fill `bestPercent`. Ask Gab how identification grading treats `-5` and `5`: `docs/06` 4.2 removes punctuation, so they'd grade as the same answer, although the editor lets one be a wrong option for the other.
 - **CleanUpJob** (`docs/06`, daily at 03:00 Manila) isn't built: unsaved sources stay for now. `Generation:UnsavedSourceDays` is already in config. Build it by Milestone 8, with unfinished attempts.
-- **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper.
+- **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper. The Home drafts tile opens a bank with `?filter=draft`.
 - **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
-- **Milestone 7:** the drafts badge on Banks, header and tab bar.
 - **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.
 - **Milestone 14:** check that Hangfire starts with the limited database login (`docs/06` section 11). Rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
 - **Added beyond `docs/05`:** a `danger` button variant (from the prototype), a `--flame` color token, a `--backdrop` token, and buttons at least 44px tall on phones.
@@ -239,8 +263,7 @@ Approved with the Milestone 2 plan:
 
 ## Waiting on Gab
 
-- Commit and push Milestone 6.
-- Should the `rate_limited` message stop saying "Wait a minute", since the generate limit is per hour?
+- Commit and push Milestone 7.
 
 ## How to start the next session
 

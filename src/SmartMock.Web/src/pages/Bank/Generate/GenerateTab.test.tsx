@@ -250,7 +250,7 @@ describe('generating drafts', () => {
 
     expect(await screen.findByText('2 drafts added. Review them, then mark them Ready.')).toBeInTheDocument()
     expect(sent(api).at(-1)).toMatchObject({ path: '/api/sources/5/drafts', body: { indexes: [0, 2] } })
-    expect(router.state.location.search).toBe('')
+    expect(router.state.location.search).toBe('?filter=draft')
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Questions' })).toHaveFocus())
   })
 

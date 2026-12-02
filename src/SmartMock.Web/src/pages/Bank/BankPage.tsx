@@ -1,21 +1,17 @@
 /* The bank page (docs/05 section 5.4), with its Questions and Generate drafts tabs. Share and Take a test join
    the band with their milestones. */
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { useBank, type BankDetail } from '../../api/banks'
 import { ApiError } from '../../api/client'
-import { useQuestions } from '../../api/questions'
-import { Button } from '../../components/Button'
 import { Count } from '../../components/Count'
 import { Crumb } from '../../components/Crumb'
 import { cx } from '../../components/cx'
-import { EmptyState } from '../../components/EmptyState'
 import { LoadError } from '../../components/LoadError'
 import { useT } from '../../i18n/languageContext'
 import { NotFound } from '../NotFound/NotFoundPage'
 import { GenerateTab } from './Generate/GenerateTab'
-import { QuestionCard } from './QuestionCard'
-import { QuestionEditor } from './QuestionEditor'
+import { QuestionsTab } from './QuestionsTab'
 
 const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404
 
@@ -76,6 +72,19 @@ function BankTabs({ bankId }: { bankId: number }) {
     )
   }
 
+  /** After saving drafts: the Questions tab, filtered to them. */
+  function showDrafts() {
+    justSaved.current = true
+    setSearch(
+      (current) => {
+        current.delete('tab')
+        current.set('filter', 'draft')
+        return current
+      },
+      { replace: true },
+    )
+  }
+
   // Arrow keys move between tabs, as in any tab list.
   function move(event: KeyboardEvent) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -113,15 +122,9 @@ function BankTabs({ bankId }: { bankId: number }) {
       </div>
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="min-w-0">
         {tab === 'questions' ? (
-          <Questions bankId={bankId} />
+          <QuestionsTab bankId={bankId} />
         ) : (
-          <GenerateTab
-            bankId={bankId}
-            onSaved={() => {
-              justSaved.current = true
-              open('questions')
-            }}
-          />
+          <GenerateTab bankId={bankId} onSaved={showDrafts} />
         )}
       </div>
     </div>
@@ -150,57 +153,3 @@ function Band({ bank }: { bank: BankDetail }) {
   )
 }
 
-/** The Questions tab: the toolbar, and the cards with the editor among them. */
-function Questions({ bankId }: { bankId: number }) {
-  const t = useT()
-  const questions = useQuestions(bankId)
-  /** The editor that's open: a new question, or the id of the one being edited. */
-  const [editing, setEditing] = useState<number | 'new' | null>(null)
-  /** The editor just closed, whose button gets the focus back. */
-  const [closed, setClosed] = useState<number | 'new' | null>(null)
-  const writeButton = useRef<HTMLButtonElement>(null)
-
-  // Write a question stays on the page while its editor is open. A card's Edit button is new again.
-  useEffect(() => {
-    if (editing === null && closed === 'new') writeButton.current?.focus()
-  }, [editing, closed])
-
-  function close() {
-    setClosed(editing)
-    setEditing(null)
-  }
-
-  if (!questions.data) return questions.isError ? <LoadError onRetry={() => void questions.refetch()} /> : null
-
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      <div className="flex justify-end">
-        <Button ref={writeButton} variant="primary" size="sm" onClick={() => setEditing('new')}>
-          {t('bank.write')}
-        </Button>
-      </div>
-      {editing === 'new' && <QuestionEditor bankId={bankId} onDone={close} />}
-      {questions.data.length === 0 ? (
-        editing !== 'new' && <EmptyState>{t('bank.empty')}</EmptyState>
-      ) : (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-          {questions.data.map((question, index) =>
-            editing === question.id ? (
-              <li key={question.id} className="min-w-0">
-                <QuestionEditor bankId={bankId} question={question} onDone={close} />
-              </li>
-            ) : (
-              <QuestionCard
-                key={question.id}
-                question={question}
-                index={index}
-                focusEdit={closed === question.id}
-                onEdit={() => setEditing(question.id)}
-              />
-            ),
-          )}
-        </ul>
-      )}
-    </div>
-  )
-}
