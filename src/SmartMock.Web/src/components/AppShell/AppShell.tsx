@@ -34,17 +34,30 @@ function DraftsSpoken({ drafts }: { drafts: number }) {
   )
 }
 
-function Header({ me, phone }: { me: Me; phone: boolean }) {
+const brandStyle = 'flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight'
+
+function Header({ me, phone, focus }: { me: Me; phone: boolean; focus: boolean }) {
   const t = useT()
   const drafts = useDraftCount()
+  const brand = (
+    <>
+      <LogoIcon />
+      <span className="min-[721px]:max-[880px]:hidden">SmartMock</span>
+    </>
+  )
+
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-line bg-bg/85 backdrop-blur-[10px]">
       <div className="mx-auto flex max-w-[1040px] items-center gap-[18px] py-2.5 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]">
-        <Link to="/" aria-label={t('nav.brandHome')} className="flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight">
-          <LogoIcon />
-          <span className="min-[721px]:max-[880px]:hidden">SmartMock</span>
-        </Link>
-        {!phone && (
+        {/* During a test the logo goes nowhere: Leave is the way out. */}
+        {focus ? (
+          <div className={brandStyle}>{brand}</div>
+        ) : (
+          <Link to="/" aria-label={t('nav.brandHome')} className={brandStyle}>
+            {brand}
+          </Link>
+        )}
+        {!phone && !focus && (
           <nav aria-label={t('nav.main')} className="flex gap-1">
             {pages.map(({ to, label, Icon }) => (
               <NavLink
@@ -185,27 +198,32 @@ function TabBar({ me }: { me: Me }) {
   )
 }
 
-export function AppShell({ children }: { children?: ReactNode }) {
+/** @param focus For taking a test: no navigation and no tab bar, only the account menu on desktop. */
+export function AppShell({ children, focus = false }: { children?: ReactNode; focus?: boolean }) {
   const me = useMe().data
   const phone = useMediaQuery(PHONE)
   const { pathname } = useLocation()
   if (!me) return null
 
+  const tabBar = phone && !focus
+
   return (
     <>
-      <Header me={me} phone={phone} />
+      <Header me={me} phone={phone} focus={focus} />
       <main
         className={cx(
           'mx-auto max-w-[1040px] pt-7 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]',
           // Room for the tab bar, so nothing hides behind it.
-          phone ? 'pb-[calc(100px+env(safe-area-inset-bottom,0px))]' : 'pb-[90px]',
+          tabBar ? 'pb-[calc(100px+env(safe-area-inset-bottom,0px))]' : 'pb-[90px]',
+          // A question sheet slides in from the right, which mustn't make the page scroll sideways.
+          focus && 'overflow-x-clip',
         )}
       >
         <div key={pathname} className="animate-view-in">
           {children ?? <Outlet />}
         </div>
       </main>
-      {phone && <TabBar me={me} />}
+      {tabBar && <TabBar me={me} />}
     </>
   )
 }

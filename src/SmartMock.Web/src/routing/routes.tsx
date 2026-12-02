@@ -6,6 +6,7 @@ import { BanksPage } from '../pages/Banks/BanksPage'
 import { HomePage } from '../pages/Home/HomePage'
 import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
 import { PreferencesPage } from '../pages/Preferences/PreferencesPage'
+import { ResultPage } from '../pages/Result/ResultPage'
 import { ResultsPage } from '../pages/Results/ResultsPage'
 import { TakeTestPage } from '../pages/TakeTest/TakeTestPage'
 import { TestSetupPage } from '../pages/TestSetup/TestSetupPage'
@@ -23,10 +24,15 @@ export const routes: RouteObject[] = [
           { path: '/banks', element: <BanksPage /> },
           { path: '/banks/:bankId', element: <BankPage /> },
           { path: '/test/new', element: <TestSetupPage /> },
-          { path: '/test/:attemptId', element: <TakeTestPage /> },
           { path: '/results', element: <ResultsPage /> },
+          { path: '/results/:attemptId', element: <ResultPage /> },
           { path: '/preferences', element: <PreferencesPage /> },
         ],
+      },
+      // Taking a test hides the navigation.
+      {
+        element: <AppShell focus />,
+        children: [{ path: '/test/:attemptId', element: <TakeTestPage /> }],
       },
     ],
   },

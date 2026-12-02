@@ -1,7 +1,7 @@
 /* Tests and results (docs/06 section 5.4). */
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { bankChanged } from './banks'
-import { postJson } from './client'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { bankChanged, banksKey } from './banks'
+import { deleteJson, getJson, postJson } from './client'
 
 export type TestStyle = 'multipleChoice' | 'identification'
 export type TestMode = 'practice' | 'exam'
@@ -29,11 +29,46 @@ export type TestItem = {
   /** Enumeration only: how many items to write. */
   itemCount: number | null
   language: 'en' | 'fil' | null
+  /** Practice: the grade, once checked. */
+  check: Check | null
 }
 
-/** A test while it's running. It holds no answers. */
+/** One answer: a choice for multiple choice, a text for identification and true or false, or items for
+    enumeration. */
+export type AnswerInput = {
+  position: number
+  choice?: number
+  text?: string
+  items?: string[]
+}
+
+export type MatchedBy = 'exact' | 'alternate' | 'typo'
+
+/** The grade of a checked answer, with the answer itself. */
+export type Check = {
+  position: number
+  /** 0 to 1. */
+  score: number
+  /** Enumeration only. */
+  hit: number | null
+  total: number | null
+  /** Identification only, when right. */
+  matchedBy: MatchedBy | null
+  correctAnswer: string
+  correctItems: string[] | null
+  explanation: string | null
+  sourceExcerpt: string | null
+  inARow: number
+  bestRun: number
+  /** What was answered. */
+  response: { choice: number | null; text: string | null; items: string[] | null }
+}
+
+/** A test while it's running. It holds no answers, apart from those of checked questions. */
 export type Test = {
   attemptId: number
+  /** Null if the bank is gone. */
+  bankId: number | null
   bankName: string
   hue: number
   style: TestStyle
@@ -45,6 +80,37 @@ export type Test = {
   secondsLeft: number | null
   items: TestItem[]
   inARow: number
+}
+
+const testPath = (attemptId: number) => `/api/attempts/${attemptId}`
+
+/** An unfinished test. It's read when its screen opens and then left alone, because the screen holds the
+    answers typed since; nothing of it is kept after leaving. */
+export function useTest(attemptId: number) {
+  return useQuery({
+    queryKey: ['test', attemptId],
+    queryFn: ({ signal }) => getJson<Test>(`${testPath(attemptId)}/test`, signal),
+    enabled: Number.isSafeInteger(attemptId),
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
+}
+
+export const readTest = (attemptId: number) => getJson<Test>(`${testPath(attemptId)}/test`)
+
+export const checkAnswer = (attemptId: number, answer: AnswerInput) =>
+  postJson<Check>(`${testPath(attemptId)}/check`, answer)
+
+export const submitTest = (attemptId: number, answers: AnswerInput[], timedOut: boolean) =>
+  postJson<{ id: number }>(`${testPath(attemptId)}/submit`, { answers, timedOut })
+
+export const leaveTest = (attemptId: number) => deleteJson(testPath(attemptId))
+
+/** A finished test changes the banks' best scores, the history and the progress on Home. */
+export function testFinished(client: QueryClient) {
+  for (const queryKey of [banksKey, ['attempts'], ['progress']]) void client.invalidateQueries({ queryKey })
 }
 
 export function useStartTest() {

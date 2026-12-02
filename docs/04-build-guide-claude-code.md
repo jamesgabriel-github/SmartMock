@@ -191,14 +191,14 @@ Check: generate from a page, then fix two drafts, delete one, mark one ready, an
 ```
 Build test taking: test setup, the test runner, the results page and the Results history, from sections 5.9 to 5.12 of @docs/05-v1-screens-and-design.md. Use the attempts and attempt_answers tables, the rules in section 4.1 and 4.2, and the endpoints in section 5.4 of @docs/06-v1-api-and-data.md. Text delivery only for now; voice comes in milestone 12.
 Grade on the server from the attempt's own copy of each question. Practice checks each answer as it goes; Exam sends all answers on submit. Include the timer, Leave, the keyboard shortcuts, the verdict against the 75% pass mark, the confetti, "New best for this bank", the breakdown by type and "Show only mistakes". Make "Start a test" on the Results page open setup as described in section 4.
-Unit tests for grading: letter case, punctuation, accents, a 1-letter typo on answers of 6+ letters (and not on shorter ones), accepted alternates, enumeration in any order and partly right, true or false, and run_as for objective questions without 3 wrong options. Integration tests: another user's attempt returns 404, and a test can't be checked after the deadline.
+Unit tests for grading: letter case, punctuation (it counts, apart from one final period), accents, a 1-letter typo on answers of 6+ letters (and not on shorter ones), accepted alternates, enumeration in any order and partly right, true or false, and run_as for objective questions without 3 wrong options. Integration tests: another user's attempt returns 404, and a test can't be checked after the deadline.
 Plan first, split the work into steps (setup, runner, results, history), and stop after each step so I can check it.
 ```
 
 Check:
 
 - Take one test in Practice mode and one in Exam mode, and compare them with the prototype.
-- Type "jose rizal" for "José Rizal" and confirm it's marked right, with "Counted as correct".
+- Type "jose rizal" for "José Rizal" and confirm it's marked right. Then, in another test, type "jose rizl" and confirm it's right with "Counted as correct", which shows only for a small typo or an accepted alternate.
 - Set a 5-minute timer, wait it out, and confirm the result says time ran out.
 - Results lists both tests, newest first.
 

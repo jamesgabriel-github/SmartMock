@@ -78,7 +78,7 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Data/                         Entities, AppDbContext, OwnedBy (a user's own rows) and Migrations/
   Questions/                    Rules for questions: validation, answer comparison, check_explanation
   Sources/                      Generating drafts: the Hangfire job, its queue and the stored result; Web/ downloads pages safely, Reading/ gets the text out of pages and files
-  TestTaking/                   Tests: checking the settings, and picking and copying the questions
+  TestTaking/                   Tests: checking the settings, picking and copying the questions, and grading; works on objects only, so guest tests can use it
   Auth/, Config/, Errors/       Sign-in helpers, options classes and rate limits, and error codes with problem details
 src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator) and text cleaning; pure C#, no web or database code
   Rules/                        basic-mode-rules.json (keep it the same as the copy in docs/data) and its class
@@ -147,11 +147,12 @@ dotnet ef database update --project src/SmartMock.Api
 - **Every attempt keeps a copy.** `attempt_answers` copies the prompt, answer, items, alternates, choices, explanation and excerpt when the test starts. Grading and results read the copy, never the live question.
 - **Identification.** Normalise both sides before comparing:
   - lowercase
-  - trim
-  - remove punctuation and extra spaces
+  - trim, and collapse extra spaces
   - strip accents (`Normalize(FormD)`, then drop the accent marks)
+  - count curly apostrophes and double quotes as straight ones
+  - ignore one final period
 
-  Then compare against the answer and the accepted alternates, allowing a 1-letter typo for answers of 6 or more letters (Levenshtein distance 1).
+  Other punctuation counts, so "-5" isn't "5". Other ways of writing an answer go in its accepted answers (Gab, 2026-12-02). Then compare against the answer and the accepted alternates, allowing a 1-letter typo for answers of 6 or more letters (Levenshtein distance 1). The wrong, missing or extra character must be a letter or a space, never a digit or punctuation, and only letters count toward the 6 (Gab, 2026-12-02).
 - **Enumeration.** Each item counts once, in any order. The question scores the share of items right (2 of 3 is 0.67), and only a full score counts as fully correct.
 - **Score and verdict.** The test's score is the sum of the question scores, and the percent is rounded. The pass mark is 75% (`Tests:PassMark` in config). The results page shows Excellent! (90 and up), Passed! (the pass mark and up), Almost there (50 and up) or Keep reviewing. Confetti plays only right after finishing at or above the pass mark.
 - **Leaving and timers.** Leave deletes the unfinished attempt. When the timer runs out, the client submits and the attempt is marked as timed out. Unfinished attempts never show in Results or progress, and a daily job deletes them after 24 hours.

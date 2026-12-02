@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using SmartMock.Api.Auth;
+using SmartMock.Api.Config;
 using SmartMock.Api.Contracts;
 using SmartMock.Api.Data;
 using SmartMock.Api.Errors;
@@ -12,8 +14,10 @@ namespace SmartMock.Api.Controllers;
 /// attempt is a 404.</summary>
 [ApiController]
 [Route("api/attempts")]
-public class AttemptsController(AppDbContext db, TimeProvider clock) : ControllerBase
+public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<TestOptions> options) : ControllerBase
 {
+    private TimeSpan Grace => TimeSpan.FromSeconds(options.Value.TimerGraceSeconds);
+
     /// <summary>Starts a test from one of your banks.</summary>
     [HttpPost]
     public async Task<ActionResult<TestResponse>> Start(AttemptInput input, CancellationToken cancellationToken)
@@ -58,6 +62,93 @@ public class AttemptsController(AppDbContext db, TimeProvider clock) : Controlle
         db.Attempts.Add(attempt);
         await db.SaveChangesAsync(cancellationToken);
 
-        return StatusCode(StatusCodes.Status201Created, TestResponse.From(attempt, now));
+        return StatusCode(StatusCodes.Status201Created, TestResponse.From(attempt, bank.Id, now));
     }
+
+    /// <summary>An unfinished test, so a refresh can carry on.</summary>
+    [HttpGet("{id:long}/test")]
+    public async Task<ActionResult<TestResponse>> Unfinished(long id, CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        var attempt = await db.Attempts.OwnedBy(userId)
+            .AsNoTracking()
+            .Include(a => a.Answers)
+            .SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
+        if (attempt is null) return ApiProblems.NotFound(HttpContext);
+        if (attempt.FinishedAt is not null) return Conflicting(ErrorCodes.AlreadyFinished);
+
+        var ownBank = attempt.BankId is { } bankId
+            && await db.Banks.OwnedBy(userId).AnyAsync(b => b.Id == bankId, cancellationToken);
+        return TestResponse.From(attempt, ownBank ? attempt.BankId : null, clock.GetUtcNow());
+    }
+
+    /// <summary>Practice: grades one answer.</summary>
+    [HttpPost("{id:long}/check")]
+    public async Task<ActionResult<CheckResponse>> Check(long id, AnswerInput input, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (!await LockUnfinishedAsync(id, cancellationToken)) return await NotRunningAsync(id, cancellationToken);
+
+        var attempt = await LoadAsync(id, cancellationToken);
+        var (answer, refusal) = TestMarking.Check(attempt, input, clock.GetUtcNow(), Grace);
+        if (refusal is { Field: { } field })
+        {
+            return ApiProblems.ValidationFailed(HttpContext, new Dictionary<string, string[]> { [field] = [refusal.Code] });
+        }
+
+        if (refusal is not null) return Conflicting(refusal.Code);
+
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return CheckResponse.From(answer!);
+    }
+
+    /// <summary>Grades what's left and finishes the test.</summary>
+    [HttpPost("{id:long}/submit")]
+    public async Task<ActionResult<SubmitResponse>> Submit(long id, SubmitInput input, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (!await LockUnfinishedAsync(id, cancellationToken)) return await NotRunningAsync(id, cancellationToken);
+
+        var attempt = await LoadAsync(id, cancellationToken);
+        TestMarking.Submit(attempt, input, clock.GetUtcNow(), Grace);
+
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return new SubmitResponse(attempt.Id);
+    }
+
+    /// <summary>Leave: deletes an unfinished test. A finished one is history, and stays.</summary>
+    [HttpDelete("{id:long}")]
+    public async Task<ActionResult> Leave(long id, CancellationToken cancellationToken)
+    {
+        // The database deletes the answers with it.
+        var deleted = await db.Attempts.OwnedBy(User.GetUserId())
+            .Where(a => a.Id == id && a.FinishedAt == null)
+            .ExecuteDeleteAsync(cancellationToken);
+        return deleted == 1 ? NoContent() : await NotRunningAsync(id, cancellationToken);
+    }
+
+    /// <summary>Locks the row of your unfinished test until the transaction ends, so a double tap, or the timer
+    /// firing during a submit, waits for the first call and then sees what it did. False if there's no such
+    /// test.</summary>
+    private async Task<bool> LockUnfinishedAsync(long id, CancellationToken cancellationToken) =>
+        await db.Attempts.OwnedBy(User.GetUserId())
+            .Where(a => a.Id == id && a.FinishedAt == null)
+            // Changes nothing; an update is how LINQ takes the lock.
+            .ExecuteUpdateAsync(changes => changes.SetProperty(a => a.TimedOut, a => a.TimedOut), cancellationToken) == 1;
+
+    private Task<Attempt> LoadAsync(long id, CancellationToken cancellationToken) =>
+        db.Attempts.OwnedBy(User.GetUserId())
+            .Include(a => a.Answers)
+            .SingleAsync(a => a.Id == id, cancellationToken);
+
+    /// <summary>Why there's no running test with this id: it's finished, or it isn't there for you.</summary>
+    private async Task<ObjectResult> NotRunningAsync(long id, CancellationToken cancellationToken) =>
+        await db.Attempts.OwnedBy(User.GetUserId()).AnyAsync(a => a.Id == id && a.FinishedAt != null, cancellationToken)
+            ? Conflicting(ErrorCodes.AlreadyFinished)
+            : ApiProblems.NotFound(HttpContext);
+
+    private ObjectResult Conflicting(string code) =>
+        ApiProblems.Result(HttpContext, StatusCodes.Status409Conflict, code);
 }

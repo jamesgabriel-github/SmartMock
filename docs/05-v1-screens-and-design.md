@@ -502,9 +502,10 @@ The page uses the bank's hue.
   - **Previous**.
   - A keyboard hint on desktop: "Keys: A–D to pick, Enter to check" and similar.
   - **Practice:**
-    - **Skip**.
+    - **Skip**. On the last question, **See results** takes its place (Gab, 2 December 2026).
     - **Check answer** (primary, big), disabled until there's an answer.
     - After checking, **Next question**, or **See results** on the last one.
+    - **See results** submits the test. Answers typed but not checked are graded too. While any question is blank, it first asks "{n} unanswered. See results anyway?".
   - **Exam:**
     - **Next**.
     - **Submit exam** (primary on the last question), which asks first: "{n} unanswered. Submit anyway?" or "Submit your exam?".

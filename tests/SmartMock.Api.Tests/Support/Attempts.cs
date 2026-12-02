@@ -28,6 +28,32 @@ public static class Attempts
         ["delivery"] = delivery,
     };
 
+    public static string Running(long id) => $"{All}/{id}/test";
+
+    public static string Check(long id) => $"{All}/{id}/check";
+
+    public static string Submit(long id) => $"{All}/{id}/submit";
+
+    public static string Attempt(long id) => $"{All}/{id}";
+
+    /// <summary>Starts a test and gives its id.</summary>
+    public static async Task<long> StartAsync(this ApiClient client, Dictionary<string, object?> settings) =>
+        (await client.StartTestAsync(settings)).GetProperty("attemptId").GetInt64();
+
+    public static async Task<JsonElement> CheckAsync(this ApiClient client, long id, object answer)
+    {
+        var response = await client.PostAsync(Check(id), answer);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await ApiClient.JsonAsync(response);
+    }
+
+    public static async Task SubmitAsync(this ApiClient client, long id, bool timedOut = false, params object[] answers)
+    {
+        var response = await client.PostAsync(Submit(id), new { answers, timedOut });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(id, (await ApiClient.JsonAsync(response)).GetProperty("id").GetInt64());
+    }
+
     public static async Task<JsonElement> StartTestAsync(this ApiClient client, Dictionary<string, object?> settings)
     {
         var response = await client.PostAsync(All, settings);

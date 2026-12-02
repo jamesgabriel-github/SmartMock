@@ -28,6 +28,33 @@ public sealed class AttemptInput : TestSettingsInput
     public long? BankId { get; set; }
 }
 
+/// <summary>One answer: a choice for multiple choice, a text for identification and true or false, or items for
+/// enumeration. The body of POST /api/attempts/{id}/check.</summary>
+public sealed class AnswerInput
+{
+    public int? Position { get; set; }
+
+    /// <summary>0 to 3, the index in the choices.</summary>
+    public int? Choice { get; set; }
+
+    public string? Text { get; set; }
+
+    public List<string?>? Items { get; set; }
+}
+
+/// <summary>The body of POST /api/attempts/{id}/submit.</summary>
+public sealed class SubmitInput
+{
+    public List<AnswerInput?>? Answers { get; set; }
+
+    /// <summary>The timer ran out on the student's screen.</summary>
+    public bool TimedOut { get; set; }
+}
+
+/// <summary>What a submit returns. The rest of the result arrives with the results page (Milestone 8,
+/// step 3).</summary>
+public sealed record SubmitResponse(long Id);
+
 /// <summary>What the student answered: a choice, a text or a list of items.</summary>
 public sealed record GivenAnswerResponse(int? Choice, string? Text, IReadOnlyList<string>? Items);
 
@@ -44,7 +71,24 @@ public sealed record CheckResponse(
     string? SourceExcerpt,
     int InARow,
     int BestRun,
-    GivenAnswerResponse Response);
+    GivenAnswerResponse Response)
+{
+    /// <summary>A graded answer.</summary>
+    public static CheckResponse From(AttemptAnswer answer) => new(
+        answer.Position,
+        answer.Score ?? 0,
+        answer.Hit,
+        answer.Total,
+        answer.MatchedBy is { } matched ? EnumText.Of(matched) : null,
+        answer.Answer,
+        answer.RunAs == Data.RunAs.Enumeration ? answer.Items : null,
+        answer.Explanation,
+        answer.SourceExcerpt,
+        // The "in a row" counter arrives in Milestone 9.
+        InARow: 0,
+        BestRun: 0,
+        new GivenAnswerResponse(answer.ResponseChoice, answer.ResponseText, answer.ResponseItems));
+}
 
 /// <summary>One question while the test is running. It never holds the answer, apart from the choices of a
 /// multiple-choice question.</summary>
@@ -64,12 +108,12 @@ public sealed record TestItemResponse(
         answer.RunAs == Data.RunAs.MultipleChoice ? answer.Choices : null,
         answer.RunAs == Data.RunAs.Enumeration ? answer.Items.Count : null,
         answer.Language,
-        // Checking arrives with the test screen.
-        Check: null);
+        answer.CheckedAt is null ? null : CheckResponse.From(answer));
 }
 
 public sealed record TestResponse(
     long AttemptId,
+    long? BankId,
     string BankName,
     int Hue,
     string Style,
@@ -83,8 +127,10 @@ public sealed record TestResponse(
 {
     /// <summary>The attempt with its answers loaded. The seconds left are counted by the server's clock, so a
     /// device with a wrong clock still gets the right countdown.</summary>
-    public static TestResponse From(Attempt attempt, DateTimeOffset now) => new(
+    /// <param name="bankId">The bank to go back to: null if it's gone or isn't the user's own.</param>
+    public static TestResponse From(Attempt attempt, long? bankId, DateTimeOffset now) => new(
         attempt.Id,
+        bankId,
         attempt.BankName,
         attempt.Hue,
         EnumText.Of(attempt.Style),

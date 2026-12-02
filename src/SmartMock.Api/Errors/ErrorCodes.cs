@@ -57,4 +57,10 @@ public static class ErrorCodes
     public const string StyleInvalid = "style_invalid";
     public const string ModeInvalid = "mode_invalid";
     public const string DeliveryInvalid = "delivery_invalid";
+    public const string PositionInvalid = "position_invalid";
+    public const string AnswerEmpty = "answer_empty";
+    public const string NotPractice = "not_practice";
+    public const string AlreadyChecked = "already_checked";
+    public const string TimeUp = "time_up";
+    public const string AlreadyFinished = "already_finished";
 }

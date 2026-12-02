@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 7 (2026-12-02).
-- **In progress:** Milestone 8. Step 1 (setup) is done. Next is step 2 (runner); see **Milestone 8** below for the plan.
+- **In progress:** Milestone 8. Steps 1 (setup) and 2 (runner) are done. Next is step 3 (results page); see **Milestone 8** below for the plan.
 
 ## Milestones
 
@@ -20,7 +20,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 5 | Basic mode generator (logic only) | Done |
 | 6 | Generate drafts from text, a web page or a file | Done |
 | 7 | Review drafts | Done |
-| 8 | Taking tests and results | Step 1 of 4 done |
+| 8 | Taking tests and results | Steps 1 and 2 of 4 done |
 | 9 | Home, streak, 7-day chart and "in a row" | |
 | 10 | Share a bank by code | |
 | 11 | Guests take a test from a share code | |
@@ -137,9 +137,17 @@ Seen on that article, not fixed:
 - **Tests:** `StartTestTests.cs`, `Support/Attempts.cs` and `TestSetupPage.test.tsx`. At the end: 287 generator, 296 API and 496 Vitest tests, all passing; .NET build with no warnings; lint and React build clean. Not yet checked in a browser.
 - Without shuffle, questions saved from one generation run (same `created_at`) come in the order of the text.
 
+#### Step 2: runner (done)
+
+- **API:** `GET /api/attempts/{id}/test`, `POST .../check`, `POST .../submit` and `DELETE /api/attempts/{id}`. Check, submit and Leave lock the attempt's row, so they never overlap. No migration. `Test` has the new field `bankId`.
+- **Submit returns only `{ id }` for now** (`SubmitResponse`). Step 3 turns it into `Result`.
+- **Grading** (`TestTaking/`): `AnswerNormalizer`, `Grader` and `TestMarking` (check and submit). They work on `Attempt` and `AttemptAnswer` objects only, so guest tests can use them.
+- **React:** `pages/TakeTest/` (`TakeTestPage` loads the test and gives `Runner` a `TestAdapter` of check, submit and leave, which guests can replace). `AppShell focus` hides the navigation. `/results/:attemptId` is a placeholder (`pages/Result/`, keys `result.*`) to be replaced. Submitting calls `testFinished` and replaces the history entry.
+- **Tests:** `GradingTests.cs`, `RunTestTests.cs` and `TakeTestPage.test.tsx`. At the end: 287 generator, 393 API and 575 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
+- Checked in headless Edge on a temporary database: a Practice test from setup with all four answer types, a refresh in the middle, an Exam in Tagalog, the timer running out (the page's clock moved forward), Leave, and no sideways scrolling at 360, 390, 412, 721 and 1280px with 4 and 50 questions, also with the sheet held at the start of its slide and shake. Screenshots looked at in light and dark, not every screen in both. Not tried on a real phone.
+
 #### Still to do
 
-- **Step 2, runner:** grading as plain classes (guests reuse them), get the unfinished test, check, submit and Leave. A double tap, or the timer firing during a submit, mustn't grade twice. `/test/:attemptId` in focus mode: navigator, four answer types, Practice feedback, Exam submit, timer counted from `secondsLeft`, Leave, keyboard shortcuts, motion, behind a check/submit adapter guests can use later. Tests: the milestone prompt's grading cases (punctuation now **counts**), another user's test 404, no check after the deadline (fake clock), and the screen. Docs: write Gab's grading answers and the new fields into `CLAUDE.md`, `docs/06`, `docs/02` and the test list in `docs/04`.
 - **Step 3, results page:** `GET /api/attempts/{id}` (verdict, breakdown by type, `isNewBest`), fill `bestPercent`, score head with counting ring, chips, answers, "Show only mistakes", confetti only right after passing. Tests: verdict boundaries, rounding, `isNewBest`, results unchanged after edits and deletes.
 - **Step 4, history and clean-up:** `GET /api/attempts` (20 at a time), the Results page with Show more and dates in Philippine time, **Start a test** (docs/05 section 4; `AttemptRow` has no `bankId`, so get it from the latest test's result), `CleanUpJob` (daily 03:00 Manila: unfinished tests over 24 hours, unsaved sources over 7 days), the headless Edge check (both languages, light and dark, 360, 390, 412, 721 and 1280px).
 
@@ -147,7 +155,19 @@ Seen on that article, not fixed:
 
 ### Milestone 8
 
-Gab, 2026-12-02, approved with the Milestone 8 plan (not yet written into `CLAUDE.md` or the docs; step 2 does that):
+Gab, 2026-12-02, in step 2 (written into `docs/04`): "Counted as correct" shows only for an accepted alternate or a 1-letter typo. "jose rizal" for "José Rizal" is an exact match, with no note.
+
+Added during step 2 (not yet seen by Gab; the first two are written into `docs/06`):
+
+- A choice outside 0 to 3, a true-or-false text other than `True` or `False`, or only blank items counts as no answer. Only as many enumeration answers are read as there are items.
+- A test without a timer never times out, whatever the client says.
+- `Test` gets `bankId`, so Leave can go back to the bank after a refresh.
+- Answers typed but not checked in Practice are graded when the test is submitted, as the prototype does. See results asks first while any question is blank, also after checking the last one.
+- A refresh in Practice opens the first unchecked question.
+- If the time runs out and sending fails: "Time’s up, but your answers weren’t sent." with Try again.
+- With more than 20 questions, the phone navigator's rows are shorter than 44px.
+
+Gab, 2026-12-02, approved with the Milestone 8 plan (written into `CLAUDE.md`, `docs/02`, `04`, `05` and `06` in step 2):
 
 - Identification grading ignores one final period, on both the typed and the saved answer.
 - Curly apostrophes and double quotes count as straight ones.
@@ -161,7 +181,7 @@ Gab, 2026-12-02, approved with the Milestone 8 plan (not yet written into `CLAUD
 
 ### Grading and punctuation (after Milestone 7)
 
-Gab, 2026-12-02. Not yet written into `CLAUDE.md` or `docs/06`, which still say to remove punctuation:
+Gab, 2026-12-02. Written into `CLAUDE.md` and the docs in Milestone 8, step 2:
 
 - Identification grading doesn't remove punctuation. Other ways of writing an answer go in the list of accepted answers (**Also accept**).
 - SmartMock will suggest accepted answers based on the correct answer, especially one with punctuation. Not being built yet.
@@ -287,7 +307,7 @@ Approved with the Milestone 2 plan:
 ## Notes for later milestones
 
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
-- **Milestone 8, grading:** keep punctuation (see Grading and punctuation above, and the Milestone 8 decisions). This replaces "remove punctuation" in `CLAUDE.md` and `docs/06` 4.2.
+- **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
 - **CleanUpJob** (`docs/06`, daily at 03:00 Manila) isn't built: unsaved sources stay for now. `Generation:UnsavedSourceDays` is already in config. Build it by Milestone 8, with unfinished attempts.
 - **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper. The Home drafts tile opens a bank with `?filter=draft`.

@@ -163,7 +163,7 @@ The generator saves a few alternate spellings with each answer, so a typed answe
 | Number with "million" / "billion" | Digits | 20 million, 20,000,000 |
 | Enumeration | Each item, any order | cell wall; cell membrane; nucleus |
 
-When grading, both the typed answer and the alternates are lowercased and stripped of spaces and punctuation before comparing, and a 1-letter typo is allowed for answers of 6+ letters (Levenshtein distance 1). .NET has no built-in Levenshtein function, so use a short helper method or the small Fastenshtein NuGet package. Accents are removed with `string.Normalize(NormalizationForm.FormD)` and dropping the accent marks.
+When grading, both the typed answer and the saved ones are lowercased, extra spaces and accents are removed (`string.Normalize(NormalizationForm.FormD)`, then drop the accent marks), curly quotes count as straight ones and one final period is ignored. Other punctuation counts, so other ways of writing an answer belong in the alternates (Gab, 2 December 2026). A 1-letter typo is allowed for answers of 6+ letters (Levenshtein distance 1), never in a digit or punctuation. The exact rules are in section 4.2 of `06-v1-api-and-data.md`.
 
 ## Scoring and picking the best questions
 

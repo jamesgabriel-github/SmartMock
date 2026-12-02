@@ -207,26 +207,27 @@ One row per question in the attempt, created when the test starts. Each row is a
 
 ### 4.2 Grading (the same code for signed-in users and guests)
 
-- **Normalize** (`AnswerNormalizer`):
+- **Normalize** (`AnswerNormalizer`), on both the typed and the saved answer:
   - lowercase
   - trim
-  - remove punctuation
   - collapse spaces
   - strip accents (`Normalize(FormD)`, then drop non-spacing marks)
+  - count curly apostrophes and double quotes as straight ones
+  - ignore one final period
 
-  The Filipino spelling swaps come in milestone 13.
+  Other punctuation stays and counts (Gab, 2 December 2026). The Filipino spelling swaps come in milestone 13.
 - **Multiple choice:** 1 if `choices[response_choice] == answer`, else 0.
 - **True or false:** 1 if the response equals `answer`, else 0.
 - **Identification:**
   1. Equal to the normalized answer: 1, `exact`.
   2. Equal to a normalized alternate: 1, `alternate`.
-  3. Otherwise, when the normalized answer (or alternate) has 6 or more letters and the Levenshtein distance is 1: 1, `typo`.
+  3. Otherwise, when the normalized answer (or alternate) has 6 or more letters and the Levenshtein distance is 1: 1, `typo`. The wrong, missing or extra character must be a letter or a space, never a digit or punctuation, and only letters count toward the 6 (Gab, 2 December 2026).
   4. Else 0.
 - **Enumeration:** each expected item counts once, in any order.
-  - A response item matches an expected item by the identification rules. Each response item can match only one expected item.
+  - A response item matches an expected item by the identification rules. Each response item can match only one expected item, and as many expected items as possible are matched.
   - `hit` is the number matched, `total` is the number of expected items, and the score is `hit / total`, rounded to 2 decimals.
-  - Extra response items are ignored.
-- **Empty or missing answers** score 0.
+  - Extra response items are ignored: only as many are read as there are expected items.
+- **Empty or missing answers** score 0. So does anything that isn't an answer for the way the question runs: a choice outside 0 to 3, a true-or-false text other than `True` or `False`, or only blank items. A check of one returns 400 `answer_empty`.
 - **Attempt totals:**
   - `score` is the sum of the item scores.
   - `percent` is `round(score / question_count * 100)`, with halves rounding up.
@@ -250,7 +251,7 @@ One row per question in the attempt, created when the test starts. Each row is a
 - **`isNewBest`:** true when the user has at least one earlier finished attempt with the same non-null `bank_id`, and this percent is higher than all of them.
 - **Timer:**
   - A check after `deadline_at` plus `Tests:TimerGraceSeconds` returns 409 `time_up`, and the client then submits.
-  - A submit is always accepted. It sets `timed_out` when the client says the timer ran out or the server's clock is past the deadline plus the grace period.
+  - A submit is always accepted. It sets `timed_out` when the client says the timer ran out or the server's clock is past the deadline plus the grace period. A test without a timer never times out.
   - This is a self-study app, so version 1 doesn't enforce time more strictly.
 
 ### 4.3 Progress (`GET /api/me/progress`)
@@ -413,14 +414,15 @@ Show the Hangfire dashboard only in Development.
 - **`TestSettings`:** `{ style, mode, count, shuffle, timerMinutes, delivery }`. `timerMinutes` is null, 5, 10, 15, 30 or 60.
 - **`AnswerInput`:** `{ position, choice }` for multiple choice, `{ position, text }` for identification and true or false, `{ position, items }` for enumeration.
 - **`AttemptRow`:** `{ id, bankName, hue, mode, questionCount, percent, passed, finishedAt }`.
+- **One at a time.** Check, submit and Leave on one test never overlap, so a double tap, or the timer firing during a submit, grades once: the second call gets 409 `already_checked` or `already_finished`.
 
-`Test` never contains answers:
+`Test` never contains answers, apart from those in the `check` of an item already checked. `bankId` is the bank to go back to, null once it's deleted (or isn't the user's own). `secondsLeft` is counted by the server's clock, so a device with a wrong clock can't end a test early; it's null without a timer.
 
 ```json
 {
-  "attemptId": 88, "bankName": "Philippine History", "hue": 0,
+  "attemptId": 88, "bankId": 12, "bankName": "Philippine History", "hue": 0,
   "style": "multipleChoice", "mode": "practice", "delivery": "text",
-  "startedAt": "2026-12-01T07:10:00Z", "deadlineAt": null,
+  "startedAt": "2026-12-01T07:10:00Z", "deadlineAt": null, "secondsLeft": null,
   "items": [
     { "position": 1, "runAs": "multipleChoice", "prompt": "Who became the first President of the Philippines in 1899?",
       "choices": ["José Rizal", "Emilio Aguinaldo", "Andres Bonifacio", "Apolinario Mabini"], "itemCount": null, "language": "en", "check": null },
@@ -431,14 +433,15 @@ Show the Hangfire dashboard only in Development.
 }
 ```
 
-`Check` is returned only after an answer is checked:
+`Check` is returned only after an answer is checked. `response` is what the student answered (`choice`, `text` or `items`), so a refreshed Practice test can show checked questions again:
 
 ```json
 {
   "position": 1, "score": 1, "hit": null, "total": null, "matchedBy": null,
   "correctAnswer": "Emilio Aguinaldo", "correctItems": null,
   "explanation": null, "sourceExcerpt": "Emilio Aguinaldo became the first President …",
-  "inARow": 3, "bestRun": 3
+  "inARow": 3, "bestRun": 3,
+  "response": { "choice": 1, "text": null, "items": null }
 }
 ```
 
@@ -604,8 +607,8 @@ These come on top of the ones listed in each milestone of the build guide.
   - Every non-share endpoint returns 401 when signed out.
 - **Antiforgery:** a POST without the header fails.
 - **Grading:**
-  - letter case, punctuation and accents
-  - a 1-letter typo on answers of 6 or more letters, but not on shorter ones
+  - letter case, accents, one final period and curly quotes don't count; other punctuation does
+  - a 1-letter typo on answers of 6 or more letters, but not on shorter ones, and never in a digit or punctuation
   - alternates
   - enumeration in any order, partly right, and a response item that can't match twice
   - true or false
