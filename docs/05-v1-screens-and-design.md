@@ -374,6 +374,7 @@ A counter shows "{n} became questions · {n} skipped", and a legend explains the
   | `lowScore` | Scored too low |
   | `noFact` | No fact to ask about |
   | `duplicateAnswer` | Same answer as another question |
+  | `overLimit` | Over the question limit |
 
 - Saving switches to the Questions tab with the Drafts filter and shows "{n} drafts added. Review them, then mark them Ready."
 

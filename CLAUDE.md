@@ -79,6 +79,11 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Questions/                    Rules for questions: validation, answer comparison, check_explanation
   Auth/, Config/, Errors/       Sign-in helpers, options classes, and error codes with problem details
 src/SmartMock.Generation/       Basic mode generator and text cleaning; pure C#, no web or database code
+  Rules/                        basic-mode-rules.json (keep it the same as the copy in docs/data) and its class
+  Text/                         Cleaning, sentence splitting, filters and pointing-back repairs
+  Terms/                        Names, dates, numbers, acronyms and key terms across the text
+  Detection/                    One class per detection rule, question wording, and TextAnalyzer
+  Answers/                      Wrong options, made-up years, dates and numbers, accepted answers, and AnswerCompleter
 src/SmartMock.Web/              React app
   public/fonts/                 Self-hosted fonts and their OFL-*.txt licenses
   src/api/                      fetch wrapper (antiforgery header, problem details) and TanStack Query hooks

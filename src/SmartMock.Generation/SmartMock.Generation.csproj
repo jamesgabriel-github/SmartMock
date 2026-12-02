@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Rules\basic-mode-rules.json" LogicalName="basic-mode-rules.json" />
+  </ItemGroup>
+
 </Project>

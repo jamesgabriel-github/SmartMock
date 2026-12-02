@@ -46,7 +46,8 @@
   "distractors": {
     "needed": 3,
     "yearOffsets": [-2, 3, -5, 6, 1, -1],
-    "numberFactors": [0.5, 1.5, 2, 3],
+    "numberFactors": [0.5, 1.5, 2, 3, 0.75, 0.25],
+    "maxPercent": 100,
     "fallback": "identificationOnly"
   },
 
@@ -87,6 +88,10 @@
 
       "numberWords": { "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10 },
       "numberUnits": ["thousand", "million", "billion", "trillion", "percent", "%"],
+      "percentUnits": ["percent", "%"],
+      "largeNumberUnits": { "million": 1000000, "billion": 1000000000 },
+      "otherDateOrders": ["{day} {month} {year}", "{month} {day} {year}"],
+      "noPluralEndings": ["sis", "ia", "ion", "us", "ss", "y"],
 
       "titleNouns": ["novel", "book", "poem", "song", "film", "movie", "painting", "play", "album", "law", "newspaper", "magazine", "series", "opera", "epic"],
       "nonPersonNameWords": ["Treaty", "War", "Republic", "University", "College", "School", "Department", "Act", "Church", "Party", "Kingdom", "Empire", "States", "Union", "Society", "Company", "Corporation", "Language", "Revolution", "Philippines", "City", "Province", "River", "Mountain", "Island", "Islands", "Ocean", "Sea", "Bank", "Agency", "Commission", "Council", "Court", "Code", "Movement", "Program"],
@@ -99,8 +104,27 @@
         "calledPhrases": ["called", "known as", "termed", "referred to as", "named"],
         "alsoKnownAs": ["also known as", "also called", "known as"],
         "enumerationVerbs": ["are", "include", "includes", "were", "consist of", "consists of"],
-        "yearPrepositions": ["in", "on", "since", "by", "until"]
+        "yearPrepositions": ["in"]
       },
+
+      "limits": {
+        "definitionSubjectMaxWords": 5,
+        "calledAnswerMaxWords": 5,
+        "enumerationMinItems": 2,
+        "enumerationMaxItems": 6,
+        "enumerationItemMaxWords": 5,
+        "personMinWords": 2,
+        "personMaxWords": 4,
+        "keyTermMinLength": 4,
+        "keyTermRepeatedMinLength": 6,
+        "keyTermRepeatedMinUses": 2
+      },
+
+      "refersBackWords": ["this", "these", "those"],
+      "conjunctions": ["and", "or"],
+      "notSubjectStarts": ["There", "Here", "One", "What"],
+      "clauseWords": ["which", "that", "who", "where", "when", "because", "although", "if"],
+      "notCalledAnswerStarts": ["after", "for", "by", "in", "on", "to", "upon", "into", "out"],
 
       "templates": {
         "definitionTerm": "What term refers to {definition}?",

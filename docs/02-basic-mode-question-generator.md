@@ -43,6 +43,8 @@ A question is only fair if its sentence makes sense on its own, so this step dec
 
 - Split after `.`, `!` or `?` when the next word starts with a capital letter or a digit.
 - Protect abbreviations first so they don't end a sentence: Mr., Mrs., Dr., St., Jr., e.g., i.e., etc., vs., U.S., Gen., Sen.
+- An initial doesn't end a sentence ("Manuel L. Quezon"), unless the next word is a number or one that usually opens a sentence ("Vitamin C. It…").
+- A blank line ends a sentence, even without a period.
 
 **Filters**
 
@@ -56,6 +58,8 @@ A question is only fair if its sentence makes sense on its own, so this step dec
 | Has "this" or "that" plus a noun that matches a name in the previous sentence | "Under this treaty…" after "The Treaty of Paris…" | Replace with that name |
 | Starts with This, These, That, Those, They, Its, Their otherwise | "This makes it the foundation of the web." | Skip: it can't stand alone |
 | Negative | "…do not have a cell wall." | Keep, but score × 0.6, since many answers could fit |
+
+The "this treaty" repair comes before the skip, so "This treaty ended the war." is kept when the sentence before names the treaty.
 
 Linking words to drop: However, In addition, Also, Therefore, For example, Moreover, Furthermore, In fact, Thus, As a result, Meanwhile, Finally.
 
@@ -78,7 +82,16 @@ Twelve rules, strongest first. The weight is the starting score for a question m
 | Number | 206, 20 million, 3.5%, 1,200 (not part of a date) | …sold the Philippines to the United States for 20 million dollars. | …for \_\_\_\_\_ dollars. | 0.6 |
 | Key term | A word or two after the/a/an that isn't a common word, or an uncommon word used 2+ times | It takes place mainly in the chloroplasts of leaf cells. | Photosynthesis takes place mainly in the \_\_\_\_\_ of leaf cells. | 0.4 to 0.6 |
 
-**How names are told apart.** A capitalised word counts as a name only if it is capitalised somewhere other than the start of a sentence (so "Photosynthesis" at the start is a normal term), or it is an acronym like SQL or MySQL. A name of 2 to 4 words with no "of" and no words like Treaty, War, Republic, University or Society is treated as a person. This guess is rough; it is what decides between "Who…?" and a blank, and which names are used as wrong options.
+**Limits on the patterns**
+
+- **Definitions** (both forms): none from "There…", "Here…", "What…", "One … is…" or another number word, or from a subject holding "which", "that", "where", "because" and the like. A sentence about a person isn't asked as a definition ("What was a doctor?"), only with "Who…?".
+- **Called:** no answer that starts like "named after…" or "called to…".
+- **In what year:** only for "in {year}".
+- **Enumeration:** the sentence has to start with "The". The comma before "and" may be left out, but the list needs at least one comma.
+- **Key term:** at least 4 letters after the, a, an, its or their; a word repeated in the text needs at least 6. Words such as "consists", "refers", "includes" and "means" end a key term, so "a byte consists of" doesn't give "byte consists".
+- **Brackets:** a bracket after a term is left out of the answer ("central processing unit (CPU)").
+
+**How names are told apart.** A capitalised word counts as a name only if it is capitalised somewhere other than the start of a sentence (so "Photosynthesis" at the start is a normal term), or it is an acronym like SQL or MySQL. A name of 2 to 4 words with no "of" and no words like Treaty, War, Republic, University or Society is treated as a person. The long form of an acronym ("Random Access Memory (RAM)") isn't treated as a person. This guess is rough; it is what decides between "Who…?" and a blank, and which names are used as wrong options.
 
 **Common words.** The key term rule needs a list of the \~5,000 most common English words, so that words like "plants", "energy" or "people" are never blanked. Free word-frequency lists are available online; ship one as a text file with the app.
 
@@ -95,7 +108,7 @@ Rules for both:
 2. Keep articles outside the blank: "in the \_\_\_\_\_ of leaf cells", answer "chloroplasts".
 3. Lowercase a leading The / A / An when the subject moves into the middle of a question: "What is the green pigment that absorbs light called?"
 4. No giveaways: the answer must not appear anywhere else in the question, and no wrong option may appear in it either.
-5. Use "What term refers to…?" for ordinary terms and "What is / was…?" for names: "What was a revolutionary society founded by Andres Bonifacio in 1892?" (Katipunan).
+5. For "X is / was…" definitions, use "What term refers to…?" only when the subject starts with an article and isn't a name. Otherwise ask "What is / was…?": "What was a revolutionary society founded by Andres Bonifacio in 1892?" (Katipunan), and "What is the process by which…?" (Photosynthesis).
 6. Capitalise the first letter of every option when showing them, so a sentence-start answer like "Photosynthesis" doesn't stand out next to "chlorophyll".
 7. Keep the source sentence and the rule name with the question, so the user sees where it came from when editing.
 
@@ -111,16 +124,25 @@ Wrong options come from the same text, so they belong to the same subject and lo
 | Name (place, group, event) | Other non-person names in the text | Identification only |
 | Person | Other person names in the text | Identification only |
 | Title (novel, book, film) | Other titles in the text | Identification only |
-| Year | Other years in the text | Make nearby years: −2, +3, −5, +6 |
-| Full date | Other dates in the text | Same day and month, nearby years |
-| Number | Other numbers in the text with the same unit | Make values × 0.5, × 1.5, × 2, keeping the unit ("10 million") |
+| Year | Other years in the text | Make nearby years: −2, +3, −5, +6, then +1 and −1 |
+| Full date, or month and year | Other dates in the text of the same form | Same day and month, nearby years |
+| Number | Other numbers in the text with the same unit | Make values × 0.5, × 1.5, × 2, × 3, then × 0.75 and × 0.25, keeping the unit ("10 million") |
 | Acronym meaning | Other acronym meanings in the text | Identification only |
+
+**Real ones first, then made-up ones** (Gab, 2 December 2026). Years, dates and numbers from the text are used first, and made-up ones only fill the gap. Made-up ones have to be believable:
+
+- A made-up year is never in the future, unless the answer already is.
+- A date gets dates of its own form: "June 12, 1898" gets only full dates, and "June 1898" only month and year. A made-up date is never a February 29 that doesn't exist.
+- A whole number gets whole numbers.
+- A percentage never passes 100, unless the answer already does.
 
 **Filters on every option**
 
-- Not the answer itself, in any letter case.
+- Not the answer, however it's written: any letter case, with or without accents, singular or plural, or the other form of an acronym pair.
 - Not already in the question text.
 - Doesn't contain the answer and isn't contained in it ("cell wall" is not an option for "wall").
+- No option sits inside another option ("primary" beside "primary key"), and two options aren't the singular and plural of each other.
+- "Contains" and "in the question" mean whole words, so "MySQL" can be a wrong option for "SQL".
 - A capitalised name gets capitalised options; a lowercase term gets lowercase ones. A word capitalised only because it starts a sentence counts as lowercase.
 - Prefer options with about the same number of words as the answer.
 - No duplicates; then shuffle the answer in with the 3 options.
@@ -135,7 +157,7 @@ The generator saves a few alternate spellings with each answer, so a typed answe
 | --- | --- | --- |
 | Any | Without a leading the / a / an | "the nucleus" and "nucleus" |
 | Any with accents | Without accents | José Rizal, Jose Rizal |
-| Plain lowercase noun | Singular / plural (skipped for words ending in -sis, -ia, -ion, -us, -ss, -y, where adding or removing "s" gives a wrong word) | chloroplasts, chloroplast |
+| Ordinary term that's a plain lowercase noun (a capital only from opening a sentence still counts) | Singular / plural (skipped for words ending in -sis, -ia, -ion, -us, -ss, -y, where adding or removing "s" gives a wrong word) | chloroplasts, chloroplast |
 | Acronym pair | Both forms | Structured Query Language, SQL |
 | Full date | Other orders | June 12, 1898 · 12 June 1898 · June 12 1898 |
 | Number with "million" / "billion" | Digits | 20 million, 20,000,000 |
@@ -157,7 +179,7 @@ Every match becomes a candidate with a score; the generator then keeps the best 
 | Still points back ("this" or "these" + noun that couldn't be resolved) | × 0.7 |
 | Negative sentence (not, never, no) | × 0.6 |
 | No 3 good wrong options, so identification only | × 0.9 |
-| Key term used 2, 3 or 4+ times in the text | adds 0.05 per use to its 0.4 base, up to 0.6 |
+| Key term (not a penalty: how its starting score is worked out) | 0.4 plus 0.05 for every use in the text, the first included, up to 0.6. A two-word term counts the uses of its first word. |
 
 Selection:
 
@@ -165,6 +187,9 @@ Selection:
 2. Keep only the highest-scoring candidate per sentence.
 3. Keep each answer once across the whole set (no two questions with the answer "photosynthesis").
 4. Take the top N by score (the user picks N, default 10), then put them back in the order of the text, so the test follows the reading.
+5. Make some of them true or false (see Extra question types).
+
+Every sentence that didn't become a question is listed with a reason. A sentence that had a good question but didn't make the top N gets `overLimit` (Gab, 2 December 2026).
 
 ## Worked example
 
@@ -209,6 +234,8 @@ Three more types come almost free, because they reuse the facts and wrong option
 | Matching type | Take 4 to 8 definition and called questions from the same text; column A lists the terms, column B the meanings, shuffled | database ↔ an organized collection of data stored electronically |
 
 These could be added in the test setup next to multiple choice and identification, or left for later.
+
+**How true or false is made in version 1** (Gab, 2 December 2026). After the questions are picked and put in text order, every third one (the 3rd, 6th, 9th and so on) becomes true or false if it's a fill-in-the-blank with 3 wrong options. It **replaces** the fill-in-the-blank, so the number of questions stays the same and no fact is asked twice. They alternate, starting with False: a False statement has a wrong option in the blank, a True one has the answer put back. The score is the replaced question's score × 0.9.
 
 ## Filipino and Taglish
 
@@ -296,7 +323,7 @@ Everything the generator needs is drafted as data, so rules can be tuned without
 | --- | --- |
 | `basic-mode-rules.json` | Every word list, pattern, question template, weight, penalty and limit in this spec, for English and Filipino. Load it at startup into a C# options class. |
 | `generation.schema.json` | The request and result format for generating questions. Smart Mock returns the same result with `origin: "smart"` and `rule: "ai"`, so the rest of the app doesn't care which mode ran. |
-| `sample-output.json` | The prototype's output for the 3 sample paragraphs in that format (18 questions, including 1 true or false). It checks against the schema with no errors and can serve as xUnit test data. |
+| `sample-output.json` | The expected output for the 3 sample paragraphs in that format (17 questions, including 1 true or false). It's the prototype's output, minus the one question the true or false now replaces. It serves as xUnit test data. |
 | `common-words-en.txt` | Not included yet. It needs a word-frequency list whose license allows shipping it; until then the rules file has a short stand-in list. |
 
 ## Decisions

@@ -40,7 +40,7 @@
             "properties": {
               "sentenceIndex": { "type": "integer", "minimum": 0 },
               "sentence": { "type": "string" },
-              "reason": { "enum": ["tooShort", "tooLong", "isQuestion", "pointsBack", "lowScore", "noFact", "duplicateAnswer"] }
+              "reason": { "enum": ["tooShort", "tooLong", "isQuestion", "pointsBack", "lowScore", "noFact", "duplicateAnswer", "overLimit"] }
             }
           }
         },

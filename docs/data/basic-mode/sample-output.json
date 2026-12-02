@@ -239,32 +239,6 @@
                     "difficulty": null
                 },
                 {
-                    "format": "objective",
-                    "language": "en",
-                    "prompt": "The Treaty of Paris ended the Spanish-American War in _____.",
-                    "answer": "1898",
-                    "acceptedAnswers": [
-                        "1898"
-                    ],
-                    "options": [
-                        "1899",
-                        "1887",
-                        "1892"
-                    ],
-                    "canBeMultipleChoice": true,
-                    "source": {
-                        "sentenceIndex": 2,
-                        "sentence": "The Treaty of Paris ended the Spanish-American War in 1898.",
-                        "rewritten": null
-                    },
-                    "rule": "year",
-                    "score": 0.7,
-                    "notes": [],
-                    "origin": "basic",
-                    "explanation": null,
-                    "difficulty": null
-                },
-                {
                     "format": "trueFalse",
                     "language": "en",
                     "prompt": "The Treaty of Paris ended the Spanish-American War in 1899.",

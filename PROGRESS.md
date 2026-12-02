@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 4 (2026-12-02).
-- **Next:** Milestone 5: basic mode generator (logic only). Not started.
+- **In progress:** Milestone 5: basic mode generator (logic only). Steps 1 to 3 of 4 are done, not committed yet. See "Milestone 5 so far".
 
 ## Milestones
 
@@ -17,7 +17,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 2 | Database, accounts and the app shell | Done |
 | 3 | Preferences and app language | Done |
 | 4 | Banks and the question editor | Done |
-| 5 | Basic mode generator (logic only) | Next |
+| 5 | Basic mode generator (logic only) | In progress |
 | 6 | Generate drafts from text, a web page or a file | |
 | 7 | Review drafts | |
 | 8 | Taking tests and results | |
@@ -76,7 +76,64 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 - Tests at the end: 125 .NET and 271 Vitest, all passing; lint and build clean.
 - Checked in headless Edge on a temporary database: the milestone's check list, and no sideways scrolling or clipped cards at 360, 390, 412, 721 and 1280px in both languages, light and dark. Not tried on a real phone.
 
+## Milestone 5 so far
+
+The plan has four steps, and Claude stops after each one so Gab can check it.
+
+1. **Text and sentences (done):** in `src/SmartMock.Generation`: the rules file and `BasicModeRules`, the request and result types, `IQuestionGenerator`, `GenerationJson`, `TextCleaner`, `SentenceSplitter` and `SentenceFilter` (length, questions, linking words).
+2. **Facts and questions (done):** `Terms/` (`TermExtractor`, `TextProfile`, `TermPool`), `Detection/` (one class per rule, `QuestionBuilder`, `TextAnalyzer`) and `ReferenceRepairer`. `TextAnalyzer.Analyze(text)` gives every candidate question, what became of each sentence, and the term pool. All expected sample questions except the true or false are among the candidates, with matching scores, notes and rewrites.
+3. **Answers and options (done):** `Answers/`. `AnswerCompleter(rules, timeProvider).Complete(analysis)` gives every candidate its accepted answers and wrong options, and takes the identification-only penalty. All expected sample questions except the true or false now match in options, accepted answers and score. At the end: 242 generator and 125 API tests, all passing.
+4. **Selection and samples (next):** picking the best, true or false, skipped reasons, `RuleBasedQuestionGenerator` (it needs a `TimeProvider`), the 3-sample test and a list of any differences.
+
+The rules in the next three lists are also written into `docs/02`.
+
+Approved with the plan:
+
+- Settings that exist only in the spec or the PHP prototype (subject up to 5 words, 2 to 6 list items, key term lengths, plural endings to skip, million and billion, true or false) become new keys in **both** copies of `basic-mode-rules.json`. A test checks the copies match. Step 2 added `limits` and a few word lists under `languages.en`, and cut `yearPrepositions` to `in`.
+- "What term refers to…?" only when the subject starts with an article and isn't a name, so "Photosynthesis is the process…" asks "What is the process…?" as in the sample.
+- Key term score: 0.4 plus 0.05 for every use, the first included.
+- "In what year" only for "in {year}".
+- Built although the prototype skips them: no answer elsewhere in the question, whole-word blanks, billion as digits, "This treaty…" repaired before sentences starting with "This" are skipped.
+- A blank line ends a sentence.
+- The short stand-in list of common words, until a full list is chosen.
+
+Added during step 1: an initial doesn't end a sentence ("Manuel L. Quezon"), unless the next word is a number or one that usually opens a sentence.
+
+Added during step 2:
+
+- A sentence about a person isn't asked as a definition ("What was a doctor?"), only with "Who…?".
+- No definition from "There is…", "One … is…" or a subject holding "which", "that" and the like. No "called" answer from "named after…", "called to…".
+- Lists may leave out the comma before "and". They still have to start with "The", as the spec says.
+- A bracket after a term is left out of the answer, an acronym's long form isn't a person, and "consists", "refers", "includes" and "means" end a key term.
+
+Approved by Gab before step 3 (2026-12-02), and written into `docs/02` with the two points added during step 3:
+
+- No wrong option sits inside another, as whole words ("primary" beside "primary key").
+- No wrong option is another way of writing the answer (singular or plural, acronym pair), and two options aren't the singular and plural of each other.
+- "Inside" and "already in the question" mean whole words, so "MySQL" can be a wrong option for "SQL".
+- Made-up years are never in the future.
+- Made-up numbers: whole stays whole, a percentage never passes 100, and 0.75 and 0.25 are spare factors.
+- Date options match the answer's form: full dates, or month and year.
+
+Added during step 3:
+
+- An answer that's already in the future, or over 100%, isn't held to those two limits.
+- A made-up date is never a February 29 that doesn't exist.
+
+Seen on made-up notes, not fixed:
+
+- Name options mix every kind of name: "What is the largest ocean on the planet?" offers a war, "Earth" and "Random Access Memory".
+- Number options come from unrelated facts ("A leaf has _____ sides" offers 206 and 12). "%" and "percent" count as different units.
+- The singular and plural rule saves the odd wrong alternate ("gas" gives "ga").
+- A list that doesn't start with "The" ("Precipitation includes rain, snow, sleet, and hail.") makes no enumeration.
+- A two-word key term can swallow a verb ("plants need") or cut a longer term ("central processing"). A fuller common-words list would help only a little.
+
 ## Decisions made while building
+
+Gab, 2026-12-02, with the Milestone 5 plan (written into `docs/02`, and the second also into `docs/05` and `generation.schema.json`):
+
+- A true-or-false question **replaces** the fill-in-the-blank it's made from (every third question), alternating False and True. The history question it replaces was removed from `sample-output.json`, so the PHP prototype no longer matches that file there.
+- A sentence with a good question beyond the question limit is skipped with the reason `overLimit`, "Over the question limit". Its UI text is added in Milestone 6.
 
 Gab, 2026-12-02, with the Milestone 4 plan (the last two also written into `docs/05` and `docs/06`):
 

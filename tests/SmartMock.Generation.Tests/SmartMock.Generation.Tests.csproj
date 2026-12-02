@@ -21,4 +21,9 @@
     <ProjectReference Include="..\..\src\SmartMock.Generation\SmartMock.Generation.csproj" />
   </ItemGroup>
 
+  <!-- The data files in docs are the tests' expected values. -->
+  <ItemGroup>
+    <None Include="..\..\docs\data\basic-mode\*.json" Link="docs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
