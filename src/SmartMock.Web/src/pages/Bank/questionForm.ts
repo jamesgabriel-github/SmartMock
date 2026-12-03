@@ -37,7 +37,7 @@ export function draftFrom(question?: Question): QuestionDraft {
 const filled = (texts: string[]) => texts.map((text) => text.trim()).filter(Boolean)
 
 // Every comma separates two answers, except one inside a number such as "20,000,000".
-const ANSWER_SEPARATOR = /(?<!\d),|,(?!\d{3}(?!\d))/
+export const ANSWER_SEPARATOR = /(?<!\d),|,(?!\d{3}(?!\d))/
 
 /** What gets sent: trimmed, without blanks, and only what the format uses. */
 export function toInput(draft: QuestionDraft): QuestionInput {

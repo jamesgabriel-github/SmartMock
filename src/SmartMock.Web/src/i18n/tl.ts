@@ -360,6 +360,14 @@ export const tl: Record<keyof typeof en, string> = {
   'delivery.voice': 'Boses',
 
   'voice.readAloud': 'Basahin nang malakas',
+  'voice.speakAnswer': 'Sabihin ang sagot',
+  'voice.listening': 'Nakikinig… pindutin para huminto',
+  'voice.heard': 'Narinig',
+  'voice.use': 'Gamitin ang sagot na ito',
+  'voice.discard': 'Itapon',
+  'voice.micOff': 'Naka-off ang mikropono. I-type na lang ang sagot mo.',
+  'voice.listenFailed': 'Hindi makapagsimulang makinig. Subukan ulit o i-type ang sagot mo.',
+  'voice.noMatch': 'Walang tumugmang pagpipilian. Subukan ulit, o pindutin ang isa.',
   // Said with a question, in the question’s language.
   'spoken.blank': 'patlang',
   'spoken.trueOrFalse': 'Tama o mali?',

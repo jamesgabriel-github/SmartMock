@@ -362,6 +362,14 @@ export const en = {
   'delivery.voice': 'Voice',
 
   'voice.readAloud': 'Read aloud',
+  'voice.speakAnswer': 'Speak answer',
+  'voice.listening': 'Listening… tap to stop',
+  'voice.heard': 'Heard',
+  'voice.use': 'Use this answer',
+  'voice.discard': 'Discard',
+  'voice.micOff': 'Microphone access is off. Type your answer instead.',
+  'voice.listenFailed': 'Couldn’t start listening. Try again or type your answer.',
+  'voice.noMatch': 'That didn’t match a choice. Try again, or tap one.',
   // Said with a question, in the question’s language.
   'spoken.blank': 'blank',
   'spoken.trueOrFalse': 'True or false?',

@@ -489,7 +489,8 @@ The page uses the bank's hue.
   - A type tag in the highlighter color: "Multiple choice", "Identification", "Enumeration · {n} items, any order" or "True or false".
   - The question in the display font.
   - **Voice bar** (voice delivery, until checked):
-    - **Read aloud**.
+    - **Read aloud**. Each question is also read as it appears, and the button says it again. After a page refresh the browser may stay silent until it's pressed (Gab, 4 December 2026).
+    - What's read: the question, with a blank said as "blank", then the options as A to D for multiple choice, "True or false?" or "Give {n} answers." It's read in the question's language; a question with no language, such as a hand-written one, is read as English.
     - **Speak answer**, which turns red and pulses as "Listening… tap to stop".
     - A "Heard" line with the transcript, and grey text for words still being recognized.
     - Then **Use this answer** and **Discard**.
@@ -528,9 +529,11 @@ The page uses the bank's hue.
   - Enter checks in Practice, or goes on.
   - Letter keys are ignored while typing in a field.
 - **Voice answers:**
-  - For multiple choice, "B", "letter B" or the option's text picks it.
-  - For true or false, "true", "tama" or "totoo" means True, and "false" or "mali" means False.
-  - For enumeration, the transcript splits on commas, semicolons and "and" into the item fields.
+  - For multiple choice, "B", "letter B" or the option's text picks it. When an option is itself a letter, saying it picks that option, and "letter B" picks bubble B (Gab, 4 December 2026).
+  - For true or false, "true", "tama" or "totoo" means True, and "false" or "mali" means False. Words with both, or with "not" or "hindi", pick nothing (Gab, 4 December 2026).
+  - For enumeration, the transcript splits on commas, semicolons, "and" and pauses, and also "at" for a Filipino question. The items go into the empty fields first; if they don't fit, they fill from the first one (Gab, 4 December 2026).
+  - Words that match no option, or aren't true or false, show "That didn't match a choice. Try again, or tap one." (Gab, 4 December 2026).
+  - If nothing is heard, the microphone just switches off (Gab, 4 December 2026).
 
 **A guest's test** (Gab, 3 December 2026):
 

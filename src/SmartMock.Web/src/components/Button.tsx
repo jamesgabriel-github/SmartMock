@@ -1,7 +1,16 @@
 import type { ComponentProps } from 'react'
 import { cx } from './cx'
 
-export type ButtonVariant = 'default' | 'primary' | 'accent-outline' | 'ink' | 'ghost-ink' | 'ghost' | 'danger-text' | 'danger'
+export type ButtonVariant =
+  | 'default'
+  | 'primary'
+  | 'accent-outline'
+  | 'ink'
+  | 'ghost-ink'
+  | 'ghost'
+  | 'danger-text'
+  | 'danger'
+  | 'listening'
 export type ButtonSize = 'sm' | 'normal' | 'big'
 
 const base =
@@ -20,6 +29,8 @@ const variants: Record<ButtonVariant, string> = {
   ghost: 'border-transparent bg-transparent text-muted enabled:hover:border-line enabled:hover:text-ink',
   'danger-text': 'border-transparent bg-transparent text-bad enabled:hover:border-line',
   danger: 'border-bad bg-bad text-on-accent enabled:hover:shadow-raised',
+  // The microphone while it's on.
+  listening: 'animate-pulse-ring border-bad bg-bad-soft text-bad',
 }
 
 const sizes: Record<ButtonSize, string> = {

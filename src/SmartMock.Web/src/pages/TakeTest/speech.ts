@@ -14,6 +14,9 @@ const wordsOf = (item: TestItem): Language => (item.language === 'fil' ? 'tl' : 
 
 const voiceTags: Record<Language, string> = { en: 'en-PH', tl: 'fil-PH' }
 
+/** What to read and listen in, for this question. */
+export const voiceTagOf = (item: TestItem) => voiceTags[wordsOf(item)]
+
 /** What's said for one question, a part at a time, so each is followed by a short pause. */
 export function spokenQuestion(item: TestItem) {
   const language = wordsOf(item)
@@ -34,7 +37,7 @@ export function readAloud(item: TestItem) {
   const filipino = language === 'tl' ? synth.getVoices().find((voice) => /^(fil|tl)\b/i.test(voice.lang)) : undefined
   for (const part of spokenQuestion(item)) {
     const utterance = new SpeechSynthesisUtterance(part)
-    utterance.lang = voiceTags[language]
+    utterance.lang = voiceTagOf(item)
     if (filipino) utterance.voice = filipino
     synth.speak(utterance)
   }

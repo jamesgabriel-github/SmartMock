@@ -328,7 +328,18 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
         <h2 className="mt-[18px] text-[1.3rem] leading-snug whitespace-pre-line wrap-anywhere phone:text-[1.1rem]">
           {item.prompt}
         </h2>
-        {test.delivery === 'voice' && !locked && <VoiceBar item={item} />}
+        {test.delivery === 'voice' && !locked && (
+          <VoiceBar
+            item={item}
+            draft={draft}
+            busy={busy !== null}
+            onUse={(next) => {
+              change(next)
+              // The button pressed is gone, and from here Enter checks.
+              sheet.current?.focus({ preventScroll: true })
+            }}
+          />
+        )}
         <div className="mt-[18px]">
           <AnswerArea item={item} draft={draft} check={check} locked={locked} onChange={change} />
         </div>

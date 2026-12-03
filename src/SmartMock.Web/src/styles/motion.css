@@ -144,6 +144,16 @@
   }
 }
 
+/* The microphone while it's listening. */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
 /* The bars of Home's 7-day chart. */
 @keyframes grow {
   from {

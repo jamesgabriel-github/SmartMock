@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 11 (2026-12-03).
-- **Next:** Milestone 12 (voice), step 2: speaking answers.
+- **Last finished:** Milestone 12 (2026-12-04).
+- **Next:** Milestone 13, Filipino and Taglish.
 
 ## Milestones
 
@@ -24,7 +24,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
 | 10 | Share a bank by code | Done |
 | 11 | Guests take a test from a share code | Done |
-| 12 | Voice | Step 1 of 2 done |
+| 12 | Voice | Done |
 | 13 | Filipino and Taglish | |
 | 14 | Ready for launch | |
 
@@ -257,16 +257,19 @@ Plan approved by Gab (2026-12-04), in two steps, stopping after each. No API cha
 - **Tests:** `speech.test.ts`, `VoiceTest.test.tsx`, `src/test/speech.ts` (a pretend browser voice) and more in the setup and guest tests. At the end: 287 generator, 553 API and 993 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
 - Checked in headless Edge on a temporary database with the published app: Delivery in setup, each kind of question read as it appears, **Read aloud**, speech stopping on a check, the hint without `SpeechRecognition`, guests seeing only Text, and no sideways scrolling, clipping or tap targets under 44px on phones on setup and a voice test at 360, 390, 412, 721 and 1280px in both languages, light and dark; no console errors. Screenshots looked at for a few of these. The sound itself wasn’t heard. Not tried on a real phone.
 
-#### Step 2: speaking answers (next)
+#### Step 2: speaking answers (done)
 
-- **Speak answer** with the "Heard" line, **Use this answer** and **Discard**, and the two microphone errors (`docs/05` 5.10).
-- Then write the approved decisions into `docs/05` 5.9 and 5.10.
+- **No API or database change, and no new package.**
+- **React:** **Speak answer**, the "Heard" line, **Use this answer** and **Discard** in the voice bar. `pages/TakeTest/useListening.ts` drives `SpeechRecognition`, and `spokenAnswer.ts` puts the words into the answer (it reuses `ANSWER_SEPARATOR` from the question editor). `Button` has a `listening` variant with the `pulse-ring` animation.
+- **Tests:** `spokenAnswer.test.ts`, more in `VoiceTest.test.tsx`, and a pretend microphone in `src/test/speech.ts`. At the end: 287 generator, 553 API and 1059 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
+- Checked in headless Edge on a temporary database with the published app, with a pretend `SpeechRecognition`: a whole voice test of all four answer types, the pulse stopping under reduced motion, the microphone off after moving on, and no sideways scrolling, clipping or tap targets under 44px on phones with the voice bar idle, listening, heard and showing each message at 360, 390, 412, 721 and 1280px, in both languages, light and dark (measured with the sheet's slide finished); no console errors. Edge's own recognizer, which has no microphone there, gave "Microphone access is off". Screenshots looked at for a few of these.
+- **Not tried:** a real microphone, hearing the voice, Firefox, or a real phone.
 
 ## Decisions made while building
 
 ### Milestone 12
 
-Gab, 2026-12-04, approved with the plan (not yet written into `docs/05`):
+Gab, 2026-12-04, approved with the plan (written into `docs/05` 5.10):
 
 - Each question is read as it appears, and **Read aloud** says it again. (The prototype reads only on the button.) After a refresh the browser may stay silent until the button is pressed.
 - A spoken list splits at commas, semicolons, "and", a pause, and "at" for Filipino questions.
@@ -280,6 +283,14 @@ Added during step 1 (not yet seen by Gab):
 - A question that’s only passed over isn’t read: reading starts 0.4 s after it appears.
 - Speech also stops as soon as a check, submit or Leave is sent.
 - The Tagalog for **Read aloud** and the Delivery hints starts from the prototype; "patlang", "Tama o mali?" and "Magbigay ng {n} sagot." are new drafts.
+
+Added during step 2 (not yet seen by Gab):
+
+- The microphone stays on through pauses until it's tapped off or the browser stops it.
+- Speaking again replaces what was heard. Moving to another question, checking, submitting or Leave drops words that weren't used.
+- **Read aloud** switches the microphone off and keeps what was heard.
+- Chrome on Android is known to send heard words again, longer each time; the longer one replaces the shorter. Not tried on a phone.
+- The Tagalog for "That didn't match a choice…" is a new draft; the rest of the voice bar's starts from the prototype.
 
 ### Milestone 11
 
@@ -548,6 +559,8 @@ Approved with the Milestone 2 plan:
 
 ## Notes for later milestones
 
+- **Voice and hand-written questions:** they have no `language`, so they're read and heard as English, also when written in Filipino.
+- **Voice on real devices:** if recognizers often write a spoken "B" as "be" or "C" as "see", consider taking those as the letters.
 - **Milestone 14, privacy policy:** in Chrome and Edge, speech recognition generally sends the microphone audio to Google’s or Microsoft’s servers. SmartMock stores none of it, but the policy should say so.
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
@@ -561,7 +574,7 @@ Approved with the Milestone 2 plan:
 
 ## Waiting on Gab
 
-- Nothing.
+- Milestone 12's checks with a real microphone: a whole test by voice in Chrome or Edge, Voice in Firefox (read aloud, then type), and no Voice for a guest. An Android phone too, if there's one to try.
 
 ## How to start the next session
 
