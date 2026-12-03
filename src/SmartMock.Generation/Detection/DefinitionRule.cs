@@ -32,13 +32,13 @@ public sealed class DefinitionRule(BasicModeRules rules, QuestionBuilder builder
         // "A primary key is…" is an ordinary term. "Photosynthesis is…" and "The Katipunan was…" read as "What is…?".
         var hadArticle = match.Groups["article"].Success;
         var template = hadArticle && char.IsLower(term[0])
-            ? builder.Templates.DefinitionTerm
-            : builder.Templates.DefinitionName;
+            ? rules.Languages.En.Templates.DefinitionTerm
+            : rules.Languages.En.Templates.DefinitionName;
         var prompt = QuestionBuilder.Fill(template, ("verb", match.Groups["verb"].Value), ("definition", definition));
 
         findings.Add(sentence, RuleNames.Definition, rules.Scoring.Weights.Definition, sentence.KindOf(term), prompt, term);
         findings.AddStrongTerm(sentence, term);
-        findings.Define(hadArticle, term);
+        findings.Define(sentence, hadArticle, term);
         return true;
     }
 }

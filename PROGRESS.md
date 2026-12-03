@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 12 (2026-12-04).
-- **Next:** Milestone 13 (Filipino and Taglish), step 2. Step 1 is done.
+- **Next:** Milestone 13 (Filipino and Taglish), step 3. Steps 1 and 2 are done.
 
 ## Milestones
 
@@ -25,7 +25,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 10 | Share a bank by code | Done |
 | 11 | Guests take a test from a share code | Done |
 | 12 | Voice | Done |
-| 13 | Filipino and Taglish | Step 1 of 3 done |
+| 13 | Filipino and Taglish | Steps 1 and 2 of 3 done |
 | 14 | Ready for launch | |
 
 ## This computer
@@ -269,15 +269,28 @@ Plan approved by Gab (2026-12-04), in two steps, stopping after each. No API cha
 
 Plan approved by Gab (2026-12-04), in three steps, stopping after each. No migration, new package, API shape change or UI change expected.
 
-- **Step 2:** the Filipino detection rules (`Detection/Filipino/`), terms, answers and dates, and `TextAnalyzer` picking filter, repairer, term finder, wording and rules per sentence. `auto` detects, `en` and `fil` force a language, and each question carries its sentence's language.
 - **Step 3:** the spelling swaps in `Grader`, the docs (`docs/02`, `docs/06` 4.2, `CLAUDE.md`) and the browser check.
 
 #### Step 1: data, language detection, splitting and filters (done)
 
 - **Rules:** `languages.fil` in both copies of `basic-mode-rules.json` has the keys it lacked, linked units ("milyong"), patterns the code can compile, and spaCy's Tagalog stop words merged with ours (`Rules/spaCy-LICENSE.txt`).
 - **Generator:** `BasicModeRules` binds `grading.spellingSwaps` and `languages.fil` (`EnglishRules` and `FilipinoRules` share `LanguageRules`). `Text/LanguageDetector` is new. `SentenceSplitter` splits with both languages' abbreviations, and `SentenceFilter` and `ReferenceRepairer` can be built for either.
-- **Not wired yet:** apart from the splitting, generation still runs the English rules only and refuses `fil`.
 - Tests at the end: 337 generator and 553 API tests, all passing; .NET build with no warnings. React wasn't changed.
+
+#### Step 2: Filipino rules, answers and the generator (done)
+
+- **No API, database or React change, and no new package.** The app's generation runs now make Filipino questions by themselves (`auto`).
+- **Generator:** `TextAnalyzer` picks an `EnglishReader` or `FilipinoReader` (`Detection/LanguageReader`) for each sentence. The Filipino rules are in `Detection/Filipino/`; the acronym, enumeration, date, number, name and key term rules are shared. `GeneratedQuestion.Language` is the sentence's, `auto` detects, and `en` and `fil` force a language.
+- **Helpers to reuse:** `LanguageCodes`, `Patterns.FromShape` (a sentence shape in the rules file as a pattern) and `FilipinoTerm`.
+- Tests: `FilipinoRuleTests.cs`, `FilipinoGenerationTests.cs` and one more in `SourceDraftTests.cs`. At the end: 384 generator and 554 API tests, all passing; .NET build with no warnings. The English samples still match.
+- A 100,000-character made-up Filipino text takes about 1.3 seconds.
+- Run on four made-up Filipino and Taglish paragraphs. Not run on real notes, and not tried in a browser yet (step 3).
+
+Seen on those paragraphs, not fixed:
+
+- "niya" or "nitong" in the middle of a sentence points back, but the sentence is asked as it is ("Sa anong taon isinulat din niya ang El Filibusterismo?").
+- Verbs can be taken for key terms ("Ang potosintesis ay _____ sa chloroplast", answer "nagaganap").
+- Name options mix places, groups and peoples, as in English ("Pilipinas", "Espanya", "Espanyol" for "Katipunan").
 
 ## Decisions made while building
 
@@ -301,6 +314,15 @@ Approved with the plan (also for `docs/02` in step 3):
 - No added singular or plural for terms from Filipino sentences.
 - Wrong options come from the whole text, both languages together.
 - Swaps: a match after them counts as the match it is (answer `exact`, accepted answer `alternate`, one letter apart `typo`). The unswapped comparison stays, and the 6 letters are counted after the swaps.
+
+Added during step 2 (not yet seen by Gab; for `docs/02` in step 3):
+
+- An "ay ang" definition with a comma and a later "at" or "o" is read as a list ("ang ugat, tangkay at dahon").
+- Only "Si", not "Sina", opening a sentence makes a "Sino" question or is who a later "Siya" means.
+- When "Ito" stands for a plural, it keeps "mga" ("Ang mga …").
+- A number keeps its linker ("20 milyong", as in "20 milyong dolyar"), and "20 milyon" and the digits are accepted.
+- A wrong date has the answer's form and month language: "Hunyo 12, 1898" isn't offered "June 12, 1896" or an "ika-" date.
+- English months, units, stop words and title words count in Filipino sentences too.
 
 ### Milestone 12
 

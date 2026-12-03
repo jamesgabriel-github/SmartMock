@@ -6,18 +6,40 @@ using SmartMock.Generation.Text;
 namespace SmartMock.Generation.Detection;
 
 /// <summary>
-/// "The (three) Y are A, B, and C" asks for every item, and also makes a blank of the last one.
+/// "The (three) Y are A, B, and C", or "Ang (tatlong) Y ay ang A, B, at C", asks for every item, and also
+/// makes a blank of the last one.
 /// </summary>
-public sealed class EnumerationRule(BasicModeRules rules, QuestionBuilder builder) : IDetectionRule
+public sealed class EnumerationRule : IDetectionRule
 {
-    private readonly Regex _pattern = Patterns.Build(
-        $@"^The\s+(?<topic>[^,]+?)\s+(?:{Patterns.AnyOf(rules.Languages.En.Patterns.EnumerationVerbs)})\s+(?<list>[^,]+,.+)$");
+    private readonly RuleWeights _weights;
+    private readonly DetectionLimits _limits;
+    private readonly QuestionBuilder _builder;
+    private readonly Regex _pattern;
+    private readonly Regex _leadingConjunction;
+    private readonly Regex _conjunction;
 
-    private readonly Regex _leadingConjunction = Patterns.Build(
-        $@"^(?:{Patterns.AnyOf(rules.Languages.En.Conjunctions)})\s+");
+    public EnumerationRule(BasicModeRules rules, QuestionBuilder builder)
+        : this(rules.Scoring.Weights, rules.Languages.En, builder,
+            $@"^The\s+(?<topic>[^,]+?)\s+(?:{Patterns.AnyOf(rules.Languages.En.Patterns.EnumerationVerbs)})\s+(?<list>[^,]+,.+)$")
+    {
+    }
 
-    private readonly Regex _conjunction = Patterns.Build(
-        $@"\s+(?:{Patterns.AnyOf(rules.Languages.En.Conjunctions)})\s+");
+    public EnumerationRule(BasicModeRules rules, FilipinoRules filipino, QuestionBuilder builder)
+        : this(rules.Scoring.Weights, filipino, builder, "^" + Patterns.FromShape(
+            filipino.Patterns.Enumeration,
+            new Dictionary<string, string> { ["topic"] = "[^,]+?", ["list"] = "[^,]+,.+" }) + "$")
+    {
+    }
+
+    private EnumerationRule(RuleWeights weights, LanguageRules language, QuestionBuilder builder, string pattern)
+    {
+        _weights = weights;
+        _limits = language.Limits;
+        _builder = builder;
+        _pattern = Patterns.Build(pattern);
+        _leadingConjunction = Patterns.Build($@"^(?:{Patterns.AnyOf(language.Conjunctions)})\s+");
+        _conjunction = Patterns.Build($@"\s+(?:{Patterns.AnyOf(language.Conjunctions)})\s+");
+    }
 
     public bool Detect(SentenceContext sentence, Findings findings)
     {
@@ -27,9 +49,9 @@ public sealed class EnumerationRule(BasicModeRules rules, QuestionBuilder builde
             return false;
         }
 
-        var prompt = QuestionBuilder.Fill(builder.Templates.Enumeration, ("topic", match.Groups["topic"].Value));
+        var prompt = QuestionBuilder.Fill(_builder.Templates.Enumeration, ("topic", match.Groups["topic"].Value));
         findings.Add(
-            sentence, RuleNames.Enumeration, rules.Scoring.Weights.Enumeration, AnswerKind.List,
+            sentence, RuleNames.Enumeration, _weights.Enumeration, AnswerKind.List,
             prompt, string.Join("; ", items), items);
 
         var last = items[^1];
@@ -37,7 +59,7 @@ public sealed class EnumerationRule(BasicModeRules rules, QuestionBuilder builde
         if (at >= 0)
         {
             findings.AddBlank(
-                sentence, RuleNames.ListItem, rules.Scoring.Weights.ListItem, sentence.KindOf(last),
+                sentence, RuleNames.ListItem, _weights.ListItem, sentence.KindOf(last),
                 new Span(at, sentence.Text.Substring(at, last.Length)), last);
         }
 
@@ -75,12 +97,11 @@ public sealed class EnumerationRule(BasicModeRules rules, QuestionBuilder builde
             return null;
         }
 
-        var limits = rules.Languages.En.Limits;
-        var items = parts.Select(builder.Bare).ToList();
+        var items = parts.Select(_builder.Bare).ToList();
 
-        return items.Count >= limits.EnumerationMinItems
-            && items.Count <= limits.EnumerationMaxItems
-            && items.All(item => item.Length > 0 && Words.Count(item) <= limits.EnumerationItemMaxWords)
+        return items.Count >= _limits.EnumerationMinItems
+            && items.Count <= _limits.EnumerationMaxItems
+            && items.All(item => item.Length > 0 && Words.Count(item) <= _limits.EnumerationItemMaxWords)
                 ? items
                 : null;
     }

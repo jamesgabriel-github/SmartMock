@@ -68,7 +68,7 @@ public class RuleBasedQuestionGeneratorTests
     [InlineData(0, "basic", "auto")]
     [InlineData(51, "basic", "auto")]
     [InlineData(10, "smart", "auto")]
-    [InlineData(10, "basic", "fil")]
+    [InlineData(10, "basic", "es")]
     public async Task A_request_basic_mode_cannot_answer_is_refused(int count, string mode, string language)
     {
         var request = new GenerationRequest { Text = Cell, Count = count, Mode = mode, Language = language };

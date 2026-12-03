@@ -7,6 +7,9 @@ public sealed record Candidate
 {
     public required int SentenceIndex { get; init; }
 
+    /// <summary>The language of the sentence's rules, one of <see cref="LanguageCodes"/>.</summary>
+    public string Language { get; init; } = LanguageCodes.English;
+
     /// <summary>One of <see cref="RuleNames"/>.</summary>
     public required string Rule { get; init; }
 

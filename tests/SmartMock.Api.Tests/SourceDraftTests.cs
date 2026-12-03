@@ -51,6 +51,28 @@ public class SourceDraftTests(DatabaseFixture app)
     }
 
     [Fact]
+    public async Task Filipino_notes_become_Filipino_drafts()
+    {
+        using var client = app.CreateClient();
+        await client.RegisterAsync();
+        var bank = await client.CreateBankAsync();
+        var source = await client.StartTextAsync(
+            bank,
+            "Ang potosintesis ay ang proseso ng paggawa ng pagkain ng mga halaman. " +
+            "Si Emilio Aguinaldo ang naging unang Pangulo ng Pilipinas.");
+        var done = await app.FinishAsync(client, source);
+        var all = Enumerable.Range(0, done.GetProperty("result").GetProperty("questions").GetArrayLength()).ToArray();
+
+        await client.PostAsync(Runs.Drafts(source), new { indexes = all });
+
+        var saved = (await client.GetJsonAsync(Banks.Questions(bank))).EnumerateArray().ToList();
+        Assert.Equal(
+            ["Ano ang tawag sa proseso ng paggawa ng pagkain ng mga halaman?", "Sino ang naging unang Pangulo ng Pilipinas?"],
+            saved.Select(q => q.GetProperty("prompt").GetString()));
+        Assert.All(saved, q => Assert.Equal("fil", q.GetProperty("language").GetString()));
+    }
+
+    [Fact]
     public async Task Saving_twice_is_refused()
     {
         var (client, bank, source, _) = await DoneAsync();

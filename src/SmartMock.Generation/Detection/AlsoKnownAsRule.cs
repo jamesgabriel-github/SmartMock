@@ -27,7 +27,7 @@ public sealed class AlsoKnownAsRule(BasicModeRules rules, QuestionBuilder builde
         var prompt = QuestionBuilder.Fill(builder.Templates.AlsoKnownAs, ("alias", match.Groups["alias"].Value));
         findings.Add(sentence, RuleNames.AlsoKnownAs, rules.Scoring.Weights.AlsoKnownAs, sentence.KindOf(term), prompt, term);
         findings.AddStrongTerm(sentence, term);
-        findings.Define(match.Groups["article"].Success, term);
+        findings.Define(sentence, match.Groups["article"].Success, term);
         return true;
     }
 }

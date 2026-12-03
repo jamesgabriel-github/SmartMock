@@ -30,14 +30,14 @@ public sealed class CalledRule(BasicModeRules rules, QuestionBuilder builder) : 
         }
 
         var prompt = QuestionBuilder.Fill(
-            builder.Templates.Called,
+            rules.Languages.En.Templates.Called,
             ("verb", match.Groups["verb"].Value),
             ("subject", QuestionBuilder.LowercaseArticle(match.Groups["subject"].Value)),
             ("calledPhrase", match.Groups["phrase"].Value));
 
         findings.Add(sentence, RuleNames.Called, rules.Scoring.Weights.Called, sentence.KindOf(term), prompt, term);
         findings.AddStrongTerm(sentence, term);
-        findings.Define(match.Groups["article"].Success, term);
+        findings.Define(sentence, match.Groups["article"].Success, term);
         return true;
     }
 }

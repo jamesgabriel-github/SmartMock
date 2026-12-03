@@ -25,13 +25,13 @@ public sealed class DefinitionVerbRule(BasicModeRules rules, QuestionBuilder bui
         }
 
         var prompt = QuestionBuilder.Fill(
-            builder.Templates.DefinitionTermVerb,
+            rules.Languages.En.Templates.DefinitionTermVerb,
             ("phrase", match.Groups["phrase"].Value),
             ("definition", match.Groups["definition"].Value));
 
         findings.Add(sentence, RuleNames.Definition, rules.Scoring.Weights.Definition, sentence.KindOf(term), prompt, term);
         findings.AddStrongTerm(sentence, term);
-        findings.Define(match.Groups["article"].Success, term);
+        findings.Define(sentence, match.Groups["article"].Success, term);
         return true;
     }
 }

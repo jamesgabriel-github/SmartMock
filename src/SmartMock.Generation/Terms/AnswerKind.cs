@@ -15,6 +15,9 @@ public enum AnswerKind
     Number,
     AcronymMeaning,
 
+    /// <summary>What a word that isn't an acronym means. Nothing else makes a fair wrong option.</summary>
+    Meaning,
+
     /// <summary>The items of an enumeration.</summary>
     List,
 }

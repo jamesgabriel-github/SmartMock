@@ -8,7 +8,8 @@ namespace SmartMock.Generation.Answers;
 /// </summary>
 public sealed class AnswerCompleter
 {
-    private readonly AcceptedAnswerBuilder _accepted;
+    private readonly AcceptedAnswerBuilder _english;
+    private readonly AcceptedAnswerBuilder _filipino;
     private readonly DistractorPicker _picker;
     private readonly decimal _identificationOnly;
 
@@ -16,7 +17,8 @@ public sealed class AnswerCompleter
     public AnswerCompleter(BasicModeRules rules, TimeProvider time)
     {
         var forms = new WordForms(rules.Languages.En);
-        _accepted = new AcceptedAnswerBuilder(rules.Languages.En, forms);
+        _english = new AcceptedAnswerBuilder(rules.Languages.En, forms);
+        _filipino = new AcceptedAnswerBuilder(rules.Languages.Fil, rules.Languages.En, forms);
         _picker = new DistractorPicker(rules, forms, new MadeUpValues(rules, time));
         _identificationOnly = rules.Scoring.Penalties.IdentificationOnly;
     }
@@ -32,7 +34,8 @@ public sealed class AnswerCompleter
 
     private Candidate Complete(Candidate candidate, TextAnalysis analysis)
     {
-        var accepted = _accepted.Build(candidate, analysis.Profile.Acronyms);
+        var builder = candidate.Language == LanguageCodes.Filipino ? _filipino : _english;
+        var accepted = builder.Build(candidate, analysis.Profile.Acronyms);
         var options = _picker.Pick(candidate, accepted, analysis.Pool);
 
         // An enumeration was never going to be multiple choice, so it loses nothing.

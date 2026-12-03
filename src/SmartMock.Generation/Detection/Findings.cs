@@ -4,16 +4,19 @@ using SmartMock.Generation.Text;
 namespace SmartMock.Generation.Detection;
 
 /// <summary>What the rules have found so far across the text.</summary>
-public sealed class Findings(QuestionBuilder builder)
+public sealed class Findings
 {
     private readonly List<Candidate> _candidates = [];
+    private readonly Dictionary<string, string> _topics = [];
 
     public IReadOnlyList<Candidate> Candidates => _candidates;
 
     public TermPool Pool { get; } = new();
 
-    /// <summary>The term the latest defining sentence defined, as it would open a sentence.</summary>
-    public string? Topic { get; private set; }
+    /// <summary>
+    /// The term the latest defining sentence in this language defined, as it would open a sentence.
+    /// </summary>
+    public string? TopicIn(string language) => _topics.GetValueOrDefault(language);
 
     public void Add(
         SentenceContext sentence,
@@ -34,6 +37,7 @@ public sealed class Findings(QuestionBuilder builder)
         _candidates.Add(new Candidate
         {
             SentenceIndex = sentence.Index,
+            Language = sentence.Language,
             Rule = rule,
             Kind = kind,
             Prompt = prompt,
@@ -49,7 +53,7 @@ public sealed class Findings(QuestionBuilder builder)
     public void AddBlank(
         SentenceContext sentence, string rule, decimal weight, AnswerKind kind, Span words, string? answer = null) =>
         Add(
-            sentence, rule, weight, kind, builder.Blank(sentence.Text, words), answer ?? words.Text,
+            sentence, rule, weight, kind, sentence.Builder.Blank(sentence.Text, words), answer ?? words.Text,
             blank: new Blanked(words.Index, words.Text));
 
     /// <summary>A term found by a defining or list rule, which makes the best wrong options.</summary>
@@ -59,9 +63,9 @@ public sealed class Findings(QuestionBuilder builder)
         Pool.AddStrong(kind, kind == AnswerKind.Term ? term.ToLowerInvariant() : term);
     }
 
-    /// <summary>Remembers a defined term, so a later "It" can stand for it.</summary>
-    public void Define(bool hadArticle, string term) =>
-        Topic = hadArticle ? $"The {term}" : Words.Capitalize(term);
+    /// <summary>Remembers a defined term, so a later "It" or "Ito" can stand for it.</summary>
+    public void Define(SentenceContext sentence, bool hadArticle, string term) =>
+        _topics[sentence.Language] = sentence.Builder.AsTopic(hadArticle, term);
 }
 
 public static class Score

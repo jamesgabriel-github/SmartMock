@@ -39,7 +39,7 @@ public sealed class DistractorPicker(BasicModeRules rules, WordForms forms, Made
     }
 
     // Terms from defining and list rules first, then those about as long as the answer, then as found.
-    private static IEnumerable<string> FromText(Candidate candidate, TermPool pool)
+    private IEnumerable<string> FromText(Candidate candidate, TermPool pool)
     {
         var strong = pool.Strong(candidate.Kind).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var length = Words.Count(candidate.Answer);
@@ -52,13 +52,21 @@ public sealed class DistractorPicker(BasicModeRules rules, WordForms forms, Made
             .ThenBy(option => Math.Abs(Words.Count(option) - length));
     }
 
-    // A number needs the same unit, and a full date doesn't go with "June 1898".
-    private static bool SameSort(Candidate candidate, string option) => candidate.Kind switch
+    // A number needs the same unit, and a date the same form.
+    private bool SameSort(Candidate candidate, string option) => candidate.Kind switch
     {
         AnswerKind.Number => NumberAnswer.Read(option)?.Unit == NumberAnswer.Read(candidate.Answer)?.Unit,
-        AnswerKind.Date => DateAnswer.Read(option)?.Day is null == DateAnswer.Read(candidate.Answer)?.Day is null,
+        AnswerKind.Date => SameForm(DateAnswer.Read(option), DateAnswer.Read(candidate.Answer)),
         _ => true,
     };
+
+    // A full date doesn't go with "June 1898", nor "Hunyo 12, 1898" with "June 12, 1898" or the "ika-" form.
+    private bool SameForm(DateAnswer? first, DateAnswer? second) =>
+        first?.Day is null == second?.Day is null
+        && first?.Ordinal == second?.Ordinal
+        && IsFilipinoMonth(first?.Month) == IsFilipinoMonth(second?.Month);
+
+    private bool IsFilipinoMonth(string? month) => rules.Languages.Fil.Months.Contains(month ?? "");
 
     private bool Fits(string option, Candidate candidate, IReadOnlyList<string> accepted, List<string> chosen)
     {

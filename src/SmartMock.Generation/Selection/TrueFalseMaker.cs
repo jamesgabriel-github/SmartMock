@@ -50,7 +50,9 @@ public sealed partial class TrueFalseMaker(BasicModeRules rules)
 
         if (!isTrue)
         {
-            if (candidate.Options.FirstOrDefault(option => FitsArticle(before, option)) is not { } wrong)
+            // "a" or "an" is English only.
+            var english = candidate.Language == LanguageCodes.English;
+            if (candidate.Options.FirstOrDefault(option => !english || FitsArticle(before, option)) is not { } wrong)
             {
                 return null;
             }

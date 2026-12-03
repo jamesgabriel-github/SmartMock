@@ -6,8 +6,8 @@ public sealed record GenerationRequest
     public required string Text { get; init; }
     public string Mode { get; init; } = GenerationModes.Basic;
 
-    /// <summary>"auto", "en" or "fil". Basic mode only has English rules for now.</summary>
-    public string Language { get; init; } = "auto";
+    /// <summary>One of <see cref="LanguageCodes"/>. "en" or "fil" reads every sentence in that language.</summary>
+    public string Language { get; init; } = LanguageCodes.Auto;
 
     /// <summary>The most questions to return. Without it, the rules file's default.</summary>
     public int? Count { get; init; }

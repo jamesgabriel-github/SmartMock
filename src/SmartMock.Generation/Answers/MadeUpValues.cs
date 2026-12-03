@@ -53,13 +53,20 @@ public sealed class MadeUpValues(BasicModeRules rules, TimeProvider time)
     // There's no February 29 in most years.
     private bool Exists(DateAnswer date, int year)
     {
-        var month = rules.Languages.En.Months.ToList().IndexOf(date.Month) + 1;
+        var month = MonthNumber(date.Month);
 
         return date.Day is not { } day
             || month == 0
             || date.Year == 0
             || day > DateTime.DaysInMonth(date.Year, month)
             || day <= DateTime.DaysInMonth(year, month);
+    }
+
+    // 1 to 12, or 0 for a word that isn't a month.
+    private int MonthNumber(string name)
+    {
+        var english = rules.Languages.En.Months.ToList().IndexOf(name);
+        return (english >= 0 ? english : rules.Languages.Fil.Months.ToList().IndexOf(name)) + 1;
     }
 
     private IEnumerable<string> Numbers(string answer)
@@ -72,7 +79,9 @@ public sealed class MadeUpValues(BasicModeRules rules, TimeProvider time)
         // A whole number gets whole numbers.
         var decimals = number.Decimals == 0 ? 0 : Math.Clamp(number.Decimals, 2, MostDecimals);
         var most = rules.Distractors.MaxPercent;
-        var capped = rules.Languages.En.PercentUnits.Contains(number.Unit) && number.Value <= most;
+        var percent = rules.Languages.En.PercentUnits.Contains(number.Unit)
+            || rules.Languages.Fil.PercentUnits.Contains(number.Unit);
+        var capped = percent && number.Value <= most;
         var commas = number.HasCommas || number.Value < 1000;
 
         foreach (var factor in rules.Distractors.NumberFactors)

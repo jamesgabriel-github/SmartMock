@@ -6,14 +6,11 @@ using SmartMock.Generation.Selection;
 namespace SmartMock.Generation;
 
 /// <summary>
-/// Basic mode: draft questions from rules, with no AI. English only for now.
+/// Basic mode: draft questions from rules, with no AI, in English or Filipino sentence by sentence.
 /// It keeps nothing between runs, so one instance serves every request.
 /// </summary>
 public sealed class RuleBasedQuestionGenerator : IQuestionGenerator
 {
-    private const string English = "en";
-    private const string Auto = "auto";
-
     private readonly ScoringRules _scoring;
     private readonly TimeProvider _time;
     private readonly TextAnalyzer _analyzer;
@@ -40,7 +37,7 @@ public sealed class RuleBasedQuestionGenerator : IQuestionGenerator
         var count = Check(request);
         var started = _time.GetTimestamp();
 
-        var analysis = _analyzer.Analyze(request.Text, cancellationToken);
+        var analysis = _analyzer.Analyze(request.Text, cancellationToken, request.Language);
         var candidates = _completer.Complete(analysis, cancellationToken);
 
         var formats = request.Formats ?? Enum.GetValues<QuestionFormat>();
@@ -80,9 +77,9 @@ public sealed class RuleBasedQuestionGenerator : IQuestionGenerator
             throw new ArgumentException($"Basic mode can't run a \"{request.Mode}\" request.", nameof(request));
         }
 
-        if (request.Language is not (Auto or English))
+        if (request.Language is not (LanguageCodes.Auto or LanguageCodes.English or LanguageCodes.Filipino))
         {
-            throw new ArgumentException($"Basic mode has no rules for \"{request.Language}\" yet.", nameof(request));
+            throw new ArgumentException($"Basic mode has no rules for \"{request.Language}\".", nameof(request));
         }
 
         var count = request.Count ?? _scoring.DefaultQuestionCount;
@@ -102,7 +99,7 @@ public sealed class RuleBasedQuestionGenerator : IQuestionGenerator
     private static GeneratedQuestion Question(Candidate candidate, AnalyzedSentence sentence) => new()
     {
         Format = FormatOf(candidate),
-        Language = English,
+        Language = candidate.Language,
         Prompt = candidate.Prompt,
         Answer = candidate.Answer,
         AcceptedAnswers = candidate.AcceptedAnswers,
