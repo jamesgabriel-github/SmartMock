@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 12 (2026-12-04).
-- **Next:** Milestone 13, Filipino and Taglish.
+- **Next:** Milestone 13 (Filipino and Taglish), step 2. Step 1 is done.
 
 ## Milestones
 
@@ -25,7 +25,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 10 | Share a bank by code | Done |
 | 11 | Guests take a test from a share code | Done |
 | 12 | Voice | Done |
-| 13 | Filipino and Taglish | |
+| 13 | Filipino and Taglish | Step 1 of 3 done |
 | 14 | Ready for launch | |
 
 ## This computer
@@ -265,7 +265,42 @@ Plan approved by Gab (2026-12-04), in two steps, stopping after each. No API cha
 - Checked in headless Edge on a temporary database with the published app, with a pretend `SpeechRecognition`: a whole voice test of all four answer types, the pulse stopping under reduced motion, the microphone off after moving on, and no sideways scrolling, clipping or tap targets under 44px on phones with the voice bar idle, listening, heard and showing each message at 360, 390, 412, 721 and 1280px, in both languages, light and dark (measured with the sheet's slide finished); no console errors. Edge's own recognizer, which has no microphone there, gave "Microphone access is off". Screenshots looked at for a few of these.
 - **Not tried:** a real microphone, hearing the voice, Firefox, or a real phone.
 
+### Milestone 13
+
+Plan approved by Gab (2026-12-04), in three steps, stopping after each. No migration, new package, API shape change or UI change expected.
+
+- **Step 2:** the Filipino detection rules (`Detection/Filipino/`), terms, answers and dates, and `TextAnalyzer` picking filter, repairer, term finder, wording and rules per sentence. `auto` detects, `en` and `fil` force a language, and each question carries its sentence's language.
+- **Step 3:** the spelling swaps in `Grader`, the docs (`docs/02`, `docs/06` 4.2, `CLAUDE.md`) and the browser check.
+
+#### Step 1: data, language detection, splitting and filters (done)
+
+- **Rules:** `languages.fil` in both copies of `basic-mode-rules.json` has the keys it lacked, linked units ("milyong"), patterns the code can compile, and spaCy's Tagalog stop words merged with ours (`Rules/spaCy-LICENSE.txt`).
+- **Generator:** `BasicModeRules` binds `grading.spellingSwaps` and `languages.fil` (`EnglishRules` and `FilipinoRules` share `LanguageRules`). `Text/LanguageDetector` is new. `SentenceSplitter` splits with both languages' abbreviations, and `SentenceFilter` and `ReferenceRepairer` can be built for either.
+- **Not wired yet:** apart from the splitting, generation still runs the English rules only and refuses `fil`.
+- Tests at the end: 337 generator and 553 API tests, all passing; .NET build with no warnings. React wasn't changed.
+
 ## Decisions made while building
+
+### Milestone 13
+
+Gab, 2026-12-04, while planning (to be written into `docs/02` and `06` in step 3):
+
+- The spelling swaps apply only to questions basic mode marked `fil`. English and hand-written questions are graded as before.
+- Use spaCy's Tagalog stop-word list now.
+
+Approved with the plan (also for `docs/02` in step 3):
+
+- A sentence with no marker words is English. A capitalised marker counts only as the first word ("Na" for sodium doesn't).
+- In Filipino sentences, only a name after si, ni, kay, sina, nina or kina is a person.
+- Names aren't joined across "ng" or "sa", so "Kasunduan sa Paris" reads as two names.
+- No Filipino "this treaty" repair; "ang prosesong ito" is kept with the 0.7 penalty.
+- "It" or "Ito" only takes a term defined by a sentence of the same language.
+- "Ang ibig sabihin ng X ay Y": Y up to 5 words, with wrong options only when X is an acronym.
+- No "Kailan" or "Sa anong taon" from a sentence that contains "ay", starts with a name or a listed word, or has a comma before "noong".
+- "Normalisasyon ang tawag sa…" gives the answer "normalisasyon", unless it's a name.
+- No added singular or plural for terms from Filipino sentences.
+- Wrong options come from the whole text, both languages together.
+- Swaps: a match after them counts as the match it is (answer `exact`, accepted answer `alternate`, one letter apart `typo`). The unswapped comparison stays, and the 6 letters are counted after the swaps.
 
 ### Milestone 12
 
@@ -563,7 +598,6 @@ Approved with the Milestone 2 plan:
 - **Voice on real devices:** if recognizers often write a spoken "B" as "be" or "C" as "see", consider taking those as the letters.
 - **Milestone 14, privacy policy:** in Chrome and Edge, speech recognition generally sends the microphone audio to Google’s or Microsoft’s servers. SmartMock stores none of it, but the policy should say so.
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
-- **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
 - **React bundle size:** the main script is now 536 kB (161 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
 - **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure.

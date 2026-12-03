@@ -4,25 +4,38 @@ using SmartMock.Generation.Rules;
 namespace SmartMock.Generation.Text;
 
 /// <summary>
-/// Makes a sentence that points back stand on its own: "It" becomes the term defined earlier,
-/// "He" or "She" the person, and "this treaty" the treaty named in the sentence before.
+/// Makes a sentence that points back stand on its own: "It" or "Ito" becomes the term defined earlier,
+/// "He", "She" or "Siya" the person, and, in English, "this treaty" the treaty named in the sentence before.
 /// </summary>
 public sealed class ReferenceRepairer
 {
-    private readonly EnglishRules _rules;
+    private readonly LanguageRules _rules;
     private readonly decimal _pronounPenalty;
+    private readonly Func<string, string> _asPerson;
     private readonly Regex _replaceable;
-    private readonly Regex _demonstrative;
+    private readonly Regex? _demonstrative;
     private readonly Regex _cannotStandAlone;
 
     public ReferenceRepairer(EnglishRules rules, ScorePenalties penalties)
+        : this(rules, penalties, person => person)
+    {
+        _demonstrative = Patterns.Build($@"(?<!\p{{L}})(?i:{Patterns.AnyOf(rules.Demonstratives)})\s+(?<noun>\p{{Ll}}+)(?![\p{{L}}\-])");
+    }
+
+    /// <summary>"Siya" becomes "Si" and the name. "kasunduang ito" is left as it is.</summary>
+    public ReferenceRepairer(FilipinoRules rules, ScorePenalties penalties)
+        : this(rules, penalties, person => rules.Templates.PersonSubject.Replace("{person}", person, StringComparison.Ordinal))
+    {
+    }
+
+    private ReferenceRepairer(LanguageRules rules, ScorePenalties penalties, Func<string, string> asPerson)
     {
         _rules = rules;
         _pronounPenalty = penalties.PronounReplaced;
+        _asPerson = asPerson;
 
         var pronouns = rules.Pronouns.ReplaceWithTopic.Concat(rules.Pronouns.ReplaceWithPerson);
         _replaceable = Patterns.Build($@"^(?:{Patterns.AnyOf(pronouns)})(?!\p{{L}})");
-        _demonstrative = Patterns.Build($@"(?<!\p{{L}})(?i:{Patterns.AnyOf(rules.Demonstratives)})\s+(?<noun>\p{{Ll}}+)(?![\p{{L}}\-])");
         _cannotStandAlone = Patterns.Build($@"^(?:{Patterns.AnyOf(rules.Pronouns.Skip)})(?!\p{{L}})");
     }
 
@@ -33,7 +46,9 @@ public sealed class ReferenceRepairer
 
         if (_replaceable.Match(sentence) is { Success: true } pronoun)
         {
-            var meaning = _rules.Pronouns.ReplaceWithTopic.Contains(pronoun.Value) ? memory.Topic : memory.Person;
+            var meaning = _rules.Pronouns.ReplaceWithTopic.Contains(pronoun.Value) ? memory.Topic
+                : memory.Person is { } person ? _asPerson(person)
+                : null;
             var rest = sentence[pronoun.Length..];
 
             // "It's" can't be swapped for a term as it stands.
@@ -47,19 +62,23 @@ public sealed class ReferenceRepairer
             notes.Add($"'{pronoun.Value}' -> '{meaning}'");
         }
 
-        sentence = ResolveDemonstratives(sentence, memory.PreviousNames, notes);
+        if (_demonstrative is not null)
+        {
+            sentence = ResolveDemonstratives(_demonstrative, sentence, memory.PreviousNames, notes);
+        }
 
         return _cannotStandAlone.IsMatch(sentence)
             ? RepairResult.CannotStandAlone
             : new RepairResult(sentence, notes, penalty, PointsBack: false);
     }
 
-    private string ResolveDemonstratives(string sentence, IReadOnlyList<string> previousNames, List<string> notes)
+    private static string ResolveDemonstratives(
+        Regex demonstrative, string sentence, IReadOnlyList<string> previousNames, List<string> notes)
     {
         var resolved = new List<string>();
 
         // From the end, so the earlier positions stay right.
-        foreach (var match in _demonstrative.Matches(sentence).Reverse())
+        foreach (var match in demonstrative.Matches(sentence).Reverse())
         {
             var noun = Words.Capitalize(match.Groups["noun"].Value);
             var name = previousNames.FirstOrDefault(candidate => Words.Split(candidate).Contains(noun));

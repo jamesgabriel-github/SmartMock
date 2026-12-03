@@ -21,7 +21,7 @@ public sealed partial class TextAnalyzer
     {
         _english = rules.Languages.En;
         _penalties = rules.Scoring.Penalties;
-        _splitter = new SentenceSplitter(_english);
+        _splitter = new SentenceSplitter(_english, rules.Languages.Fil);
         _filter = new SentenceFilter(rules.Filters, _english);
         _repairer = new ReferenceRepairer(_english, _penalties);
         _terms = new TermExtractor(_english);

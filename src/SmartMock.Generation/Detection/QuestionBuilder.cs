@@ -11,7 +11,7 @@ public sealed partial class QuestionBuilder(EnglishRules rules)
     private readonly Regex _leadingArticle =
         Patterns.Build($@"^(?i:{Patterns.AnyOf(rules.Articles)})\s+");
 
-    public TemplateRules Templates => rules.Templates;
+    public EnglishTemplates Templates => rules.Templates;
 
     /// <summary>Fills a template's {placeholders} in one pass, so braces in the text are left alone.</summary>
     public static string Fill(string template, params (string Name, string Value)[] values) =>

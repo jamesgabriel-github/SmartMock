@@ -9,9 +9,15 @@ internal static class TestData
 {
     public static BasicModeRules Rules { get; } = BasicModeRules.Load();
 
-    public static SentenceSplitter Splitter { get; } = new(Rules.Languages.En);
+    public static SentenceSplitter Splitter { get; } = new(Rules.Languages.En, Rules.Languages.Fil);
 
     public static SentenceFilter Filter { get; } = new(Rules.Filters, Rules.Languages.En);
+
+    public static SentenceFilter FilipinoFilter { get; } = new(Rules.Filters, Rules.Languages.Fil);
+
+    public static ReferenceRepairer FilipinoRepairer { get; } = new(Rules.Languages.Fil, Rules.Scoring.Penalties);
+
+    public static LanguageDetector Detector { get; } = new(Rules);
 
     public static TextAnalyzer Analyzer { get; } = new(Rules);
 

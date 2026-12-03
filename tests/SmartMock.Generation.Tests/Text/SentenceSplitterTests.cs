@@ -55,6 +55,24 @@ public class SentenceSplitterTests
         Assert.Equal([first, second], TestData.Splitter.Split(text));
     }
 
+    [Theory]
+    [InlineData("Si Gng. Santos ang guro sa Filipino.")]
+    [InlineData("Si G. Reyes ang punong-guro ng paaralan.")]
+    [InlineData("Dumalaw sila sa Sto. Tomas noong Linggo.")]
+    [InlineData("Basahin ang blg. 3 sa aklat.")]
+    public void Filipino_abbreviations_do_not_end_a_sentence(string text)
+    {
+        Assert.Equal([text], TestData.Splitter.Split(text));
+    }
+
+    [Fact]
+    public void A_single_letter_before_a_Filipino_opener_ends_a_sentence()
+    {
+        Assert.Equal(
+            ["Mayaman sa bitamina C.", "Ito ay mabuti sa katawan."],
+            TestData.Splitter.Split("Mayaman sa bitamina C. Ito ay mabuti sa katawan."));
+    }
+
     [Fact]
     public void A_word_that_only_ends_like_an_abbreviation_still_ends_a_sentence()
     {

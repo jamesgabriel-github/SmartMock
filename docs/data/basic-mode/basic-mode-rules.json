@@ -3,7 +3,7 @@
   "notes": [
     "Data for SmartMock's basic mode (rule-based, no AI) question generator.",
     "Spec: https://claude.ai/artifact/8eVie83Hsprt6Q2D4aAP5c",
-    "Word lists are starting lists, written by hand. Filipino lists are untested.",
+    "Word lists are starting lists, written by hand. Filipino lists are untested on real notes.",
     "commonWordsFile is not included yet: pick a word-frequency list with a license that allows shipping it, keep the top ~5,000 words, one per line."
   ],
 
@@ -61,7 +61,7 @@
   "grading": {
     "typoAllowance": { "minLength": 6, "maxDistance": 1 },
     "spellingSwaps": [["tion", "syon"], ["ph", "f"], ["th", "t"], ["c", "k"], ["z", "s"], ["y", "i"]],
-    "spellingSwapsNote": "Apply in this order to both the typed and the saved answer, after lowercasing and removing accents, spaces and punctuation."
+    "spellingSwapsNote": "Only for answers of Filipino questions. Apply in this order to both the typed and the saved answer, after normalizing them (capitals, accents, extra spaces). Punctuation stays."
   },
 
   "questionTypes": {
@@ -171,7 +171,7 @@
 
       "sentenceStarters": ["Ang", "Ang mga", "Si", "Sina", "Sa", "Noong", "Ito", "Ayon", "Dahil", "Kung", "Kapag", "Habang", "Pagkatapos", "Bago", "Mula", "Ngayon"],
 
-      "articles": ["ang", "ang mga", "isang"],
+      "articles": ["ang", "ang mga", "isang", "mga"],
       "keyTermMarkers": ["ang", "ng", "sa", "mga"],
       "personMarkers": ["si", "ni", "kay", "sina", "nina", "kina"],
 
@@ -180,21 +180,42 @@
 
       "numberWords": { "isa": 1, "dalawa": 2, "tatlo": 3, "apat": 4, "lima": 5, "anim": 6, "pito": 7, "walo": 8, "siyam": 9, "sampu": 10 },
       "numberWordsLinked": { "dalawang": 2, "tatlong": 3, "apat na": 4, "limang": 5, "anim na": 6, "pitong": 7, "walong": 8, "siyam na": 9, "sampung": 10 },
-      "numberUnits": ["libo", "milyon", "bilyon", "porsiyento", "%"],
+      "numberUnits": ["libo", "libong", "milyon", "milyong", "bilyon", "bilyong", "porsiyento", "porsiyentong", "%"],
+      "percentUnits": ["porsiyento", "porsiyentong", "%"],
+      "largeNumberUnits": { "milyon": 1000000, "milyong": 1000000, "bilyon": 1000000000, "bilyong": 1000000000 },
+      "otherDateOrders": ["{day} {month} {year}", "{month} {day} {year}", "{month} {day}, {year}", "ika-{day} ng {month}, {year}"],
 
       "titleNouns": ["nobela", "nobelang", "aklat", "aklat na", "tula", "tulang", "awit", "awiting", "pelikula", "pelikulang", "pinta", "dula", "dulang", "batas", "pahayagan", "epiko", "epikong"],
-      "acronymConnectors": ["sa", "ng", "ang", "at", "para sa", "of", "and", "for", "the"],
+      "nameConnectors": ["de", "del", "y"],
+      "acronymConnectors": ["sa", "ng", "ang", "at", "para", "of", "and", "for", "the"],
+      "conjunctions": ["at", "o"],
+      "notSubjectStarts": ["tawag", "ibig", "isa", "may", "mayroon", "wala", "narito"],
+      "clauseWords": ["kung", "kapag", "dahil", "sapagkat", "upang", "habang", "kaya", "pero", "ngunit"],
+
+      "limits": {
+        "definitionSubjectMaxWords": 5,
+        "calledAnswerMaxWords": 5,
+        "enumerationMinItems": 2,
+        "enumerationMaxItems": 6,
+        "enumerationItemMaxWords": 5,
+        "personMinWords": 1,
+        "personMaxWords": 4,
+        "keyTermMinLength": 4,
+        "keyTermRepeatedMinLength": 6,
+        "keyTermRepeatedMinUses": 2
+      },
 
       "patterns": {
         "definition": "Ang {term} ay (isang|ang) {definition}",
         "tinatawagNa": ["Tinatawag na {term} ang {definition}", "Ang {definition} ay tinatawag na {term}"],
         "angTawagSa": "{term} ang tawag sa {definition}",
-        "kilalaBilang": "Ang {term}, na kilala rin bilang {alias}, {rest}",
+        "kilalaBilang": "Ang {term}, na (kilala rin bilang|kilala din bilang|kilala bilang) {alias}, {rest}",
         "ibigSabihin": "Ang ibig sabihin ng {term} ay {meaning}",
         "sino": ["Si {person} ang {rest}", "Si {person} ay ang {rest}"],
         "kailan": "{verbFirstSentence} noong {dateOrYear}",
-        "enumeration": "Ang {topic} ay ang {a}, {b}, at {c}",
-        "verbFirstExcludes": ["Ang", "Si", "Sina", "Sa", "Noong", "Ito"]
+        "enumeration": "Ang {topic} ay ang {list}",
+        "verbFirstExcludes": ["Ang", "Si", "Sina", "Sa", "Noong", "Ito", "Siya", "May", "Mayroon", "Kung", "Kapag", "Dahil", "Habang", "Ayon", "Mula", "Pagkatapos", "Bago", "Ngayon", "Isa", "Nang"],
+        "verbFirstForbids": ["ay"]
       },
 
       "templates": {
@@ -207,12 +228,14 @@
         "dateQuestion": "Kailan {rest}?",
         "enumeration": "Isa-isahin ang {topic}.",
         "trueFalseLabel": "Tama o Mali",
-        "blank": "_____"
+        "blank": "_____",
+        "topicSubject": "Ang {term}",
+        "personSubject": "Si {person}"
       },
 
-      "stopwords": ["ang", "ang mga", "ng", "nang", "mga", "sa", "si", "ni", "kay", "sina", "nina", "kina", "ay", "at", "na", "o", "pero", "ngunit", "subalit", "kung", "kapag", "dahil", "sapagkat", "upang", "para", "ito", "iyan", "iyon", "nito", "niyan", "niyon", "dito", "diyan", "doon", "siya", "sila", "kami", "tayo", "kayo", "ako", "ikaw", "ka", "ko", "mo", "niya", "nila", "natin", "namin", "ninyo", "akin", "iyo", "kanya", "kanila", "atin", "amin", "inyo", "may", "mayroon", "wala", "hindi", "oo", "rin", "din", "lang", "lamang", "pa", "ba", "po", "ho", "man", "naman", "kaya", "muna", "lahat", "bawat", "iba", "isa", "ilan", "marami", "mas", "pinaka", "tulad", "gaya", "ayon", "tungkol", "mula", "hanggang", "noon", "ngayon", "kailan", "saan", "sino", "ano", "bakit", "paano", "alin", "isang", "ilang", "rito", "roon", "daw", "raw", "pala", "kasi", "habang", "bago", "pagkatapos"],
+      "stopwords": ["ang", "ang mga", "ng", "nang", "mga", "sa", "si", "ni", "kay", "sina", "nina", "kina", "ay", "at", "na", "o", "pero", "ngunit", "subalit", "kung", "kapag", "dahil", "sapagkat", "upang", "para", "ito", "iyan", "iyon", "nito", "niyan", "niyon", "dito", "diyan", "doon", "siya", "sila", "kami", "tayo", "kayo", "ako", "ikaw", "ka", "ko", "mo", "niya", "nila", "natin", "namin", "ninyo", "akin", "iyo", "kanya", "kanila", "atin", "amin", "inyo", "may", "mayroon", "wala", "hindi", "oo", "rin", "din", "lang", "lamang", "pa", "ba", "po", "ho", "man", "naman", "kaya", "muna", "lahat", "bawat", "iba", "isa", "ilan", "marami", "mas", "pinaka", "tulad", "gaya", "ayon", "tungkol", "mula", "hanggang", "noon", "ngayon", "kailan", "saan", "sino", "ano", "bakit", "paano", "alin", "isang", "ilang", "rito", "roon", "daw", "raw", "pala", "kasi", "habang", "bago", "pagkatapos", "aking", "am", "aming", "anumang", "apat", "ating", "bababa", "bilang", "dalawa", "dapat", "gagawin", "gayunman", "ginagawa", "ginawa", "ginawang", "gumawa", "gusto", "huwag", "ibaba", "ibabaw", "ibig", "ilagay", "ilalim", "inyong", "itaas", "iyong", "kahit", "kailangan", "kailanman", "kanilang", "kanino", "kanyang", "kapwa", "karamihan", "katiyakan", "katulad", "kaysa", "kong", "kulang", "kumuha", "laban", "likod", "lima", "maaari", "maaaring", "maging", "mahusay", "makita", "marapat", "masyado", "minsan", "mismo", "muli", "nabanggit", "naging", "nagkaroon", "nais", "nakita", "napaka", "narito", "nasaan", "nilang", "niyang", "pababa", "paggawa", "pagitan", "pagkakaroon", "palabas", "pamamagitan", "panahon", "pangalawa", "paraan", "pareho", "pataas", "pumunta", "pumupunta", "sabi", "sabihin", "sarili", "tatlo", "una", "walang", "unang", "tawag", "tinatawag", "kilala", "binubuo", "kabilang", "tinaguriang", "itinuturing", "tinutukoy", "ginagamit", "pangunahing", "dalawang", "tatlong", "limang", "anim", "pito", "pitong", "walo", "walong", "siyam", "sampu", "sampung", "kauna-unahang"],
 
-      "stopwordsNote": "Hand-written starting list. spaCy's Tagalog stop-word list (MIT license) is a fuller alternative."
+      "stopwordsNote": "SmartMock's own list merged with spaCy's Tagalog stop words (MIT license, see spaCy-LICENSE.txt beside the app's copy of this file)."
     }
   }
 }

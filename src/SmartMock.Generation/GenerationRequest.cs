@@ -22,3 +22,13 @@ public static class GenerationModes
 {
     public const string Basic = "basic";
 }
+
+/// <summary>The languages of notes and questions in generation.schema.json.</summary>
+public static class LanguageCodes
+{
+    /// <summary>For a request only: pick the language sentence by sentence.</summary>
+    public const string Auto = "auto";
+
+    public const string English = "en";
+    public const string Filipino = "fil";
+}

@@ -49,6 +49,36 @@ public class RulesFileTests
     }
 
     [Fact]
+    public void The_Filipino_rules_and_spelling_swaps_are_bound()
+    {
+        var rules = TestData.Rules;
+        var filipino = rules.Languages.Fil;
+
+        Assert.Equal(
+            ["tion>syon", "ph>f", "th>t", "c>k", "z>s", "y>i"],
+            rules.Grading.SpellingSwaps.Select(swap => string.Join('>', swap)));
+        Assert.Contains("ang", filipino.Markers);
+        Assert.Contains("Gayunpaman", filipino.LinkingWords);
+        Assert.Contains("si", filipino.PersonMarkers);
+        Assert.Contains("Hunyo", filipino.Months);
+        Assert.Equal(3, filipino.NumberWordsLinked["tatlong"]);
+        Assert.Equal(1_000_000, filipino.LargeNumberUnits["milyong"]);
+        Assert.Equal(["at", "o"], filipino.Conjunctions);
+        Assert.Equal(4, filipino.Limits.KeyTermMinLength);
+        Assert.Equal("Ang {term} ay (isang|ang) {definition}", filipino.Patterns.Definition);
+        Assert.Equal(2, filipino.Patterns.Sino.Count);
+        Assert.Equal(["ay"], filipino.Patterns.VerbFirstForbids);
+        Assert.Equal("Ano ang tawag sa {definition}?", filipino.Templates.DefinitionTerm);
+        Assert.Equal("Kailan {rest}?", filipino.Templates.DateQuestion);
+        Assert.Equal("Si {person}", filipino.Templates.PersonSubject);
+
+        // From spaCy's list, and from our own.
+        Assert.Contains("nagkaroon", filipino.Stopwords);
+        Assert.Contains("tinatawag", filipino.Stopwords);
+        Assert.Equal(filipino.Stopwords.Count, filipino.Stopwords.Distinct().Count());
+    }
+
+    [Fact]
     public void A_missing_setting_fails_at_load()
     {
         var json = JsonNode.Parse(TestData.Docs("basic-mode-rules.json"))!;
