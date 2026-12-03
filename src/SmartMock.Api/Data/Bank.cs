@@ -17,7 +17,7 @@ public class Bank
     /// <summary>The bank's highlighter, 0 to 4. Set when created and never changed.</summary>
     public short Hue { get; set; }
 
-    // Sharing arrives in Milestone 10. The columns are here so the table matches docs/06.
+    // Sharing (docs/06 section 4.4). The code and both times are set and cleared together.
 
     /// <summary>8 characters, without the dash. Null when sharing is off.</summary>
     public string? ShareCode { get; set; }

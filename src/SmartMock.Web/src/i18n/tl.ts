@@ -428,4 +428,11 @@ export const tl: Record<keyof typeof en, string> = {
   'errors.time_up': 'Naubos na ang oras. Ipinapasa na ang mga sagot mo.',
   'errors.already_finished': 'Tapos na ang pagsusulit na ito.',
   'errors.not_finished': 'Hindi pa tapos ang pagsusulit na ito.',
+  'errors.share_no_ready': 'Gawing Handa muna ang ilang tanong.',
+  'errors.share_not_found':
+    'Hindi gumagana ang code na ito. Maaaring naka-off o natapos na ang pagbabahagi, o gumawa ng bagong code ang may-ari. Hingin sa kanya ang kasalukuyang code.',
+  'errors.share_off': 'Naka-off ang pagbabahagi ng bangkong ito. I-on para makakuha ng code.',
+  'errors.share_tries_used':
+    'Masyadong maraming code ang hindi gumana. Maghintay ng {minutes} minuto bago sumubok ng ibang code.',
+  'errors.copy_own_bank': 'Sarili mong bangko ito.',
 }

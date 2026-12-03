@@ -19,4 +19,9 @@ public class AppUser : IdentityUser<Guid>
     public string Language { get; set; } = DefaultLanguage;
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>The first word of a display name: what greets the user, and all that people with a share code
+    /// see of an owner's name.</summary>
+    public static string FirstNameOf(string displayName) =>
+        displayName.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0];
 }

@@ -218,7 +218,7 @@ Made to stand out: an accent-soft background with a dashed accent border and a r
 
 - Placeholder `XXXX-XXXX`, in the mono font with a little letter spacing.
 - `autocapitalize="characters"`, `autocomplete="off"`, `autocorrect="off"`, `spellcheck="false"`, `enterkeyhint="go"`.
-- While typing it shows capitals, drops spaces and other symbols, adds the dash after the 4th character and stops at 8 characters. If what's pasted looks like a link (it has a `/` or `.`), leave it as typed; the code at its end is used.
+- While typing it shows capitals, drops spaces and other symbols, adds the dash after the 4th character and stops at 8 characters. If what's pasted looks like a link (it has a `/` or `.`), leave it as typed; the code at its end is used, and anything from `?` or `#` on is ignored, because chat apps add it to links (Gab, 3 December 2026).
 - On submit, normalize (capitals, no spaces or dash, or the 8 characters after `/s/` in a link) and check it's 8 characters from the code alphabet. If not: "Enter the 8-character code, like K7QX-4M2P." A well-formed code that doesn't exist opens the "This code doesn't work" page (5.8).
 
 **Other ways in**
@@ -428,6 +428,7 @@ API: `POST /api/banks/{id}/share`, `POST /api/banks/{id}/share/renew`, `POST /ap
   - Guests: "You're a guest, so you can take this test without an account. Your score won't be saved, and voice answers need an account."
   - Signed-in users: "A saved copy is yours to edit. {first name} won't see your answers or scores."
 - **The owner opening their own code** sees "This is your own bank. This is what people with the code see." and no save button.
+- **A shared bank with no Ready questions** (the owner put them all back to draft): Take a test and Save a copy are disabled, with "This bank has no Ready questions yet." (Gab, 3 December 2026).
 - **The questions:** a numbered list of prompts with their format pill, each with "Answers stay hidden until you take the test."
 - **A code that doesn't work** (unknown, turned off, replaced or ended): "**This code doesn't work.** Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one." Guests also get "Back to the start page".
 - **Too many wrong codes** (429 `share_tries_used`, Gab, 2 December 2026): "**Too many codes didn't work.** Wait {n} minutes before trying another code. Check the code with the person who shared it." {n} comes from the `Retry-After` header, rounded up. Same layout and buttons as the code that doesn't work.
@@ -439,7 +440,7 @@ API: `GET /api/shared/{code}`, `POST /api/shared/{code}/copy`.
 Narrow column.
 
 - **Crumb "← Back"**, to the bank page, the shared preview, or Banks.
-- **Head band in the bank's hue:** eyebrow "Set up a test", the bank name, and "{n} ready questions · your best is {n}%" (or "· no tests yet").
+- **Head band in the bank's hue:** eyebrow "Set up a test", the bank name, and "{n} ready questions · your best is {n}%" (or "· no tests yet"). For a shared bank, only "{n} ready questions", since the preview has no scores (Gab, 3 December 2026).
 - **Bank:** a select of the user's banks that have Ready questions, as "{name} ({n} ready)". It's hidden for a shared bank.
 - **Answer style:** two choice cards.
   - **Multiple choice**, "Pick from four options".
@@ -468,7 +469,7 @@ The page uses the bank's hue.
   - The bank name as a hue tag, and "Practice" or "Exam" (plus "· Voice").
   - In Practice, once 2 or more in a row are fully right: a flame and "{n} in a row". It pops each time it grows.
   - The timer, if any, as mm:ss. Under a minute it turns red and pulses.
-  - **Leave**, with the confirm "Leave this test? Your answers won't be saved." Leaving deletes the unfinished attempt and goes back to the bank page or the shared preview.
+  - **Leave**, with the confirm "Leave this test? Your answers won't be saved." Leaving deletes the unfinished attempt and goes back to the bank page, or to the shared preview for a test from a shared bank (Gab, 3 December 2026).
 - **Question navigator:** one small segment per question. Click one to jump to that question.
   - The current question has an accent ring.
   - In Practice, a checked question turns green (right), amber (partly right) or red (wrong).

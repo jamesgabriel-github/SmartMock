@@ -64,4 +64,10 @@ public static class ErrorCodes
     public const string TimeUp = "time_up";
     public const string AlreadyFinished = "already_finished";
     public const string NotFinished = "not_finished";
+
+    public const string ShareNoReady = "share_no_ready";
+    public const string ShareNotFound = "share_not_found";
+    public const string ShareOff = "share_off";
+    public const string ShareTriesUsed = "share_tries_used";
+    public const string CopyOwnBank = "copy_own_bank";
 }

@@ -1,17 +1,20 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using SmartMock.Api.Auth;
+using SmartMock.Api.Config;
 using SmartMock.Api.Contracts;
 using SmartMock.Api.Data;
 using SmartMock.Api.Errors;
 using SmartMock.Api.Questions;
+using SmartMock.Api.Sharing;
 
 namespace SmartMock.Api.Controllers;
 
 /// <summary>Banks (docs/06 section 5.2). Every query starts from OwnedBy, so another user's bank is a 404.</summary>
 [ApiController]
 [Route("api/banks")]
-public class BanksController(AppDbContext db, TimeProvider clock) : ControllerBase
+public class BanksController(AppDbContext db, TimeProvider clock, IOptions<AppOptions> app) : ControllerBase
 {
     [HttpGet]
     public async Task<IReadOnlyList<BankSummaryResponse>> List() =>
@@ -43,12 +46,13 @@ public class BanksController(AppDbContext db, TimeProvider clock) : ControllerBa
     public async Task<ActionResult<BankDetailResponse>> Get(long id)
     {
         var bank = await SummaryAsync(id);
-        if (bank is null) return ApiProblems.NotFound(HttpContext);
+        var row = await db.Banks.OwnedBy(User.GetUserId()).AsNoTracking().SingleOrDefaultAsync(b => b.Id == id);
+        if (bank is null || row is null) return ApiProblems.NotFound(HttpContext);
 
-        // The share code arrives in Milestone 10.
+        var share = ShareView.Of(row, clock.GetUtcNow(), app.Value.PublicBaseUrl);
         return new BankDetailResponse(
-            bank.Id, bank.Name, bank.Hue, bank.ReadyCount, bank.DraftCount, bank.BestPercent, bank.IsShared,
-            bank.CopiedFrom, bank.CreatedAt, Share: null);
+            bank.Id, bank.Name, bank.Hue, bank.ReadyCount, bank.DraftCount, bank.BestPercent, share is not null,
+            bank.CopiedFrom, bank.CreatedAt, share);
     }
 
     [HttpPatch("{id:long}")]
@@ -104,13 +108,15 @@ public class BanksController(AppDbContext db, TimeProvider clock) : ControllerBa
                 Drafts = b.Questions.Count(q => q.Status == QuestionStatus.Draft),
                 b.CopiedFromOwnerName,
                 b.CreatedAt,
+                b.ShareCode,
+                b.ShareExpiresAt,
                 Best = finished.Where(a => a.BankId == b.Id).Max(a => a.Percent),
             })
             .ToListAsync();
 
-        // Sharing arrives in Milestone 10.
+        var now = clock.GetUtcNow();
         return rows.Select(b => new BankSummaryResponse(
-            b.Id, b.Name, b.Hue, b.Ready, b.Drafts, b.Best, IsShared: false,
+            b.Id, b.Name, b.Hue, b.Ready, b.Drafts, b.Best, b.ShareCode is not null && b.ShareExpiresAt > now,
             b.CopiedFromOwnerName is null ? null : new CopiedFromResponse(b.CopiedFromOwnerName),
             b.CreatedAt.UtcDateTime)).ToList();
     }

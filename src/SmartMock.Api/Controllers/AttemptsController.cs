@@ -86,22 +86,8 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
         if (settings is null) return ApiProblems.ValidationFailed(HttpContext, errors);
 
         var now = clock.GetUtcNow();
-        var attempt = new Attempt
-        {
-            UserId = userId,
-            BankId = bank.Id,
-            BankName = bank.Name,
-            Hue = bank.Hue,
-            Style = settings.Style,
-            Mode = settings.Mode,
-            Delivery = settings.Delivery,
-            QuestionCount = settings.Count,
-            Shuffle = settings.Shuffle,
-            TimerMinutes = settings.TimerMinutes,
-            StartedAt = now,
-            DeadlineAt = settings.TimerMinutes is { } minutes ? now.AddMinutes(minutes) : null,
-            Answers = TestBuilder.Build(ready, settings, Random.Shared),
-        };
+        var attempt = TestBuilder.Start(bank, ready, settings, now, Random.Shared);
+        attempt.UserId = userId;
 
         // One save, so the test and its copies are written in one transaction.
         db.Attempts.Add(attempt);

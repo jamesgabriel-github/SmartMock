@@ -7,8 +7,8 @@ using SmartMock.Api.Sources;
 namespace SmartMock.Api.Jobs;
 
 /// <summary>
-/// The daily tidying up (docs/06 section 5.3): tests that were never finished and sources whose drafts were never
-/// saved. It works across all users, since nobody asked for it. It logs counts only.
+/// The daily tidying up (docs/06 section 5.3): tests that were never finished, sources whose drafts were never
+/// saved, and sharing whose time is up. It works across all users, since nobody asked for it. It logs counts only.
 /// </summary>
 public sealed class CleanUpJob(
     AppDbContext db,
@@ -23,8 +23,10 @@ public sealed class CleanUpJob(
         var now = clock.GetUtcNow();
         var attempts = await DeleteUnfinishedTestsAsync(now, cancellationToken);
         var sources = await DeleteUnsavedSourcesAsync(now, cancellationToken);
+        var shares = await EndSharingAsync(now, cancellationToken);
         logger.LogInformation(
-            "Clean-up deleted {Attempts} unfinished tests and {Sources} unsaved sources.", attempts, sources);
+            "Clean-up deleted {Attempts} unfinished tests and {Sources} unsaved sources, and turned off {Shares} ended shares.",
+            attempts, sources, shares);
     }
 
     private Task<int> DeleteUnfinishedTestsAsync(DateTimeOffset now, CancellationToken cancellationToken)
@@ -37,6 +39,18 @@ public sealed class CleanUpJob(
             .Where(a => a.FinishedAt == null && a.StartedAt < startedBefore)
             .ExecuteDeleteAsync(cancellationToken);
     }
+
+    /// <summary>Frees the codes of banks whose sharing has ended. The codes stopped working by themselves: every
+    /// lookup checks the end date.</summary>
+    private Task<int> EndSharingAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        db.Banks
+            .Where(b => b.ShareExpiresAt <= now)
+            .ExecuteUpdateAsync(
+                changes => changes
+                    .SetProperty(b => b.ShareCode, (string?)null)
+                    .SetProperty(b => b.ShareSince, (DateTimeOffset?)null)
+                    .SetProperty(b => b.ShareExpiresAt, (DateTimeOffset?)null),
+                cancellationToken);
 
     private async Task<int> DeleteUnsavedSourcesAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {

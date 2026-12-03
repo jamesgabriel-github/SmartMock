@@ -2,7 +2,8 @@ namespace SmartMock.Api.Data;
 
 /// <summary>The one place that says which rows are a user's (docs/06 section 1). Every query for banks,
 /// questions, sources and attempts starts here, so another user's row is simply not found. The user id comes
-/// from User.GetUserId().</summary>
+/// from User.GetUserId(). The share endpoints are the exception: they find a bank by its code
+/// (Sharing/SharedBanks).</summary>
 public static class Ownership
 {
     public static IQueryable<Bank> OwnedBy(this IQueryable<Bank> banks, Guid userId) =>

@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 9 (2026-12-03).
-- **Next:** Milestone 10.
+- **Last finished:** Milestone 10, step 1 of 3 (2026-12-03).
+- **Next:** Milestone 10, step 2.
 
 ## Milestones
 
@@ -22,7 +22,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 7 | Review drafts | Done |
 | 8 | Taking tests and results | Done |
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
-| 10 | Share a bank by code | |
+| 10 | Share a bank by code | Step 1 of 3 done |
 | 11 | Guests take a test from a share code | |
 | 12 | Voice | |
 | 13 | Filipino and Taglish | |
@@ -176,7 +176,43 @@ Seen on that article, not fixed:
 - Checked in headless Edge on a temporary database: the milestone's check list (Quick practice from 12 Ready questions, three in a row then a wrong one, a refresh in the middle, the streak and today's bar after the test), the result's chip, Start a test and the drafts tile, and no sideways scrolling or clipping on Home, the runner and a result at 360, 390, 412, 721 and 1280px, light and dark (Home and the result in both languages, the runner mostly in English), with tap targets of at least 44px on phones and no console errors. Screenshots looked at for some of these, not all. Not tried on a real phone.
 - **Fixed during the check:** at 360px the counter pushed **Leave** onto a line of its own, and "Ngayon", wider than its chart column, pushed that day's bar aside. It now spills evenly on both sides.
 
+### Milestone 10
+
+Plan approved by Gab (2026-12-03), in three steps, stopping after each. All share endpoints and `/s/...` pages need sign-in until Milestone 11.
+
+#### Step 1: API (done)
+
+- **No migration or new package.** The share columns and `attempts.share_code` were already there.
+- **API:** the endpoints in `docs/06` section 5.5 except the two guest ones (`Controllers/ShareController` for the owner, `SharedController` for a code). `isShared` and `share` are real on the bank endpoints. `Test` has the new field `shareCode`. The `shared-read`, `shared-start` and `copy` rate limits, the `Sharing` config section, and the clean-up step that turns off ended shares.
+- **Helpers to reuse** (`src/SmartMock.Api/Sharing/`): `SharedBankFinder` (every share endpoint finds its bank through it, with the wrong-code limit), `ShareCode.Read`, `db.Banks.Shared(now)`, `WrongCodeLimit`, `BankCopier`. `Auth/Caller.Of` names who is calling. `TestBuilder.Start` builds an attempt from any bank.
+- **Text:** the five new error codes are in `en.ts` and `tl.ts` (new Tagalog drafts).
+- **Tests:** `SharingTests.cs`, `SharedBankTests.cs`, `ShareLimitTests.cs`, `ShareCodeTests.cs`, one more in `CleanUpTests.cs`, and `Support/Shares.cs`. At the end: 287 generator, 525 API and 736 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
+
+#### Step 2: React, the owner's side (next)
+
+- Share button on the bank band and the share panel (`docs/05` 5.7); "Got a code from a classmate?" beside New bank, with a code field and normalizing helper Milestone 11 can reuse; the "Shared by code" and "Copy of" pills.
+
+#### Step 3: React, the classmate's side
+
+- `/s/:code` (preview, copy buttons, owner's note, the two failure pages, Banks highlighted); `/s/:code/test/new`; Leave, the result's buttons and its crumb go back to the shared preview when there's a `shareCode`.
+- A dead code's preview mustn't reload by itself when the tab gets focus, because each try counts as a wrong code.
+- Browser check: the milestone's whole check list with two accounts, including ending a share in the database and the 20 wrong codes, plus phone widths, both languages, light and dark.
+
 ## Decisions made while building
+
+### Milestone 10
+
+Gab, 2026-12-03, approved with the plan (written into `docs/05` and `docs/06`):
+
+- `Test` gets `shareCode`, so Leave on a shared test can go back to the preview.
+- Setup for a shared bank shows only "{n} ready questions", with no best score.
+- A shared bank with no Ready questions: Take a test and Save a copy are disabled with "This bank has no Ready questions yet.", and copying answers `no_ready_questions`.
+- In a pasted link, anything from `?` or `#` on is ignored.
+
+Added during step 1 (not yet seen by Gab):
+
+- A copy's questions keep the original's dates, so they list and run in the same order.
+- Turning off sharing that's already off just succeeds.
 
 ### Milestone 9
 
@@ -374,8 +410,8 @@ Approved with the Milestone 2 plan:
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
 - **React bundle size:** since Milestone 9 the main script is 502 kB (152 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
-- **Milestone 10:** `Jobs/CleanUpJob` still needs the step that turns off ended shares (`docs/06` section 5.3).
 - **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
+- **Milestone 11:** `SharedController` still needs a signed-in user: opening it means `[AllowAnonymous]`, no `User.GetUserId()` for guests, and updating `SignInRequiredTests` and `SharingTests.Every_share_endpoint_needs_a_signed_in_user_for_now`.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
 - **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.

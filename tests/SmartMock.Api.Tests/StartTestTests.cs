@@ -54,10 +54,11 @@ public class StartTestTests(DatabaseFixture app)
         var text = await response.Content.ReadAsStringAsync();
         var test = JsonDocument.Parse(text).RootElement;
         Assert.Equal(
-            ["attemptId", "bankId", "bankName", "hue", "style", "mode", "delivery", "startedAt", "deadlineAt",
+            ["attemptId", "bankId", "shareCode", "bankName", "hue", "style", "mode", "delivery", "startedAt", "deadlineAt",
                 "secondsLeft", "items", "inARow"],
             Names(test));
         Assert.Equal(bankId, test.GetProperty("bankId").GetInt64());
+        Assert.Equal(JsonValueKind.Null, test.GetProperty("shareCode").ValueKind);
         Assert.Equal("Philippine History", test.GetProperty("bankName").GetString());
         Assert.Equal("multipleChoice", test.GetProperty("style").GetString());
         Assert.Equal("practice", test.GetProperty("mode").GetString());

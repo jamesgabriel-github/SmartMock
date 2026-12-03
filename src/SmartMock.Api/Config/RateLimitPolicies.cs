@@ -11,6 +11,9 @@ namespace SmartMock.Api.Config;
 public static class RateLimitPolicies
 {
     public const string Generate = "generate";
+    public const string SharedRead = "shared-read";
+    public const string SharedStart = "shared-start";
+    public const string Copy = "copy";
 
     public static IServiceCollection AddRateLimitPolicies(this IServiceCollection services, IConfiguration configuration)
     {
@@ -31,15 +34,16 @@ public static class RateLimitPolicies
                 return ValueTask.CompletedTask;
             };
             limiter.AddPolicy(Generate, context => Window(context, limits => limits.Generate));
+            limiter.AddPolicy(SharedRead, context => Window(context, limits => limits.SharedRead));
+            limiter.AddPolicy(SharedStart, context => Window(context, limits => limits.SharedStart));
+            limiter.AddPolicy(Copy, context => Window(context, limits => limits.Copy));
         });
     }
 
     private static RateLimitPartition<string> Window(
         HttpContext context, Func<RateLimitOptions, RateLimitOptions.FixedWindow> pick)
     {
-        var caller = context.User.Identity?.IsAuthenticated == true
-            ? $"user:{context.User.GetUserId()}"
-            : $"ip:{context.Connection.RemoteIpAddress}";
+        var caller = Caller.Of(context);
         var window = pick(context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value);
 
         return RateLimitPartition.GetFixedWindowLimiter(caller, _ => new FixedWindowRateLimiterOptions

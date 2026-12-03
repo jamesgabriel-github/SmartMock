@@ -273,7 +273,7 @@ Home works out the "Pick up where you left off" card from `lastAttempt` and `GET
 ### 4.4 Sharing
 
 - **The code.** 8 characters from `Sharing:CodeAlphabet` (`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`), made with `RandomNumberGenerator.GetInt32`, and retried on the rare clash with the unique index. People share and type the code itself (Gab, 2026-12-02); the link `/s/{code}` is a shortcut to the same preview.
-- **Normalizing.** Every `{code}` route value goes through one helper before the lookup: trim, uppercase, remove spaces and dashes, and if it holds `/s/`, take what follows. If the result isn't 8 characters from the alphabet, return 404 `share_not_found` without touching the database. The React share box does the same before navigating, so URLs always carry the plain 8 characters.
+- **Normalizing.** Every `{code}` route value goes through one helper before the lookup: trim, uppercase, remove spaces and dashes, and if it holds `/s/`, take what follows, without anything from `?` or `#` on, which chat apps add to links (Gab, 2026-12-03). If the result isn't 8 characters from the alphabet, return 404 `share_not_found` without touching the database. The React share box does the same before navigating, so URLs always carry the plain 8 characters.
 - **Every share call** reads the bank by `share_code` with `share_expires_at` later than now (from `TimeProvider`), and returns 404 `share_not_found` when there's no match. So turning sharing off (`share_code` set to null), making a new code, or reaching the end date stops the old code at once, including for guest tests already started, because each guest call looks the code up again.
 - **Sharing ends by itself** (Gab, 2026-12-02).
   - Turning sharing on and making a new code both set `share_expires_at` to now plus `Sharing:DaysOn` (30 days).
@@ -294,6 +294,7 @@ Home works out the "Pick up where you left off" card from `lastAttempt` and `GET
 
   All in one transaction.
 - **Owners can't copy their own bank** (409 `copy_own_bank`). They can still take a test from their own shared bank.
+- **With no Ready questions** (the owner put them all back to draft), a shared bank can't be tested or copied: both answer 409 `no_ready_questions` (Gab, 2026-12-03).
 
 ### 4.5 Guest tests
 
@@ -416,11 +417,11 @@ Show the Hangfire dashboard only in Development.
 - **`AttemptRow`:** `{ id, bankName, hue, mode, questionCount, percent, passed, finishedAt }`.
 - **One at a time.** Check, submit and Leave on one test never overlap, so a double tap, or the timer firing during a submit, grades once: the second call gets 409 `already_checked` or `already_finished`.
 
-`Test` never contains answers, apart from those in the `check` of an item already checked. `bankId` is the bank to go back to, null once it's deleted (or isn't the user's own). `secondsLeft` is counted by the server's clock, so a device with a wrong clock can't end a test early; it's null without a timer.
+`Test` never contains answers, apart from those in the `check` of an item already checked. `bankId` is the bank to go back to, null once it's deleted (or isn't the user's own). `shareCode` is the code a test from a shared bank came through, otherwise null, so Leave can go back to its preview (Gab, 2026-12-03). `secondsLeft` is counted by the server's clock, so a device with a wrong clock can't end a test early; it's null without a timer.
 
 ```json
 {
-  "attemptId": 88, "bankId": 12, "bankName": "Philippine History", "hue": 0,
+  "attemptId": 88, "bankId": 12, "shareCode": null, "bankName": "Philippine History", "hue": 0,
   "style": "multipleChoice", "mode": "practice", "delivery": "text",
   "startedAt": "2026-12-01T07:10:00Z", "deadlineAt": null, "secondsLeft": null,
   "items": [
@@ -481,7 +482,7 @@ Show the Hangfire dashboard only in Development.
 | `POST /api/shared/{code}/tests` | Anyone | `TestSettings` | Signed in: 201 `Test` (a normal attempt with `share_code` set). Guest: 201 `{ guestTestId, test: Test }`. Errors as for `POST /api/attempts`, plus `voice_needs_account` and 503 `guests_busy` |
 | `POST /api/shared/{code}/guest-tests/{guestTestId}/check` | Anyone | `AnswerInput` | 200 `Check`. Unknown or expired test: 404 `guest_test_not_found` |
 | `POST /api/shared/{code}/guest-tests/{guestTestId}/submit` | Anyone | `{ answers, timedOut }` | 200 `Result` with `id: null`, `isNewBest: false` and `bankExists: false`. Removes the guest test from memory. |
-| `POST /api/shared/{code}/copy` | User | | 201 `{ bankId }`. Error: 409 `copy_own_bank` |
+| `POST /api/shared/{code}/copy` | User | | 201 `{ bankId }`. Errors: 409 `copy_own_bank`, 409 `no_ready_questions` |
 
 `SharedPreview` holds exactly these fields and nothing else:
 

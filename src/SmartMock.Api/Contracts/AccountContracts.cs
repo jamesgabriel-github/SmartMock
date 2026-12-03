@@ -38,7 +38,7 @@ public sealed record MeResponse(Guid Id, string DisplayName, string FirstName, s
     public static MeResponse From(AppUser user, DateOnly today) => new(
         user.Id,
         user.DisplayName,
-        user.DisplayName.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0],
+        AppUser.FirstNameOf(user.DisplayName),
         user.Email!,
         Auth.Age.On(user.Birthdate, today),
         user.Language);

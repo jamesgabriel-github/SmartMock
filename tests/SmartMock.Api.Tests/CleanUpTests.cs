@@ -9,7 +9,7 @@ using SmartMock.Api.Tests.Support;
 
 namespace SmartMock.Api.Tests;
 
-/// <summary>The daily job (docs/06 section 5.3). Turning off ended shares joins it with sharing.</summary>
+/// <summary>The daily job (docs/06 section 5.3).</summary>
 [Collection(DatabaseCollection.Name)]
 public class CleanUpTests(DatabaseFixture app)
 {
@@ -107,6 +107,34 @@ public class CleanUpTests(DatabaseFixture app)
         Assert.Equal(
             1,
             await app.QueryAsync(db => db.Questions.CountAsync(q => q.BankId == bankId && q.SourceId == saved)));
+    }
+
+    [Fact]
+    public async Task Sharing_whose_time_is_up_is_turned_off()
+    {
+        var (factory, clock, client) = await ClockedAsync();
+        await using var _ = factory;
+        using var disposing = client;
+        var (ended, _) = await client.SharedBankAsync();
+        clock.Advance(TimeSpan.FromHours(1));
+        var (live, code) = await client.SharedBankAsync();
+
+        // To the moment before the first one ends, an hour and a moment before the second.
+        clock.Advance(TimeSpan.FromDays(30) - TimeSpan.FromHours(1) - Moment);
+        await CleanUpAsync(factory);
+        Assert.NotNull((await app.BankRowAsync(ended))!.ShareCode);
+
+        clock.Advance(Moment);
+        await CleanUpAsync(factory);
+
+        var off = (await app.BankRowAsync(ended))!;
+        Assert.Null(off.ShareCode);
+        Assert.Null(off.ShareSince);
+        Assert.Null(off.ShareExpiresAt);
+        var on = (await app.BankRowAsync(live))!;
+        Assert.Equal(code, on.ShareCode);
+        Assert.NotNull(on.ShareSince);
+        Assert.NotNull(on.ShareExpiresAt);
     }
 
     [Fact]

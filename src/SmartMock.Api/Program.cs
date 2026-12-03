@@ -7,6 +7,7 @@ using SmartMock.Api.Config;
 using SmartMock.Api.Data;
 using SmartMock.Api.Errors;
 using SmartMock.Api.Jobs;
+using SmartMock.Api.Sharing;
 using SmartMock.Api.Sources;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -73,6 +74,7 @@ builder.Services.AddAntiforgery(options =>
 
 builder.Services.AddSourceGeneration(builder.Configuration);
 builder.Services.AddScheduledJobs();
+builder.Services.AddSharing(builder.Configuration);
 builder.Services.AddRateLimitPolicies(builder.Configuration);
 
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblems.AddDefaultCode);

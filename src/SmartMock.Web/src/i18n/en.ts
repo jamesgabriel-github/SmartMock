@@ -431,4 +431,11 @@ export const en = {
   'errors.time_up': 'Time’s up. Your answers are being submitted.',
   'errors.already_finished': 'This test is already finished.',
   'errors.not_finished': 'This test isn’t finished yet.',
+  'errors.share_no_ready': 'Mark some questions Ready first.',
+  'errors.share_not_found':
+    'This code doesn’t work. Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one.',
+  'errors.share_off': 'Sharing is off for this bank. Turn it on to get a code.',
+  'errors.share_tries_used':
+    'Too many codes didn’t work. Wait {minutes} minutes before trying another code.',
+  'errors.copy_own_bank': 'This is your own bank.',
 }

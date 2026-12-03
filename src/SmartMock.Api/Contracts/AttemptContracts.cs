@@ -109,9 +109,12 @@ public sealed record TestItemResponse(
         run is { } after ? CheckResponse.From(answer, after) : null);
 }
 
+/// <param name="ShareCode">The code a test from a shared bank came through, so Leave can go back to its preview
+/// (Gab, 2026-12-03).</param>
 public sealed record TestResponse(
     long AttemptId,
     long? BankId,
+    string? ShareCode,
     string BankName,
     int Hue,
     string Style,
@@ -133,6 +136,7 @@ public sealed record TestResponse(
         return new(
             attempt.Id,
             bankId,
+            attempt.ShareCode,
             attempt.BankName,
             attempt.Hue,
             EnumText.Of(attempt.Style),

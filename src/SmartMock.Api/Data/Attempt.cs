@@ -15,7 +15,7 @@ public class Attempt
 
     public Bank? Bank { get; set; }
 
-    /// <summary>The code used, for a test from a shared bank (Milestone 10).</summary>
+    /// <summary>The code used, for a test from a shared bank.</summary>
     public string? ShareCode { get; set; }
 
     /// <summary>A copy taken at start, so results still read well after a rename or delete.</summary>
