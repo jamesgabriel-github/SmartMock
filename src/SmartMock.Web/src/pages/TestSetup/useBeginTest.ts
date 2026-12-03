@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { useStartTest, type TestSettings } from '../../api/attempts'
 import { banksKey, type BankSummary } from '../../api/banks'
+import { ApiError } from '../../api/client'
 import { isGuestStart } from '../../api/guestTests'
 import { meKey, sessionExpired, useMe } from '../../api/session'
 import { readSharedPreview, refusalOf, useStartSharedTest } from '../../api/sharing'
@@ -63,6 +64,8 @@ export function useBeginSharedTest(code: string) {
     } catch (error) {
       // A code found dead or blocked has changed the page, which says it.
       if (refusalOf(error)) return
+      // Only a guest is refused voice, so here too the session has ended.
+      if (!guest && error instanceof ApiError && error.code === 'voice_needs_account') return sessionExpired(client)
       // The preview has been read again by now.
       showError(error, fields, { max: readSharedPreview(client, code)?.questionCount ?? settings.count })
     } finally {

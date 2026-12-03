@@ -26,7 +26,7 @@ function Setup({ preview }: { preview: SharedPreview }) {
         <SetupForm
           max={max}
           idOnly={idOnly}
-          note={guest ? t('setup.guestNote') : undefined}
+          guest={guest}
           starting={starting}
           onStart={(settings) => void begin(settings)}
         />

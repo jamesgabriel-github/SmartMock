@@ -1,10 +1,12 @@
 /* The settings of a new test (docs/05 section 5.9), for your own banks and shared ones. */
 import { useState, type FormEvent, type ReactNode } from 'react'
-import type { TestMode, TestSettings, TestStyle } from '../../api/attempts'
+import type { TestDelivery, TestMode, TestSettings, TestStyle } from '../../api/attempts'
 import { Button } from '../../components/Button'
 import { ChoiceCards } from '../../components/ChoiceCards'
 import { Field } from '../../components/Field'
 import { useT } from '../../i18n/languageContext'
+import { canSpeak } from '../TakeTest/speech'
+import { DeliveryField } from './DeliveryField'
 
 /** The number of questions a test starts with, when the bank has that many. */
 const DEFAULT_COUNT = 10
@@ -18,13 +20,13 @@ type SetupFormProps = {
   max: number
   /** Those that can't run as multiple choice, for want of 3 wrong options. */
   idOnly: number
-  /** Said where Delivery goes: a guest can only type or tap. */
-  note?: string
+  /** A guest can only type or tap. */
+  guest?: boolean
   starting: boolean
   onStart: (settings: TestSettings) => void
 }
 
-export function SetupForm({ bankField, max, idOnly, note, starting, onStart }: SetupFormProps) {
+export function SetupForm({ bankField, max, idOnly, guest = false, starting, onStart }: SetupFormProps) {
   const t = useT()
   const [style, setStyle] = useState<TestStyle>('multipleChoice')
   const [mode, setMode] = useState<TestMode>('practice')
@@ -32,6 +34,10 @@ export function SetupForm({ bankField, max, idOnly, note, starting, onStart }: S
   const [typed, setTyped] = useState<string | null>(null)
   const [timer, setTimer] = useState<number | null>(null)
   const [shuffle, setShuffle] = useState(true)
+  const [picked, setPicked] = useState<TestDelivery>('text')
+
+  const voiceOffered = !guest && canSpeak()
+  const delivery = voiceOffered ? picked : 'text'
 
   // A smaller bank holds the number down, and a bigger one gives it back.
   const count = Math.min(typed ? Number(typed) : DEFAULT_COUNT, max)
@@ -52,7 +58,7 @@ export function SetupForm({ bankField, max, idOnly, note, starting, onStart }: S
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    onStart({ style, mode, count, shuffle, timerMinutes: timer, delivery: 'text' })
+    onStart({ style, mode, count, shuffle, timerMinutes: timer, delivery })
   }
 
   const startText =
@@ -129,7 +135,7 @@ export function SetupForm({ bankField, max, idOnly, note, starting, onStart }: S
         {t('setup.shuffle')}
       </label>
 
-      {note && <p className="text-[0.84rem] text-muted">{note}</p>}
+      <DeliveryField value={delivery} guest={guest} voiceOffered={voiceOffered} onChange={setPicked} />
 
       <div className="pt-1.5">
         <Button type="submit" variant="primary" size="big" disabled={starting} className="phone:w-full">

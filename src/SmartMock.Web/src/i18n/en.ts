@@ -344,6 +344,9 @@ export const en = {
   'setup.noTimer': 'No timer',
   'setup.minutes': '{n} minutes',
   'setup.shuffle': 'Shuffle questions',
+  'setup.delivery': 'Delivery',
+  'setup.voiceHint': 'Questions are read aloud. Press the mic, say your answer, then confirm the words before they count.',
+  'setup.voiceNoListenHint': 'This browser can read questions aloud but can’t take spoken answers here, so you’ll type them. Voice answers work in Chrome and Edge.',
   'setup.guestNote': 'Voice answers need an account. As a guest you answer by typing or tapping.',
   'setup.startPractice': 'Start practice · {n} questions',
   'setup.startPracticeOne': 'Start practice · {n} question',
@@ -355,7 +358,14 @@ export const en = {
   'mode.practice': 'Practice',
   'mode.exam': 'Exam',
 
+  'delivery.text': 'Text',
   'delivery.voice': 'Voice',
+
+  'voice.readAloud': 'Read aloud',
+  // Said with a question, in the question’s language.
+  'spoken.blank': 'blank',
+  'spoken.trueOrFalse': 'True or false?',
+  'spoken.giveAnswers': 'Give {n} answers.',
 
   'test.crumb': 'All banks',
   'test.leave': 'Leave',

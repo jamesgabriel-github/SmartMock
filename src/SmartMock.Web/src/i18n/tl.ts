@@ -342,6 +342,9 @@ export const tl: Record<keyof typeof en, string> = {
   'setup.noTimer': 'Walang timer',
   'setup.minutes': '{n} minuto',
   'setup.shuffle': 'Haluin ang mga tanong',
+  'setup.delivery': 'Paraan ng pagsagot',
+  'setup.voiceHint': 'Babasahin nang malakas ang mga tanong. Pindutin ang mic, sabihin ang sagot, saka kumpirmahin ang mga salita bago ito bilangin.',
+  'setup.voiceNoListenHint': 'Kayang basahin nang malakas ng browser na ito ang mga tanong pero hindi ang sinasalitang sagot, kaya ita-type mo ang mga sagot. Gumagana ang sagot sa boses sa Chrome at Edge.',
   'setup.guestNote': 'Kailangan ng account para sa pagsagot gamit ang boses. Bilang bisita, mag-type o mag-tap para sumagot.',
   'setup.startPractice': 'Simulan ang pagsasanay · {n} tanong',
   'setup.startPracticeOne': 'Simulan ang pagsasanay · {n} tanong',
@@ -353,7 +356,14 @@ export const tl: Record<keyof typeof en, string> = {
   'mode.practice': 'Pagsasanay',
   'mode.exam': 'Eksamen',
 
+  'delivery.text': 'Teksto',
   'delivery.voice': 'Boses',
+
+  'voice.readAloud': 'Basahin nang malakas',
+  // Said with a question, in the question’s language.
+  'spoken.blank': 'patlang',
+  'spoken.trueOrFalse': 'Tama o mali?',
+  'spoken.giveAnswers': 'Magbigay ng {n} sagot.',
 
   'test.crumb': 'Lahat ng bangko',
   'test.leave': 'Umalis',

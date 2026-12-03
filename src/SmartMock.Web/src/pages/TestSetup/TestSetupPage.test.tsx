@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fakeApi, problem, renderApp } from '../../test/app'
 import { aBank, aQuestion } from '../../test/banks'
+import { installSpeech } from '../../test/speech'
 
 const history = aBank(1, 'Philippine History', { hue: 1 })
 const biology = aBank(2, 'Biology', { hue: 2, bestPercent: 80 })
@@ -166,6 +167,50 @@ describe('Test setup', () => {
 
     expect(screen.getByRole('button', { name: /^Pagsasanay/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Simulan ang pagsasanay · 10 tanong' })).toBeInTheDocument()
+  })
+})
+
+describe('Delivery', () => {
+  const delivery = () => screen.getByRole('group', { name: 'Delivery' })
+  const segments = () => within(delivery()).getAllByRole('button').map((b) => b.textContent)
+  const voice = () => within(delivery()).getByRole('button', { name: 'Voice' })
+
+  it('is only Text in a browser that cannot read aloud', async () => {
+    setup()
+    await heading('Philippine History')
+
+    expect(segments()).toEqual(['Text'])
+    expect(delivery()).not.toHaveAccessibleDescription()
+  })
+
+  it.each([
+    [
+      'can take spoken answers',
+      true,
+      'Questions are read aloud. Press the mic, say your answer, then confirm the words before they count.',
+    ],
+    [
+      'can only read aloud',
+      false,
+      'This browser can read questions aloud but can’t take spoken answers here, so you’ll type them. Voice answers work in Chrome and Edge.',
+    ],
+  ])('offers Voice, and says what to expect when the browser %s', async (_, listens, hint) => {
+    installSpeech({ listens })
+    const { user, api, router } = setup('/test/new?bankId=1', { replies: { 'POST /api/attempts': started } })
+    await heading('Philippine History')
+
+    expect(segments()).toEqual(['Text', 'Voice'])
+    expect(delivery()).not.toHaveAccessibleDescription()
+
+    await user.click(voice())
+
+    expect(voice()).toHaveAttribute('aria-pressed', 'true')
+    expect(delivery()).toHaveAccessibleDescription(hint)
+
+    await user.click(start())
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/test/88'))
+    expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({ delivery: 'voice' })
   })
 })
 

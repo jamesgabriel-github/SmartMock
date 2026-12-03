@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 11 (2026-12-03).
-- **Next:** Milestone 12, voice.
+- **Next:** Milestone 12 (voice), step 2: speaking answers.
 
 ## Milestones
 
@@ -24,7 +24,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
 | 10 | Share a bank by code | Done |
 | 11 | Guests take a test from a share code | Done |
-| 12 | Voice | |
+| 12 | Voice | Step 1 of 2 done |
 | 13 | Filipino and Taglish | |
 | 14 | Ready for launch | |
 
@@ -244,7 +244,42 @@ Seen, not fixed:
 
 - On a shared bank's setup, if the session has ended, the first **Start** shows "Your session expired. Refresh the page and try again." (the antiforgery token was the signed-in user's). A second press goes to log in; a refresh instead shows guest setup.
 
+### Milestone 12
+
+Plan approved by Gab (2026-12-04), in two steps, stopping after each. No API change, migration or new package.
+
+#### Step 1: choosing Voice and reading aloud (done)
+
+- **React:** **Delivery** in setup (`pages/TestSetup/DeliveryField.tsx`; `SetupForm` now takes `guest` instead of `note`) and the voice bar with **Read aloud** (`pages/TakeTest/VoiceBar.tsx`). `Tabs` takes `describedBy`.
+- **Helpers to reuse** (`pages/TakeTest/speech.ts`): `canSpeak`, `canListen`, `spokenQuestion`, `readAloud` and `stopSpeaking`.
+- **Text:** the words said with a question are `spoken.*` keys, taken in the question’s language with `translate`. A question with no language (every hand-written one) is read as English.
+- **Fixed:** with the session ended, starting a shared test by voice only said "Voice answers need an account". It now goes to log in and back.
+- **Tests:** `speech.test.ts`, `VoiceTest.test.tsx`, `src/test/speech.ts` (a pretend browser voice) and more in the setup and guest tests. At the end: 287 generator, 553 API and 993 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
+- Checked in headless Edge on a temporary database with the published app: Delivery in setup, each kind of question read as it appears, **Read aloud**, speech stopping on a check, the hint without `SpeechRecognition`, guests seeing only Text, and no sideways scrolling, clipping or tap targets under 44px on phones on setup and a voice test at 360, 390, 412, 721 and 1280px in both languages, light and dark; no console errors. Screenshots looked at for a few of these. The sound itself wasn’t heard. Not tried on a real phone.
+
+#### Step 2: speaking answers (next)
+
+- **Speak answer** with the "Heard" line, **Use this answer** and **Discard**, and the two microphone errors (`docs/05` 5.10).
+- Then write the approved decisions into `docs/05` 5.9 and 5.10.
+
 ## Decisions made while building
+
+### Milestone 12
+
+Gab, 2026-12-04, approved with the plan (not yet written into `docs/05`):
+
+- Each question is read as it appears, and **Read aloud** says it again. (The prototype reads only on the button.) After a refresh the browser may stay silent until the button is pressed.
+- A spoken list splits at commas, semicolons, "and", a pause, and "at" for Filipino questions.
+- Spoken items go into the empty boxes first; if they don’t fit, from box 1.
+- Words that match no choice, or aren’t true or false, say "That didn’t match a choice. Try again, or tap one."
+- A choice that is itself a letter is picked by saying it; "letter B" picks bubble B. Words with both true and false, or "not true", pick nothing.
+- If nothing is heard, the microphone just switches off.
+
+Added during step 1 (not yet seen by Gab):
+
+- A question that’s only passed over isn’t read: reading starts 0.4 s after it appears.
+- Speech also stops as soon as a check, submit or Leave is sent.
+- The Tagalog for **Read aloud** and the Delivery hints starts from the prototype; "patlang", "Tama o mali?" and "Magbigay ng {n} sagot." are new drafts.
 
 ### Milestone 11
 
@@ -513,6 +548,7 @@ Approved with the Milestone 2 plan:
 
 ## Notes for later milestones
 
+- **Milestone 14, privacy policy:** in Chrome and Edge, speech recognition generally sends the microphone audio to Google’s or Microsoft’s servers. SmartMock stores none of it, but the policy should say so.
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.

@@ -8,6 +8,7 @@ import { fakeApi, problem, renderApp } from '../../test/app'
 import { aResult } from '../../test/results'
 import { PHONE_WIDTH, setScreenWidth } from '../../test/screen'
 import { aPreview } from '../../test/shares'
+import { installSpeech } from '../../test/speech'
 
 const PREVIEW = 'GET /api/shared/K7QX4M2P'
 const START = 'POST /api/shared/K7QX4M2P/tests'
@@ -123,13 +124,15 @@ async function submitExam({ user }: Opened) {
 const exam = (more: Partial<Test> = {}) => aTest({ mode: 'exam' as TestMode, items: [typed], ...more })
 
 describe('a guest setting up a test', () => {
-  it('needs no account, and says voice does', async () => {
+  it('needs no account, and offers only Text, saying voice needs one', async () => {
+    installSpeech({ listens: true })
     const { router } = openSetup()
     await heading('Philippine History')
 
     expect(router.state.location.pathname).toBe('/s/K7QX4M2P/test/new')
     expect(main()).toHaveTextContent('Voice answers need an account. As a guest you answer by typing or tapping.')
-    expect(main()).not.toHaveTextContent('Delivery')
+    const delivery = screen.getByRole('group', { name: 'Delivery' })
+    expect(within(delivery).getAllByRole('button').map((b) => b.textContent)).toEqual(['Text'])
     expect(screen.getByRole('banner')).toHaveTextContent('Guest')
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })

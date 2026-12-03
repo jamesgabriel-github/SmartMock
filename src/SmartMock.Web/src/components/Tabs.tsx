@@ -10,14 +10,17 @@ type TabsProps<T extends string> = {
   className?: string
   /** For a filter over one list: pressed buttons in a group instead of tabs. */
   pressed?: boolean
+  /** The id of a hint under the control. */
+  describedBy?: string
 }
 
 /** The segmented control: a rounded track with the chosen segment as a raised pill. */
-export function Tabs<T extends string>({ label, value, options, onChange, className, pressed }: TabsProps<T>) {
+export function Tabs<T extends string>({ label, value, options, onChange, className, pressed, describedBy }: TabsProps<T>) {
   return (
     <div
       role={pressed ? 'group' : 'tablist'}
       aria-label={label}
+      aria-describedby={describedBy}
       className={cx('flex gap-0.5 rounded-full bg-sunk p-1', className)}
     >
       {options.map((option) => (

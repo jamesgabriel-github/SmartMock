@@ -1,6 +1,5 @@
 /* Taking a test (docs/05 section 5.10). It talks to the server only through its adapter, so a guest's test
-   uses it too. The answers typed but not yet checked or submitted live here and nowhere else.
-   The voice bar arrives in Milestone 12. */
+   uses it too. The answers typed but not yet checked or submitted live here and nowhere else. */
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { AnswerInput, Check, Test, TestItem } from '../../api/attempts'
 import { ApiError } from '../../api/client'
@@ -16,8 +15,10 @@ import { AnswerArea } from './AnswerArea'
 import { draftFor, pickByKey, toAnswer, type Draft } from './answers'
 import { Feedback } from './Feedback'
 import { Navigator, type SegmentState } from './Navigator'
+import { stopSpeaking } from './speech'
 import { clockText, useSecondsLeft } from './useSecondsLeft'
 import { verdictOf, type Verdict } from './verdict'
+import { VoiceBar } from './VoiceBar'
 
 export type TestAdapter = {
   /** Practice: grades one answer. Null when the test turns out to be over, and its page now says so. */
@@ -85,6 +86,8 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
   const shown = useRef(index)
 
   function claim(next: Work) {
+    // Whatever is being sent, the reading is over.
+    if (next) stopSpeaking()
     work.current = next
     setBusy(next)
   }
@@ -325,6 +328,7 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
         <h2 className="mt-[18px] text-[1.3rem] leading-snug whitespace-pre-line wrap-anywhere phone:text-[1.1rem]">
           {item.prompt}
         </h2>
+        {test.delivery === 'voice' && !locked && <VoiceBar item={item} />}
         <div className="mt-[18px]">
           <AnswerArea item={item} draft={draft} check={check} locked={locked} onChange={change} />
         </div>

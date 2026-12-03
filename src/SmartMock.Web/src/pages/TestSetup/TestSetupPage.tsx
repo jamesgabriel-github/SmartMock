@@ -1,5 +1,4 @@
-/* Test setup (docs/05 section 5.9) for your own banks; SharedSetupPage is the one for a shared bank. Delivery
-   joins with voice (Milestone 12). */
+/* Test setup (docs/05 section 5.9) for your own banks; SharedSetupPage is the one for a shared bank. */
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useBanks, type BankSummary } from '../../api/banks'
