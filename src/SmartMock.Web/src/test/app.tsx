@@ -7,6 +7,7 @@ import App from '../App'
 import { createQueryClient, type Me } from '../api/session'
 import { routes } from '../routing/routes'
 import { bankReply, type BankStore } from './banks'
+import { aPage } from './results'
 
 export const ana: Me = {
   id: '3f0c8e8a-0000-0000-0000-000000000001',
@@ -65,6 +66,9 @@ export function fakeApi({
       } else if (key === 'PUT /api/me/preferences' && api.signedIn) {
         api.language = (body as { language: Me['language'] }).language
         reply = { status: 200, body: { language: api.language } }
+      } else if (key === 'GET /api/attempts' && api.signedIn) {
+        // No tests taken yet.
+        reply = aPage([])
       } else {
         reply = (api.signedIn ? bankReply(store, method, path, body) : null) ?? problem(404, 'not_found')
       }

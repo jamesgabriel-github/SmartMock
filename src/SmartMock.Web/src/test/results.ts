@@ -1,5 +1,22 @@
-/* A pretend result, for the pretend API. */
-import type { ResultItem, TestResult } from '../api/attempts'
+/* A pretend result and history, for the pretend API. */
+import type { AttemptPage, AttemptRow, ResultItem, TestResult } from '../api/attempts'
+
+export const aRow = (id: number, more: Partial<AttemptRow> = {}): AttemptRow => ({
+  id,
+  bankName: 'Philippine History',
+  hue: 1,
+  mode: 'practice',
+  questionCount: 10,
+  percent: 80,
+  passed: true,
+  finishedAt: new Date().toISOString(),
+  ...more,
+})
+
+export const aPage = (items: AttemptRow[], nextBefore: number | null = null) => ({
+  status: 200,
+  body: { items, nextBefore } satisfies AttemptPage,
+})
 
 export const aResultItem = (position: number, more: Partial<ResultItem> = {}): ResultItem => ({
   position,

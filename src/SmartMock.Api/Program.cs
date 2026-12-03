@@ -6,6 +6,7 @@ using SmartMock.Api.Auth;
 using SmartMock.Api.Config;
 using SmartMock.Api.Data;
 using SmartMock.Api.Errors;
+using SmartMock.Api.Jobs;
 using SmartMock.Api.Sources;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -71,6 +72,7 @@ builder.Services.AddAntiforgery(options =>
 });
 
 builder.Services.AddSourceGeneration(builder.Configuration);
+builder.Services.AddScheduledJobs();
 builder.Services.AddRateLimitPolicies(builder.Configuration);
 
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblems.AddDefaultCode);
@@ -122,5 +124,8 @@ app.MapFallback("/api/{**path}", () => Results.Problem(
 
 // Any other path without a file extension is a React route.
 app.MapFallbackToFile("index.html");
+
+// Only where jobs run: the schedule is written to the database.
+if (app.Configuration.RunsJobs()) app.Services.ScheduleJobs();
 
 app.Run();

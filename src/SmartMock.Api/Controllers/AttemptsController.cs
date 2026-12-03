@@ -16,7 +16,52 @@ namespace SmartMock.Api.Controllers;
 [Route("api/attempts")]
 public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<TestOptions> options) : ControllerBase
 {
+    private const int PageSize = 20;
+    private const int MaxPageSize = 50;
+
     private TimeSpan Grace => TimeSpan.FromSeconds(options.Value.TimerGraceSeconds);
+
+    /// <summary>Your finished tests, the latest finished first.</summary>
+    /// <param name="before">The last test of the page before this one, to carry on after it.</param>
+    [HttpGet]
+    public async Task<ActionResult<AttemptListResponse>> History(
+        long? before, int? limit, CancellationToken cancellationToken)
+    {
+        var finished = db.Attempts.OwnedBy(User.GetUserId()).Where(a => a.FinishedAt != null);
+        var older = finished;
+        if (before is { } last)
+        {
+            var at = await finished.Where(a => a.Id == last)
+                .Select(a => a.FinishedAt)
+                .SingleOrDefaultAsync(cancellationToken);
+            if (at is null) return ApiProblems.NotFound(HttpContext);
+
+            // Two tests can finish at the same moment, so the id settles their order.
+            older = finished.Where(a => a.FinishedAt < at || (a.FinishedAt == at && a.Id < last));
+        }
+
+        var size = Math.Clamp(limit ?? PageSize, 1, MaxPageSize);
+        var attempts = await older
+            .OrderByDescending(a => a.FinishedAt)
+            .ThenByDescending(a => a.Id)
+            // One more than asked for, to know whether there's another page.
+            .Take(size + 1)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+        var rows = attempts.Take(size)
+            .Select(a => new AttemptRowResponse(
+                a.Id,
+                a.BankName,
+                a.Hue,
+                EnumText.Of(a.Mode),
+                a.QuestionCount,
+                a.Percent ?? 0,
+                a.Percent >= options.Value.PassMark,
+                a.FinishedAt!.Value.UtcDateTime))
+            .ToList();
+        return new AttemptListResponse(rows, attempts.Count > size ? rows[^1].Id : null);
+    }
 
     /// <summary>Starts a test from one of your banks.</summary>
     [HttpPost]

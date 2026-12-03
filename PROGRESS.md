@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 7 (2026-12-02).
-- **In progress:** Milestone 8. Steps 1 (setup), 2 (runner) and 3 (results page) are done. Next is step 4 (history and clean-up); see **Milestone 8** below for the plan.
+- **Last finished:** Milestone 8 (2026-12-03).
+- **Next:** Milestone 9.
 
 ## Milestones
 
@@ -20,7 +20,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 5 | Basic mode generator (logic only) | Done |
 | 6 | Generate drafts from text, a web page or a file | Done |
 | 7 | Review drafts | Done |
-| 8 | Taking tests and results | Steps 1 to 3 of 4 done |
+| 8 | Taking tests and results | Done |
 | 9 | Home, streak, 7-day chart and "in a row" | |
 | 10 | Share a bank by code | |
 | 11 | Guests take a test from a share code | |
@@ -149,17 +149,27 @@ Seen on that article, not fixed:
 #### Step 3: results page (done)
 
 - **API:** `GET /api/attempts/{id}`, and submit returns the same `ResultResponse` (built from an `Attempt` object, so guest tests can use it). `Grader.VerdictFor`. Banks now send `bestPercent`. No migration.
-- **React:** `pages/Result/`, `components/Confetti.tsx`, `i18n/dates.ts` (`manilaDate`, `daysAgo`, `agoText`) and `useResult`. Submit stores the result with `keepResult`, which also marks it as just finished (in memory), so confetti plays once. The `/results` list is still the placeholder.
+- **React:** `pages/Result/`, `components/Confetti.tsx`, `i18n/dates.ts` (`manilaDate`, `daysAgo`, `agoText`) and `useResult`. Submit stores the result with `keepResult`, which also marks it as just finished (in memory), so confetti plays once.
 - **Tests:** `ResultTests.cs`, `ResultPage.test.tsx`, `dates.test.ts` and `src/test/results.ts`. At the end: 287 generator, 414 API and 629 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
 - Checked in headless Edge on a temporary database: confetti after passing and not after a reload, a deleted bank, and no sideways scrolling at 360, 390, 412, 721 and 1280px in both languages, light and dark ("Napakahusay!" stays on one line at 360px). Screenshots looked at for some of these, not all. Not tried on a real phone.
 
-#### Still to do
+#### Step 4: history and clean-up (done)
 
-- **Step 4, history and clean-up:** `GET /api/attempts` (20 at a time), the Results page with Show more and dates in Philippine time, **Start a test** (docs/05 section 4; `AttemptRow` has no `bankId`, so get it from the latest test's result), `CleanUpJob` (daily 03:00 Manila: unfinished tests over 24 hours, unsaved sources over 7 days), the headless Edge check (both languages, light and dark, 360, 390, 412, 721 and 1280px).
+- **API:** `GET /api/attempts?before=&limit=`. No migration. `Jobs/CleanUpJob` deletes tests left unfinished for 24 hours and sources unsaved for 7 days; `Jobs/ScheduledJobs` schedules it for 03:00 Manila, only where the job server runs (`RunsJobs()`).
+- **React:** `pages/Results/` (the history with Show more), `pages/TestSetup/useStartATest.ts` (**Start a test**, for Home too), `useHistory` and `readLatestBankId` in `api/attempts.ts`, `banksQuery`, and `timeText` in `i18n/dates.ts`.
+- **Tests:** `HistoryTests.cs`, `CleanUpTests.cs`, one more in `HangfireTests.cs`, `ResultsPage.test.tsx` and `src/test/results.ts` (`aRow`, `aPage`). At the end: 287 generator, 437 API and 652 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
+- Checked in headless Edge on a temporary database: the milestone's check list (the 5-minute timer by moving the page's clock forward), Results newest first, Start a test, Show more with 25 tests, the clean-up triggered from the Hangfire dashboard, and no sideways scrolling, clipping or tap targets under 44px on Results at 360, 390, 412, 721 and 1280px in both languages, light and dark. Screenshots looked at for some of these, not all. Not tried on a real phone.
 
 ## Decisions made while building
 
 ### Milestone 8
+
+Approved by Gab with the step 4 plan (2026-12-03):
+
+- The history is newest first by finish time. `limit` is 20 unless asked, held to 1 to 50, and a `before` that isn't one of your finished tests is a 404.
+- Older history rows read "3 days ago, 3:42 PM", as in the prototype.
+- **Start a test** opens setup with the latest test's bank if it still has Ready questions, so **Back** goes to that bank. Otherwise setup picks the first bank with some.
+- The clean-up also deletes a temporary upload left behind for a source it removes. A test's 24 hours count from its start.
 
 Gab, 2026-12-03, with the step 3 plan (written into `docs/05` and, for the time taken, `docs/06`):
 
@@ -327,8 +337,8 @@ Approved with the Milestone 2 plan:
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **CleanUpJob** (`docs/06`, daily at 03:00 Manila) isn't built: unsaved sources stay for now. `Generation:UnsavedSourceDays` is already in config. Build it by Milestone 8, with unfinished attempts.
-- **Milestone 9:** nothing shows a date yet, so there's no `en-PH` / `fil-PH` date helper. The Home drafts tile opens a bank with `?filter=draft`.
+- **Milestone 9:** Home's big button uses `useStartATest`. `i18n/dates.ts` has no helper yet for the full date or short weekday names. The Home drafts tile opens a bank with `?filter=draft`.
+- **Milestone 10:** `Jobs/CleanUpJob` still needs the step that turns off ended shares (`docs/06` section 5.3).
 - **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.

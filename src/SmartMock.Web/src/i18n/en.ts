@@ -7,6 +7,7 @@ export const en = {
   'common.cancel': 'Cancel',
   'common.delete': 'Delete',
   'common.takeTest': 'Take a test',
+  'common.startTest': 'Start a test',
 
   'nav.main': 'Main',
   'nav.brandHome': 'SmartMock home',
@@ -316,7 +317,13 @@ export const en = {
   'result.blank': '(blank)',
 
   'results.title': 'Results',
+  'results.sub': 'Every test you’ve taken, newest first.',
   'results.empty': 'No tests taken yet. Your results will show up here.',
+  'results.questionCount': '{n} questions',
+  'results.questionCountOne': '{n} question',
+  'results.passed': 'Passed',
+  'results.review': 'Review',
+  'results.showMore': 'Show more',
 
   'preferences.title': 'Preferences',
   'preferences.sub': 'Settings that follow your account on every device.',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agoText, daysAgo, manilaDate } from './dates'
+import { agoText, daysAgo, manilaDate, timeText } from './dates'
 import { translate, type Translate } from './t'
 
 const at = (utc: string) => new Date(utc)
@@ -8,6 +8,11 @@ describe('days in Manila', () => {
   it('turns over at midnight there, not at midnight UTC', () => {
     expect(manilaDate(at('2026-12-01T15:59:00Z'))).toBe('2026-12-01')
     expect(manilaDate(at('2026-12-01T16:00:00Z'))).toBe('2026-12-02')
+  })
+
+  it.each(['en', 'tl'] as const)('shows the time in Manila, in %s', (language) => {
+    // The spaces ICU puts in a time differ between versions.
+    expect(timeText(language, at('2026-12-01T07:42:00Z'))).toMatch(/^3:42\sPM$/i)
   })
 
   it.each([

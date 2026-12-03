@@ -9,6 +9,7 @@ export const tl: Record<keyof typeof en, string> = {
   'common.cancel': 'Kanselahin',
   'common.delete': 'Burahin',
   'common.takeTest': 'Kumuha ng pagsusulit',
+  'common.startTest': 'Magsimula ng pagsusulit',
 
   'nav.main': 'Pangunahing menu',
   'nav.brandHome': 'Simula ng SmartMock',
@@ -314,7 +315,13 @@ export const tl: Record<keyof typeof en, string> = {
   'result.blank': '(walang sagot)',
 
   'results.title': 'Mga Resulta',
+  'results.sub': 'Lahat ng pagsusulit na nakuha mo, pinakabago muna.',
   'results.empty': 'Wala ka pang nakuhang pagsusulit. Lalabas dito ang mga resulta mo.',
+  'results.questionCount': '{n} tanong',
+  'results.questionCountOne': '{n} tanong',
+  'results.passed': 'Pasado',
+  'results.review': 'I-review',
+  'results.showMore': 'Magpakita pa',
 
   'preferences.title': 'Mga Kagustuhan',
   'preferences.sub': 'Mga setting na sumusunod sa account mo sa bawat device.',

@@ -141,6 +141,21 @@ public sealed record TestResponse(
         InARow: 0);
 }
 
+/// <summary>One finished test in the history (docs/06 section 5.4).</summary>
+public sealed record AttemptRowResponse(
+    long Id,
+    string BankName,
+    int Hue,
+    string Mode,
+    int QuestionCount,
+    int Percent,
+    bool Passed,
+    DateTime FinishedAt);
+
+/// <summary>One page of the history, newest first.</summary>
+/// <param name="NextBefore">What to send as before for the next page; null on the last one.</param>
+public sealed record AttemptListResponse(IReadOnlyList<AttemptRowResponse> Items, long? NextBefore);
+
 /// <summary>How the questions that ran one way went: the sum of their scores, out of how many.</summary>
 public sealed record TypeScoreResponse(string RunAs, decimal Got, int Of);
 

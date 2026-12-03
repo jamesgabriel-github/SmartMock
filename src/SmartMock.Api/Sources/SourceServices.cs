@@ -2,6 +2,7 @@ using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.Extensions.Options;
 using SmartMock.Api.Config;
+using SmartMock.Api.Jobs;
 using SmartMock.Api.Sources.Web;
 using SmartMock.Generation;
 using SmartMock.Generation.Rules;
@@ -48,8 +49,7 @@ public static class SourceServices
                     provider.GetRequiredService<IConfiguration>().GetConnectionString("Default")),
                 new PostgreSqlStorageOptions { QueuePollInterval = QueueCheck }));
 
-        // Tests turn the server off and run jobs themselves.
-        if (configuration.GetValue("Jobs:RunServer", true)) services.AddHangfireServer();
+        if (configuration.RunsJobs()) services.AddHangfireServer();
 
         services.AddScoped<IGenerationQueue, HangfireGenerationQueue>();
         services.AddScoped<GenerateFromSourceJob>();

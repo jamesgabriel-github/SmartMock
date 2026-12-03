@@ -1,5 +1,5 @@
 /* Banks (docs/06 section 5.2). The list is under ["banks"], one bank under ["bank", id]. */
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { deleteJson, getJson, patchJson, postJson } from './client'
 
 export type BankSummary = {
@@ -38,8 +38,13 @@ export function bankChanged(client: QueryClient, id?: number) {
   ])
 }
 
+export const banksQuery = queryOptions({
+  queryKey: banksKey,
+  queryFn: ({ signal }) => getJson<BankSummary[]>('/api/banks', signal),
+})
+
 export function useBanks() {
-  return useQuery({ queryKey: banksKey, queryFn: ({ signal }) => getJson<BankSummary[]>('/api/banks', signal) })
+  return useQuery(banksQuery)
 }
 
 /** The drafts waiting in all banks, for the badge on Banks. 0 until the list is in. */

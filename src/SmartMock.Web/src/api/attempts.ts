@@ -1,5 +1,12 @@
 /* Tests and results (docs/06 section 5.4). */
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
 import { bankChanged, banksKey } from './banks'
 import { deleteJson, getJson, postJson } from './client'
 
@@ -163,12 +170,52 @@ export type TestResult = {
 
 const resultKey = (attemptId: number) => ['result', attemptId] as const
 
-export function useResult(attemptId: number) {
-  return useQuery({
+const resultQuery = (attemptId: number) =>
+  queryOptions({
     queryKey: resultKey(attemptId),
     queryFn: ({ signal }) => getJson<TestResult>(testPath(attemptId), signal),
-    enabled: Number.isSafeInteger(attemptId),
   })
+
+export function useResult(attemptId: number) {
+  return useQuery({ ...resultQuery(attemptId), enabled: Number.isSafeInteger(attemptId) })
+}
+
+/** One finished test in the history. */
+export type AttemptRow = {
+  id: number
+  bankName: string
+  hue: number
+  mode: TestMode
+  questionCount: number
+  percent: number
+  passed: boolean
+  finishedAt: string
+}
+
+export type AttemptPage = {
+  items: AttemptRow[]
+  /** What to ask for the next page with; null on the last one. */
+  nextBefore: number | null
+}
+
+const historyKey = ['attempts'] as const
+
+/** Every finished test, newest first, a page at a time. */
+export function useHistory() {
+  return useInfiniteQuery({
+    queryKey: historyKey,
+    queryFn: ({ pageParam, signal }) =>
+      getJson<AttemptPage>(pageParam === null ? '/api/attempts' : `/api/attempts?before=${pageParam}`, signal),
+    initialPageParam: null as number | null,
+    getNextPageParam: (page) => page.nextBefore,
+  })
+}
+
+/** The bank of the latest finished test. Null with no tests, or when that bank is gone or isn't yours. */
+export async function readLatestBankId(client: QueryClient) {
+  const latest = (await getJson<AttemptPage>('/api/attempts?limit=1')).items[0]
+  // A row doesn't say which bank it came from; its result does.
+  return latest ? (await client.fetchQuery(resultQuery(latest.id))).bankId : null
 }
 
 /** The test each app has only just finished, kept in memory so a reload forgets it. */
@@ -186,7 +233,7 @@ export const forgetJustFinished = (client: QueryClient) => void justFinished.del
 
 /** A finished test changes the banks' best scores, the history and the progress on Home. */
 export function testFinished(client: QueryClient) {
-  for (const queryKey of [banksKey, ['bank'], ['attempts'], ['progress']]) void client.invalidateQueries({ queryKey })
+  for (const queryKey of [banksKey, ['bank'], historyKey, ['progress']]) void client.invalidateQueries({ queryKey })
 }
 
 export function useStartTest() {

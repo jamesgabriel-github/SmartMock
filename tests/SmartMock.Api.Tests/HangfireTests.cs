@@ -1,7 +1,10 @@
 using System.Text.Json;
 using Hangfire;
+using Hangfire.Storage;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using SmartMock.Api.Jobs;
 using SmartMock.Api.Tests.Support;
 
 namespace SmartMock.Api.Tests;
@@ -34,6 +37,33 @@ public class HangfireTests(DatabaseFixture app)
         }
 
         Assert.Equal("done", status.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task The_clean_up_is_scheduled_for_three_in_the_morning_in_Manila_and_runs()
+    {
+        await using var factory = app.CreateFactory(runJobs: true);
+        using var client = new ApiClient(factory);
+        await client.RegisterAsync();
+        var bankId = await client.CreateBankAsync();
+        await client.CreateQuestionAsync(bankId, Attempts.TrueFalse());
+        var left = await client.StartAsync(Attempts.Settings(bankId));
+        await app.QueryAsync(db => db.Attempts.Where(a => a.Id == left)
+            .ExecuteUpdateAsync(changes => changes.SetProperty(a => a.StartedAt, DateTimeOffset.UtcNow.AddDays(-2))));
+
+        using var connection = factory.Services.GetRequiredService<JobStorage>().GetConnection();
+        var job = Assert.Single(connection.GetRecurringJobs());
+        Assert.Equal(ScheduledJobs.CleanUp, job.Id);
+        Assert.Equal("0 3 * * *", job.Cron);
+        Assert.Equal("Asia/Manila", job.TimeZoneId);
+
+        factory.Services.GetRequiredService<IRecurringJobManager>().Trigger(ScheduledJobs.CleanUp);
+        for (var attempt = 0; attempt < 150 && await app.AttemptRowAsync(left) is not null; attempt++)
+        {
+            await Task.Delay(200);
+        }
+
+        Assert.Null(await app.AttemptRowAsync(left));
     }
 
     private static bool IsHangfire(IHostedService service) =>
