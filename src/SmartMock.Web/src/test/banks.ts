@@ -1,8 +1,9 @@
 /* Pretend banks and questions for the pretend API. It keeps what it's sent, as the real one does. */
-import type { BankSummary } from '../api/banks'
+import type { BankShare, BankSummary } from '../api/banks'
 import type { Question, QuestionInput } from '../api/questions'
 
-export type BankStore = { banks: BankSummary[]; questions: Question[] }
+/** shares holds what's shared, by bank id. */
+export type BankStore = { banks: BankSummary[]; questions: Question[]; shares: Record<number, BankShare> }
 
 export const aBank = (id: number, name: string, more: Partial<BankSummary> = {}): BankSummary => ({
   id,
@@ -40,6 +41,20 @@ export const aQuestion = (id: number, bankId: number, more: Partial<Question> = 
   ...more,
 })
 
+const DAY_MS = 86_400_000
+
+/** A code made some days ago, working for 30 days from then. */
+export function aShare(code = 'K7QX4M2P', daysOld = 0, copiesCount = 0): BankShare {
+  const since = Date.now() - daysOld * DAY_MS
+  return {
+    code,
+    url: `https://smartmock.example/s/${code}`,
+    since: new Date(since).toISOString(),
+    expiresAt: new Date(since + 30 * DAY_MS).toISOString(),
+    copiesCount,
+  }
+}
+
 type Reply = { status: number; body?: unknown }
 
 const notFound: Reply = { status: 404, body: { status: 404, code: 'not_found' } }
@@ -47,7 +62,7 @@ const notFound: Reply = { status: 404, body: { status: 404, code: 'not_found' } 
 function counted(store: BankStore, bank: BankSummary): BankSummary {
   const questions = store.questions.filter((q) => q.bankId === bank.id)
   const ready = questions.filter((q) => q.status === 'ready').length
-  return { ...bank, readyCount: ready, draftCount: questions.length - ready }
+  return { ...bank, readyCount: ready, draftCount: questions.length - ready, isShared: bank.isShared || bank.id in store.shares }
 }
 
 function written(input: QuestionInput) {
@@ -87,7 +102,29 @@ export function bankReply(store: BankStore, method: string, path: string, body: 
       return { status: 204 }
     }
     if (method === 'PATCH') bank.name = name()
-    return { status: 200, body: { ...counted(store, bank), share: null } }
+    return { status: 200, body: { ...counted(store, bank), share: store.shares[bank.id] ?? null } }
+  }
+
+  const sharing = /^\/api\/banks\/(\d+)\/share(\/renew|\/extend)?$/.exec(path)
+  if (sharing) {
+    const bank = store.banks.find((b) => b.id === Number(sharing[1]))
+    if (!bank) return notFound
+    const share = store.shares[bank.id]
+    if (method === 'DELETE') {
+      delete store.shares[bank.id]
+      return { status: 204 }
+    }
+    if (!sharing[2]) {
+      if (!share && counted(store, bank).readyCount === 0) return { status: 409, body: { status: 409, code: 'share_no_ready' } }
+      store.shares[bank.id] = share ?? aShare()
+    } else {
+      if (!share) return { status: 409, body: { status: 409, code: 'share_off' } }
+      store.shares[bank.id] =
+        sharing[2] === '/renew'
+          ? aShare('M3NP7RST', 0, share.copiesCount)
+          : { ...share, expiresAt: aShare().expiresAt }
+    }
+    return { status: 200, body: store.shares[bank.id] }
   }
 
   const markAll = /^\/api\/banks\/(\d+)\/questions\/mark-all-ready$/.exec(path)

@@ -1,6 +1,6 @@
-/* The bank page (docs/05 section 5.4), with its Questions and Generate drafts tabs. Share joins the band in
-   Milestone 10. */
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+/* The bank page (docs/05 section 5.4): the band with Share and Take a test, then the Questions and Generate
+   drafts tabs. */
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useBank, type BankDetail } from '../../api/banks'
 import { ApiError } from '../../api/client'
@@ -8,11 +8,13 @@ import { Button } from '../../components/Button'
 import { Count } from '../../components/Count'
 import { Crumb } from '../../components/Crumb'
 import { cx } from '../../components/cx'
+import { ShareIcon } from '../../components/icons'
 import { LoadError } from '../../components/LoadError'
 import { useT } from '../../i18n/languageContext'
 import { NotFound } from '../NotFound/NotFoundPage'
 import { GenerateTab } from './Generate/GenerateTab'
 import { QuestionsTab } from './QuestionsTab'
+import { SharePanel } from './Share/SharePanel'
 
 const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404
 
@@ -34,9 +36,9 @@ function Bank({ id }: { id: number }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-[22px]">
       <Crumb to="/banks">{t('bank.crumb')}</Crumb>
-      <Band bank={bank.data} />
-      {/* Another bank starts its tabs afresh. */}
-      <BankTabs key={id} bankId={id} />
+      {/* Another bank starts with its share panel closed and its tabs afresh. */}
+      <BandAndShare key={`share-${id}`} bank={bank.data} />
+      <BankTabs key={`tabs-${id}`} bankId={id} />
     </div>
   )
 }
@@ -132,31 +134,59 @@ function BankTabs({ bankId }: { bankId: number }) {
   )
 }
 
-function Band({ bank }: { bank: BankDetail }) {
+/** The band in the bank's hue, and the share panel its Share button opens under it. */
+function BandAndShare({ bank }: { bank: BankDetail }) {
   const t = useT()
   const navigate = useNavigate()
   const drafts = bank.draftCount === 1 ? t('banks.draftCountOne') : t('banks.draftCount')
+  const [sharing, setSharing] = useState(false)
+  const shareButton = useRef<HTMLButtonElement>(null)
+  const panelId = useId()
+
+  function closeShare() {
+    setSharing(false)
+    shareButton.current?.focus()
+  }
 
   return (
-    <div
-      className={cx(
-        `hue-${bank.hue}`,
-        'on-highlight flex flex-wrap items-end justify-between gap-4 rounded-[20px] border-2 border-on-hl px-6 py-[22px] shadow-[6px_6px_0_var(--on-hl)] phone:p-[18px]',
-      )}
-    >
-      <div className="min-w-0">
-        <p className="text-[0.72rem] font-bold tracking-[0.1em] uppercase opacity-75">{t('bank.eyebrow')}</p>
-        <h1>{bank.name}</h1>
-        <p className="mt-1.5 flex flex-wrap gap-x-2 opacity-80">
-          <Count n={bank.readyCount} text={t('banks.readyCount')} />
-          <span aria-hidden="true">·</span>
-          <Count n={bank.draftCount} text={drafts} />
-        </p>
+    <>
+      <div
+        className={cx(
+          `hue-${bank.hue}`,
+          'on-highlight flex flex-wrap items-end justify-between gap-4 rounded-[20px] border-2 border-on-hl px-6 py-[22px] shadow-[6px_6px_0_var(--on-hl)] phone:p-[18px]',
+        )}
+      >
+        <div className="min-w-0">
+          <p className="text-[0.72rem] font-bold tracking-[0.1em] uppercase opacity-75">{t('bank.eyebrow')}</p>
+          <h1>{bank.name}</h1>
+          <p className="mt-1.5 flex flex-wrap gap-x-2 opacity-80">
+            <Count n={bank.readyCount} text={t('banks.readyCount')} />
+            <span aria-hidden="true">·</span>
+            <Count n={bank.draftCount} text={drafts} />
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            ref={shareButton}
+            variant="ghost-ink"
+            aria-expanded={sharing}
+            aria-controls={sharing ? panelId : undefined}
+            className={sharing ? 'border-accent! bg-on-hl/10' : undefined}
+            onClick={() => setSharing((open) => !open)}
+          >
+            <ShareIcon />
+            {t(bank.share ? 'share.on' : 'share.button')}
+          </Button>
+          <Button
+            variant="ink"
+            disabled={bank.readyCount === 0}
+            onClick={() => void navigate(`/test/new?bankId=${bank.id}`)}
+          >
+            {t('common.takeTest')}
+          </Button>
+        </div>
       </div>
-      <Button variant="ink" disabled={bank.readyCount === 0} onClick={() => void navigate(`/test/new?bankId=${bank.id}`)}>
-        {t('common.takeTest')}
-      </Button>
-    </div>
+      {sharing && <SharePanel id={panelId} bankId={bank.id} onClose={closeShare} />}
+    </>
   )
 }
-

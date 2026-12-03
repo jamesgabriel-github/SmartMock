@@ -39,9 +39,14 @@ export function fakeApi({
   replies = {} as Record<string, Reply>,
   banks = [] as BankStore['banks'],
   questions = [] as BankStore['questions'],
+  shares = {} as BankStore['shares'],
 } = {}) {
   // Copies, so a test that renames a bank doesn’t rename it for the next one.
-  const store: BankStore = { banks: banks.map((b) => ({ ...b })), questions: questions.map((q) => ({ ...q })) }
+  const store: BankStore = {
+    banks: banks.map((b) => ({ ...b })),
+    questions: questions.map((q) => ({ ...q })),
+    shares: { ...shares },
+  }
   const api = { signedIn, language, replies, store, calls: [] as Call[] }
   const me = (): Me => ({ ...ana, language: api.language })
   let token = 0

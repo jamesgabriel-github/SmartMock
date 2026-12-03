@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 10, step 1 of 3 (2026-12-03).
-- **Next:** Milestone 10, step 2.
+- **Last finished:** Milestone 10, step 2 of 3 (2026-12-03).
+- **Next:** Milestone 10, step 3.
 
 ## Milestones
 
@@ -22,7 +22,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 7 | Review drafts | Done |
 | 8 | Taking tests and results | Done |
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
-| 10 | Share a bank by code | Step 1 of 3 done |
+| 10 | Share a bank by code | Step 2 of 3 done |
 | 11 | Guests take a test from a share code | |
 | 12 | Voice | |
 | 13 | Filipino and Taglish | |
@@ -188,9 +188,14 @@ Plan approved by Gab (2026-12-03), in three steps, stopping after each. All shar
 - **Text:** the five new error codes are in `en.ts` and `tl.ts` (new Tagalog drafts).
 - **Tests:** `SharingTests.cs`, `SharedBankTests.cs`, `ShareLimitTests.cs`, `ShareCodeTests.cs`, one more in `CleanUpTests.cs`, and `Support/Shares.cs`. At the end: 287 generator, 525 API and 736 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
 
-#### Step 2: React, the owner's side (next)
+#### Step 2: React, the owner's side (done)
 
-- Share button on the bank band and the share panel (`docs/05` 5.7); "Got a code from a classmate?" beside New bank, with a code field and normalizing helper Milestone 11 can reuse; the "Shared by code" and "Copy of" pills.
+- **No API or database change.**
+- **React:** **Share** on the bank band and the share panel (`pages/Bank/Share/`), **Got a code from a classmate?** beside New bank (`pages/Banks/OpenSharedForm.tsx`), and the "Shared by code" and "Copy of" pills on bank cards. `api/sharing.ts` has the owner's calls and `SHARE_DAYS` (30, for words and dates; the server's `Sharing:DaysOn` decides).
+- **Helpers to reuse:** `components/CodeForm.tsx` (the code field with its button) and `components/shareCode.ts` (`typedCode`, `readCode`, `formatCode`), `components/Filled.tsx` (elements inside a translated sentence), `shortDateText` and `daysUntil` in `i18n/dates.ts`. The pretend API takes `shares` (`aShare` in `src/test/banks.ts`).
+- **Open** on the code field goes to `/s/{code}`, which shows not found until step 3.
+- **Tests:** `SharePanel.test.tsx`, `OpenSharedForm.test.tsx`, `shareCode.test.ts` and one more in `BanksPage.test.tsx`. At the end: 287 generator, 525 API and 836 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
+- Checked in headless Edge on a temporary database: the code field, the panel off, on, ending in 2 days and over (end dates set in the database), Copy code and Copy link (also refused), Keep sharing, a new code, turning off, the pills, and no sideways scrolling, clipping or tap targets under 44px on phones on Question banks and the panel at 360, 390, 412, 721, 820 and 1280px, light and dark (English, and Tagalog for most states). Screenshots looked at for some of these, not all. Not tried on a real phone.
 
 #### Step 3: React, the classmate's side
 
@@ -201,6 +206,13 @@ Plan approved by Gab (2026-12-03), in three steps, stopping after each. All shar
 ## Decisions made while building
 
 ### Milestone 10
+
+Added during step 2 (not yet seen by Gab):
+
+- Counts of 1 get singular wording in the share panel: "Only your 1 Ready question is shared.", "saved as a copy 1 time", "shares 1 Ready question".
+- The open **Share** button has the accent outline from `docs/05`, with the prototype's light tint (the prototype outlines it in the dark ink color).
+- Opening the panel loads the bank again, so the copy count and end date are current.
+- All the share panel's Tagalog is a new draft, except "Share", "Shared", the pills, the code field's label and its error, which start from the prototype.
 
 Gab, 2026-12-03, approved with the plan (written into `docs/05` and `docs/06`):
 
@@ -409,8 +421,8 @@ Approved with the Milestone 2 plan:
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **React bundle size:** since Milestone 9 the main script is 502 kB (152 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
-- **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
+- **React bundle size:** the main script is now 517 kB (156 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
+- **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure.
 - **Milestone 11:** `SharedController` still needs a signed-in user: opening it means `[AllowAnonymous]`, no `User.GetUserId()` for guests, and updating `SignInRequiredTests` and `SharingTests.Every_share_endpoint_needs_a_signed_in_user_for_now`.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.

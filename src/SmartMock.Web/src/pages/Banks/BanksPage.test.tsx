@@ -50,11 +50,26 @@ describe('Question banks', () => {
     expect(within(shown).getByRole('button', { name: 'Take a test' })).toBeEnabled()
   })
 
+  it('marks a shared bank and a copy on their cards', async () => {
+    fakeApi({
+      signedIn: true,
+      banks: [history, aBank(2, 'Biology', { isShared: true, copiedFrom: { ownerName: 'Marco' } })],
+    })
+    renderApp('/banks')
+    await screen.findByRole('link', { name: 'Biology' })
+
+    expect(within(card('Biology')).getByText('Shared by code')).toBeInTheDocument()
+    expect(within(card('Biology')).getByText('Copy of Marco’s bank')).toBeInTheDocument()
+    expect(card('Philippine History')).not.toHaveTextContent(/Shared by code|Copy of/)
+  })
+
   it('opens a bank from its card', async () => {
     fakeApi({ signedIn: true, banks: [history] })
     const { user, router } = renderApp('/banks')
 
-    await user.click(await screen.findByRole('button', { name: 'Open' }))
+    await screen.findByRole('link', { name: 'Philippine History' })
+    // The share-code field has an Open button of its own.
+    await user.click(within(card('Philippine History')).getByRole('button', { name: 'Open' }))
 
     expect(router.state.location.pathname).toBe('/banks/1')
   })

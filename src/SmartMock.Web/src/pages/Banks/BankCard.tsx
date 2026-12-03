@@ -6,6 +6,7 @@ import { Button } from '../../components/Button'
 import { Count } from '../../components/Count'
 import { cx } from '../../components/cx'
 import { InlineConfirm } from '../../components/InlineConfirm'
+import { Pill } from '../../components/Pill'
 import { Ring } from '../../components/Ring'
 import { useToast } from '../../components/toastContext'
 import { useT } from '../../i18n/languageContext'
@@ -81,6 +82,12 @@ export function BankCard({ bank, index }: { bank: BankSummary; index: number }) 
           <span className={bank.draftCount > 0 ? 'text-warn' : 'text-muted'}>
             <Count n={bank.draftCount} text={drafts} />
           </span>
+          {bank.isShared && <Pill tone="accent">{t('banks.shared')}</Pill>}
+          {bank.copiedFrom && (
+            <Pill tone="quiet" wrap>
+              {t('banks.copyOf', { owner: bank.copiedFrom.ownerName })}
+            </Pill>
+          )}
         </div>
         {action === 'delete' ? (
           <InlineConfirm

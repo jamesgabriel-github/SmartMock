@@ -29,7 +29,7 @@ export function NewBankForm() {
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="grid gap-1.5 rounded-card border border-line bg-surface px-3.5 py-3">
+    <form onSubmit={(event) => void submit(event)} className="grid content-start gap-1.5 rounded-card border border-line bg-surface px-3.5 py-3">
       <label htmlFor={id} className="text-[0.88rem] font-bold">
         {t('banks.new')}
       </label>

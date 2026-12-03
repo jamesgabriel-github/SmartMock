@@ -34,10 +34,22 @@ export function timeText(language: Language, at: Date) {
   }).format(at)
 }
 
+/** A day in Manila without its year, such as "Dec 31". */
+export function shortDateText(language: Language, at: Date) {
+  return new Intl.DateTimeFormat(`${htmlLang[language]}-PH`, {
+    timeZone: 'Asia/Manila',
+    month: 'short',
+    day: 'numeric',
+  }).format(at)
+}
+
 /** Calendar days from then to now: 0 for today, whatever the hour. */
 export function daysAgo(then: Date, now = new Date()) {
   return Math.round((Date.parse(manilaDate(now)) - Date.parse(manilaDate(then))) / DAY_MS)
 }
+
+/** Calendar days from now to then: 0 for later today, 1 for tomorrow. */
+export const daysUntil = (then: Date, now = new Date()) => daysAgo(now, then)
 
 /** "today", "yesterday" or "3 days ago". */
 export function agoText(t: Translate, then: Date, now = new Date()) {
