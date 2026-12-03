@@ -13,6 +13,7 @@ public static class RateLimitPolicies
     public const string Generate = "generate";
     public const string SharedRead = "shared-read";
     public const string SharedStart = "shared-start";
+    public const string SharedAnswer = "shared-answer";
     public const string Copy = "copy";
 
     public static IServiceCollection AddRateLimitPolicies(this IServiceCollection services, IConfiguration configuration)
@@ -36,6 +37,7 @@ public static class RateLimitPolicies
             limiter.AddPolicy(Generate, context => Window(context, limits => limits.Generate));
             limiter.AddPolicy(SharedRead, context => Window(context, limits => limits.SharedRead));
             limiter.AddPolicy(SharedStart, context => Window(context, limits => limits.SharedStart));
+            limiter.AddPolicy(SharedAnswer, context => Window(context, limits => limits.SharedAnswer));
             limiter.AddPolicy(Copy, context => Window(context, limits => limits.Copy));
         });
     }

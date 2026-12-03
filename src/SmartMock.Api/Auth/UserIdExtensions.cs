@@ -10,4 +10,8 @@ public static class UserIdExtensions
         Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
             ? id
             : throw new InvalidOperationException("There is no signed-in user.");
+
+    /// <summary>The same for the endpoints that also work signed out: null for a guest.</summary>
+    public static Guid? FindUserId(this ClaimsPrincipal user) =>
+        user.Identity?.IsAuthenticated == true ? user.GetUserId() : null;
 }

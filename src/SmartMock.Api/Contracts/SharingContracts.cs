@@ -36,5 +36,8 @@ public sealed record SharedPreviewResponse(
     bool IsOwner,
     long? MyCopyBankId);
 
+/// <summary>What starting a test gives a guest: the id its calls name it by, and the test itself.</summary>
+public sealed record GuestStartResponse(string GuestTestId, TestResponse Test);
+
 /// <summary>The new bank a copy made.</summary>
 public sealed record CopyResponse(long BankId);

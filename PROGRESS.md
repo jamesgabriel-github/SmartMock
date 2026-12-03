@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 10, step 3 of 3 (2026-12-03).
-- **Next:** Milestone 11.
+- **Last finished:** Milestone 11, step 1 of 3 (2026-12-03).
+- **Next:** Milestone 11, step 2.
 
 ## Milestones
 
@@ -23,7 +23,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 8 | Taking tests and results | Done |
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
 | 10 | Share a bank by code | Done |
-| 11 | Guests take a test from a share code | |
+| 11 | Guests take a test from a share code | Step 1 of 3 done |
 | 12 | Voice | |
 | 13 | Filipino and Taglish | |
 | 14 | Ready for launch | |
@@ -207,7 +207,47 @@ Plan approved by Gab (2026-12-03), in three steps, stopping after each. All shar
 - Checked in headless Edge on a temporary database with the published app: the milestone's whole check list with two accounts (a third for the 20 wrong codes), including ending a share by setting its date in the database, and no sideways scrolling, clipping or tap targets under 44px on phones on the preview, both setup pages, a shared result and the failure pages at 360, 390, 412, 721, 820 and 1280px, in both languages, light and dark; no console errors. Screenshots looked at for some of these, not all. Not tried on a real phone.
 - **Fixed during the check:** the **Timer** and **Bank** lists in setup were 43px tall on phones, and the failure pages' title was in a system font.
 
+### Milestone 11
+
+Plan approved by Gab (2026-12-03), in three steps, stopping after each. No migration or new package.
+
+#### Step 1: API (done)
+
+- **API:** the preview and starting a test work signed out, and `Controllers/GuestTestsController` has the guest `check` and `submit`. A guest's start answers `{ guestTestId, test }`. The `shared-answer` rate limit and the `Guests` config section.
+- **Guest tests** (`Sharing/GuestTestStore`): an `Attempt` object never added to the database, so `TestBuilder`, `TestMarking` and `ResultResponse` are shared. Expiry follows `TimeProvider`.
+- **Helpers to reuse:** `User.FindUserId()` (null for a guest), `Controllers/Refusals`, `SharedBankFinder.StillOpensAsync` and `Errors/BodyLimitAttribute`.
+- **Text:** `errors.voice_needs_account`, `guests_busy` and `guest_test_not_found` (new Tagalog drafts).
+- **Tests:** `GuestTests.cs`. Each runs its own API, since all guests there count as one address. At the end: 287 generator, 552 API and 895 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
+- Not tried against the real server in a browser yet (step 3). The body limit is tested with a stated size only, not a chunked one.
+
+#### Step 2: React, getting in (next)
+
+`/s/...` moves out of `RequireSignedIn` (signed-in users keep `AppShell`, guests get the guest shell; logging out or an expired session there goes where it does now). The guest preview (**Log in to save a copy**, the guest note, no crumb), the failure pages for guests (no crumb, **Back to the start page**), and the share-code box on the log in page and phone start page, with the bottom bar hidden while the box is in use.
+
+#### Step 3: React, the guest's test
+
+Guest setup (no Delivery control, the line "Voice answers need an account. As a guest you answer by typing or tapping."), `/s/:code/test` and `/s/:code/result` held in React state (a refresh goes back to the preview), the same runner and result page, the guest note with **Sign up or log in**, a signed-in page that gets a guest's answer from a start goes to log in, the browser check of the whole milestone, and the screen decisions below written into `docs/05`.
+
 ## Decisions made while building
+
+### Milestone 11
+
+Gab, 2026-12-03, approved with the plan (the API ones are written into `docs/06`; the screen ones go into `docs/05` as they're built):
+
+- The guest header has the language switch.
+- Sharing turned off mid-test: a page titled "This test has ended." with "Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one." and **Back to the start page**. When only the 2 hours ran out (`guest_test_not_found`): "This test has ended. Start it again with the share code." with **Back to shared bank**.
+- "Log in or sign up" is hidden during a guest's test.
+- A repeated guest check returns the stored grade again.
+- The guest logo isn't a link, and "SmartMock" beside it hides on phones, as in the prototype.
+- Leave on a guest test calls nothing.
+- A guest's `Test.attemptId` is null.
+- With no Ready questions, **Log in to save a copy** is disabled along with **Take a test**.
+
+Added during step 1 (not yet seen by Gab; written into `docs/06`):
+
+- A guest test's start and check take at most 16 KB, and its submit 256 KB.
+- A guest test whose code has stopped working is dropped, and that call counts as a wrong code.
+- A repeated check's `inARow` is the current run.
 
 ### Milestone 10
 
@@ -440,9 +480,7 @@ Approved with the Milestone 2 plan:
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
 - **React bundle size:** the main script is now 527 kB (158 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
 - **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure.
-- **Milestone 11:** `SharedController` still needs a signed-in user: opening it means `[AllowAnonymous]`, no `User.GetUserId()` for guests, and updating `SignInRequiredTests` and `SharingTests.Every_share_endpoint_needs_a_signed_in_user_for_now`.
 - **Milestone 11, React:** `/s/:code` and `/s/:code/test/new` sit under `RequireSignedIn` in `routes.tsx`. Guests need their own buttons and note on the preview, no "All banks" crumb there or on the failure pages, "Back to the start page" on those, and a start that returns `{ guestTestId, test }`.
-- **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
 - **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.
 - **Milestone 14:** check that Hangfire starts with the limited database login (`docs/06` section 11). Rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.

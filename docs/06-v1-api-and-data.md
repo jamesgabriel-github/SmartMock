@@ -303,6 +303,11 @@ Home works out the "Pick up where you left off" card from `lastAttempt` and `GET
 - **Capacity.** Keep a count of open guest tests. Above `Guests:MaxOpenTests`, return 503 `guests_busy`.
 - **Delivery.** Must be `text`. A guest asking for `voice` gets 400 `voice_needs_account`.
 - **Nothing is written to the database**, and nothing identifies the guest. IP addresses stay in the rate limiter's memory only.
+- **The test a guest gets back** has `attemptId` and `bankId` null, and `shareCode` set (Gab, 3 December 2026).
+- **Check and submit** reach only the test with that id, started with that code. A code that has stopped working drops the test and returns 404 `share_not_found`, and counts as a wrong code. Under any other id or code, it's a share call like any other: the block applies, a dead code is 404 `share_not_found`, and a live one is 404 `guest_test_not_found`.
+- **A repeated check** of a question already checked returns its stored grade again, without regrading, with `inARow` and `bestRun` as they stand now. A guest has no other way to get back a reply that was lost (Gab, 3 December 2026).
+- **Leaving** a guest test calls nothing: the browser forgets it, and the server's copy expires by itself (Gab, 3 December 2026).
+- **Small bodies.** A guest test's start and check take at most 16 KB, and its submit 256 KB, since anyone can send them and checked answers stay in memory. A bigger body gets the same 400 as one that can't be read.
 
 ## 5. Endpoints
 
@@ -417,7 +422,7 @@ Show the Hangfire dashboard only in Development.
 - **`AttemptRow`:** `{ id, bankName, hue, mode, questionCount, percent, passed, finishedAt }`.
 - **One at a time.** Check, submit and Leave on one test never overlap, so a double tap, or the timer firing during a submit, grades once: the second call gets 409 `already_checked` or `already_finished`.
 
-`Test` never contains answers, apart from those in the `check` of an item already checked. `bankId` is the bank to go back to, null once it's deleted (or isn't the user's own). `shareCode` is the code a test from a shared bank came through, otherwise null, so Leave can go back to its preview (Gab, 2026-12-03). `secondsLeft` is counted by the server's clock, so a device with a wrong clock can't end a test early; it's null without a timer.
+`Test` never contains answers, apart from those in the `check` of an item already checked. `attemptId` is null for a guest's test. `bankId` is the bank to go back to, null once it's deleted (or isn't the user's own). `shareCode` is the code a test from a shared bank came through, otherwise null, so Leave can go back to its preview (Gab, 2026-12-03). `secondsLeft` is counted by the server's clock, so a device with a wrong clock can't end a test early; it's null without a timer.
 
 ```json
 {
@@ -480,7 +485,7 @@ Show the Hangfire dashboard only in Development.
 | `DELETE /api/banks/{id}/share` | User (owner) | | 204. Sets `share_code`, `share_since` and `share_expires_at` to null. |
 | `GET /api/shared/{code}` | Anyone | | `SharedPreview`, or 404 `share_not_found`. Every share call can also return 429 `share_tries_used` (4.4). |
 | `POST /api/shared/{code}/tests` | Anyone | `TestSettings` | Signed in: 201 `Test` (a normal attempt with `share_code` set). Guest: 201 `{ guestTestId, test: Test }`. Errors as for `POST /api/attempts`, plus `voice_needs_account` and 503 `guests_busy` |
-| `POST /api/shared/{code}/guest-tests/{guestTestId}/check` | Anyone | `AnswerInput` | 200 `Check`. Unknown or expired test: 404 `guest_test_not_found` |
+| `POST /api/shared/{code}/guest-tests/{guestTestId}/check` | Anyone | `AnswerInput` | 200 `Check`, also for a question already checked (4.5). Unknown or expired test: 404 `guest_test_not_found`. Otherwise errors as for `POST /api/attempts/{id}/check` |
 | `POST /api/shared/{code}/guest-tests/{guestTestId}/submit` | Anyone | `{ answers, timedOut }` | 200 `Result` with `id: null`, `isNewBest: false` and `bankExists: false`. Removes the guest test from memory. |
 | `POST /api/shared/{code}/copy` | User | | 201 `{ bankId }`. Errors: 409 `copy_own_bank`, 409 `no_ready_questions` |
 

@@ -109,10 +109,11 @@ public sealed record TestItemResponse(
         run is { } after ? CheckResponse.From(answer, after) : null);
 }
 
+/// <param name="AttemptId">Null for a guest's test, which isn't saved.</param>
 /// <param name="ShareCode">The code a test from a shared bank came through, so Leave can go back to its preview
 /// (Gab, 2026-12-03).</param>
 public sealed record TestResponse(
-    long AttemptId,
+    long? AttemptId,
     long? BankId,
     string? ShareCode,
     string BankName,

@@ -499,4 +499,7 @@ export const tl: Record<keyof typeof en, string> = {
   'errors.share_tries_used':
     'Masyadong maraming code ang hindi gumana. Maghintay ng {minutes} minuto bago sumubok ng ibang code.',
   'errors.copy_own_bank': 'Sarili mong bangko ito.',
+  'errors.voice_needs_account': 'Kailangan ng account para sa sagot gamit ang boses.',
+  'errors.guests_busy': 'Masyadong maraming kumukuha ng pagsusulit ngayon. Subukan ulit pagkalipas ng ilang minuto.',
+  'errors.guest_test_not_found': 'Natapos na ang pagsusulit na ito. Simulan ulit gamit ang share code.',
 }

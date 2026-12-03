@@ -262,7 +262,7 @@ public class SharingTests(DatabaseFixture app)
     }
 
     [Fact]
-    public async Task Every_share_endpoint_needs_a_signed_in_user_for_now()
+    public async Task Changing_the_sharing_and_saving_a_copy_need_an_account()
     {
         using var ana = await SignedInAsync();
         var (bankId, code) = await ana.SharedBankAsync();
@@ -274,8 +274,6 @@ public class SharingTests(DatabaseFixture app)
             await nobody.PostAsync(Shares.Renew(bankId)),
             await nobody.PostAsync(Shares.Extend(bankId)),
             await nobody.DeleteAsync(Shares.Share(bankId)),
-            await nobody.Http.GetAsync(Shares.Preview(code)),
-            await nobody.PostAsync(Shares.Tests(code), Shares.Settings()),
             await nobody.PostAsync(Shares.Copy(code)),
         ];
 

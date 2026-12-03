@@ -39,7 +39,16 @@ public class SignInRequiredTests(DatabaseFixture app)
             .Order(StringComparer.Ordinal);
 
         Assert.Equal(
-            ["GET api/auth/antiforgery", "GET api/health", "POST api/auth/login", "POST api/auth/register"],
+            [
+                "GET api/auth/antiforgery",
+                "GET api/health",
+                "GET api/shared/{code}",
+                "POST api/auth/login",
+                "POST api/auth/register",
+                "POST api/shared/{code}/guest-tests/{guestTestId}/check",
+                "POST api/shared/{code}/guest-tests/{guestTestId}/submit",
+                "POST api/shared/{code}/tests",
+            ],
             open);
         Assert.All(actions, e => Assert.True(
             e.Metadata.GetMetadata<IAllowAnonymous>() is not null || e.Metadata.GetMetadata<IAuthorizeData>() is not null));

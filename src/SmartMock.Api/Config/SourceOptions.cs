@@ -56,6 +56,8 @@ public sealed class RateLimitOptions
 
     public FixedWindow SharedStart { get; set; } = new() { Permits = 10, WindowMinutes = 1 };
 
+    public FixedWindow SharedAnswer { get; set; } = new() { Permits = 120, WindowMinutes = 1 };
+
     public FixedWindow Copy { get; set; } = new() { Permits = 10, WindowMinutes = 60 };
 
     public sealed class FixedWindow

@@ -4,8 +4,8 @@ using SmartMock.Api.Tests.Support;
 
 namespace SmartMock.Api.Tests;
 
-/// <summary>The wrong-code limit (docs/06 section 4.4) and the share rate limits (section 9). Guests, counted by
-/// IP address, come with their own tests in Milestone 11.</summary>
+/// <summary>The wrong-code limit (docs/06 section 4.4) and the share rate limits (section 9), for signed-in users.
+/// Guests, counted by IP address, are in <see cref="GuestTests"/>.</summary>
 [Collection(DatabaseCollection.Name)]
 public class ShareLimitTests(DatabaseFixture app)
 {

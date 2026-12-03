@@ -502,4 +502,7 @@ export const en = {
   'errors.share_tries_used':
     'Too many codes didn’t work. Wait {minutes} minutes before trying another code.',
   'errors.copy_own_bank': 'This is your own bank.',
+  'errors.voice_needs_account': 'Voice answers need an account.',
+  'errors.guests_busy': 'Too many people are taking tests right now. Try again in a few minutes.',
+  'errors.guest_test_not_found': 'This test has ended. Start it again with the share code.',
 }

@@ -70,4 +70,7 @@ public static class ErrorCodes
     public const string ShareOff = "share_off";
     public const string ShareTriesUsed = "share_tries_used";
     public const string CopyOwnBank = "copy_own_bank";
+    public const string VoiceNeedsAccount = "voice_needs_account";
+    public const string GuestsBusy = "guests_busy";
+    public const string GuestTestNotFound = "guest_test_not_found";
 }

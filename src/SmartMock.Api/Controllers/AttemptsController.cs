@@ -134,12 +134,7 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
 
         var attempt = await LoadAsync(id, cancellationToken);
         var (answer, refusal) = TestMarking.Check(attempt, input, clock.GetUtcNow(), Grace);
-        if (refusal is { Field: { } field })
-        {
-            return ApiProblems.ValidationFailed(HttpContext, new Dictionary<string, string[]> { [field] = [refusal.Code] });
-        }
-
-        if (refusal is not null) return Conflicting(refusal.Code);
+        if (refusal is not null) return Refusals.Of(HttpContext, refusal);
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

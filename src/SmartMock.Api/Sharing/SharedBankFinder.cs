@@ -34,4 +34,16 @@ public sealed class SharedBankFinder(
         var blocked = bank is null ? wrongCodes.Count(caller) : wrongCodes.BlockedFor(caller);
         return blocked is null ? new(bank, null) : new(null, blocked);
     }
+
+    /// <summary>Whether the code a guest's open test was started with still opens its bank. A block on trying codes
+    /// doesn't come into it, but a code that has stopped working counts as a wrong one, like any other.</summary>
+    public async Task<bool> StillOpensAsync(
+        string code, long bankId, string caller, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var opens = await db.Banks.Shared(now)
+            .AnyAsync(b => b.Id == bankId && b.ShareCode == code, cancellationToken);
+        if (!opens) wrongCodes.Count(caller);
+        return opens;
+    }
 }
