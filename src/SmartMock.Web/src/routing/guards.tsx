@@ -1,24 +1,47 @@
+import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router'
 import { signedOutBy, useMe } from '../api/session'
+import { AppShell } from '../components/AppShell/AppShell'
+import { GuestShell } from '../components/AppShell/GuestShell'
 import { LoadFailed } from '../components/LoadFailed'
 import { loginPath, panelClosed, safeNext } from './paths'
 
 export function RequireSignedIn() {
   const me = useMe()
-  const client = useQueryClient()
-  const location = useLocation()
 
   if (me.data) return <Outlet />
   if (me.isError) return <LoadFailed onRetry={() => void me.refetch()} />
   if (me.isPending) return null
+  return <SignedOut />
+}
 
+/** Where someone who isn't signed in goes from a page that needs it. */
+function SignedOut() {
+  const client = useQueryClient()
+  const location = useLocation()
   const ended = signedOutBy(client)
+
   // After Log out, or on a plain first visit, show the start page with the panel closed.
   if (ended === 'loggedOut' || (ended === null && location.pathname === '/')) {
     return <Navigate to="/login" state={panelClosed} replace />
   }
   return <Navigate to={loginPath(location.pathname + location.search)} replace />
+}
+
+/** Pages anyone can open: signed-in users get their usual shell, anyone else the guest shell. */
+export function SignedInOrGuest() {
+  const me = useMe()
+  const [wasSignedIn, setWasSignedIn] = useState(false)
+  if (me.data && !wasSignedIn) setWasSignedIn(true)
+
+  if (me.data) return <AppShell />
+  if (me.isError) return <LoadFailed onRetry={() => void me.refetch()} />
+  if (me.isPending) return null
+  // Logging out or an expired session leaves as it does anywhere else. Only if it happens here: how the last
+  // session ended is remembered long after, and mustn't turn away someone who then types a share code.
+  if (wasSignedIn) return <SignedOut />
+  return <GuestShell />
 }
 
 /** Log in and sign up. Someone already signed in goes on to ?next, or Home. */

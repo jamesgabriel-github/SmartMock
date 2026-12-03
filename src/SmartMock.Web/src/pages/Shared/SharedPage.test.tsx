@@ -141,20 +141,6 @@ describe('a shared bank’s preview', () => {
     expect(asked(api)).toEqual([])
   })
 
-  it('comes back after logging in', async () => {
-    const { user, router } = open({ signedIn: false })
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
-    expect(router.state.location.search).toBe('?next=%2Fs%2FK7QX4M2P')
-
-    await user.type(await screen.findByLabelText('Email'), 'ana@example.com')
-    await user.type(screen.getByLabelText('Password'), 'password123')
-    await user.click(button('Log in'))
-
-    expect(await heading('Philippine History')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/s/K7QX4M2P')
-    expect(screen.queryByRole('heading', { name: homeHeading })).not.toBeInTheDocument()
-  })
-
   it('can be tried again when it would not load', async () => {
     const { api, user } = open({ replies: { [PREVIEW]: problem(429, 'rate_limited') } })
     expect(await screen.findByText('Too many tries. Wait a while and try again.')).toBeInTheDocument()
@@ -278,5 +264,175 @@ describe('saving a copy', () => {
     expect(asked(api)).toEqual([PREVIEW, COPY])
     // The page says it, so there's no toast on top.
     expect(screen.queryByRole('status')).not.toHaveTextContent(title)
+  })
+})
+
+describe('a guest', () => {
+  const guest = (options: Options = {}, path?: string) => open({ signedIn: false, ...options }, path)
+  const startPanel = () => screen.queryByRole('dialog')
+  const noCrumb = () => expect(screen.queryByRole('link', { name: 'All banks' })).not.toBeInTheDocument()
+
+  async function logIn(user: ReturnType<typeof renderApp>['user']) {
+    await user.type(await screen.findByLabelText('Email'), 'ana@example.com')
+    await user.type(screen.getByLabelText('Password'), 'password123')
+    await user.click(button('Log in'))
+  }
+
+  it('sees the preview without logging in', async () => {
+    const { router } = guest()
+    await heading('Philippine History')
+
+    expect(router.state.location.pathname).toBe('/s/K7QX4M2P')
+    expect(main()).toHaveTextContent('Shared by Marco · 3 questions · 2 objective · 1 enumeration')
+    expect(within(main()).getAllByRole('listitem')).toHaveLength(3)
+    expect(main()).toHaveTextContent(
+      'You’re a guest, so you can take this test without an account. Your score won’t be saved, and voice answers need an account.',
+    )
+    expect(main()).not.toHaveTextContent('A saved copy')
+    expect(button('Take a test')).toBeEnabled()
+    expect(button('Log in to save a copy')).toBeEnabled()
+    noButton(/^Save/)
+    noCrumb()
+  })
+
+  it.each([
+    ['desktop', undefined],
+    ['phone', PHONE_WIDTH],
+  ])('has only the logo, the Guest pill, the language and the way to log in, on %s', async (_, width) => {
+    if (width) setScreenWidth(width)
+    guest()
+    await heading('Philippine History')
+
+    const header = screen.getByRole('banner')
+    expect(header).toHaveTextContent('SmartMock')
+    expect(within(header).getByText('Guest')).toBeInTheDocument()
+    expect(within(header).getByRole('group', { name: 'App language' })).toBeInTheDocument()
+    expect(within(header).getByRole('button', { name: 'Log in or sign up' })).toBeInTheDocument()
+    // The logo isn't a link.
+    expect(within(header).queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    noButton('Account menu')
+  })
+
+  it('can read the preview in Tagalog', async () => {
+    const { user } = guest()
+    await heading('Philippine History')
+
+    await user.click(button('Tagalog'))
+
+    expect(button('Mag-log in para mag-save ng kopya')).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toHaveTextContent('Bisita')
+  })
+
+  it('can’t be tested or saved with no Ready questions', async () => {
+    guest({ replies: { [PREVIEW]: ok(aPreview({ questions: [] })) } })
+    await heading('Philippine History')
+
+    expect(button('Take a test')).toBeDisabled()
+    expect(button('Log in to save a copy')).toBeDisabled()
+    expect(button('Log in to save a copy')).toHaveAccessibleDescription('This bank has no Ready questions yet.')
+  })
+
+  it('logs in from the header, on the Log in tab', async () => {
+    setScreenWidth(PHONE_WIDTH)
+    const { user, router } = guest()
+    await heading('Philippine History')
+
+    await user.click(button('Log in or sign up'))
+
+    expect(await screen.findByRole('dialog', { name: 'Welcome back' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('logs in to save a copy, and comes back', async () => {
+    const { api, user, router } = guest()
+    await heading('Philippine History')
+
+    await user.click(button('Log in to save a copy'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(router.state.location.search).toBe('?next=%2Fs%2FK7QX4M2P')
+    await logIn(user)
+
+    expect(await screen.findByRole('button', { name: 'Save a copy to my banks' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/s/K7QX4M2P')
+    expect(screen.queryByRole('heading', { name: homeHeading })).not.toBeInTheDocument()
+    expect(asked(api)).not.toContain(COPY)
+  })
+
+  it.each([
+    ['dead', dead, 'This code doesn’t work.'],
+    ['blocked', blocked(600), 'Too many codes didn’t work.'],
+  ])('can only go back to the start page from a %s code', async (_, reply, title) => {
+    setScreenWidth(PHONE_WIDTH)
+    const { user, router } = guest({ replies: { [PREVIEW]: reply } })
+    await heading(title)
+    noCrumb()
+
+    await user.click(button('Back to the start page'))
+
+    expect(await screen.findByRole('button', { name: 'Log in or sign up' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(startPanel()).not.toBeInTheDocument()
+  })
+
+  it('isn’t offered the start page when signed in', async () => {
+    open({ replies: { [PREVIEW]: dead } })
+    await heading('This code doesn’t work.')
+
+    noButton('Back to the start page')
+  })
+
+  it('can try again when the preview would not load', async () => {
+    guest({ replies: { [PREVIEW]: problem(429, 'rate_limited') } })
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    noCrumb()
+  })
+})
+
+describe('leaving an account on a preview', () => {
+  it('goes to the start page after Log out', async () => {
+    setScreenWidth(PHONE_WIDTH)
+    const { user, router } = open()
+    await heading('Philippine History')
+
+    await user.click(button('Account menu'))
+    await user.click(button('Log out'))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(router.state.location.search).toBe('')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('goes to log in and back when the session has ended', async () => {
+    const { user, router } = open({ replies: { [COPY]: problem(401) } })
+    await heading('Philippine History')
+
+    await user.click(button('Save a copy to my banks'))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(router.state.location.search).toBe('?next=%2Fs%2FK7QX4M2P')
+  })
+
+  it.each([
+    ['logging out', {}],
+    ['a session ending', { 'GET /api/me/progress': problem(401) }],
+  ])('still opens a code as a guest after %s elsewhere', async (how, replies) => {
+    const { api, user, router } = open({ replies }, '/')
+    if (how === 'logging out') {
+      await screen.findByRole('heading', { name: homeHeading })
+      await user.click(button('Account menu'))
+      await user.click(button('Log out'))
+    }
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    api.signedIn = false
+
+    await user.type(await screen.findByLabelText('Share code'), 'k7qx4m2p')
+    await user.click(button('Open test'))
+
+    expect(await heading('Philippine History')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/s/K7QX4M2P')
+    expect(screen.getByRole('banner')).toHaveTextContent('Guest')
   })
 })

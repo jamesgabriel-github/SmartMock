@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation, useParams } from 'react-router'
 import { errorCode } from '../../api/errorText'
+import { useMe } from '../../api/session'
 import { useShared, type SharedPreview } from '../../api/sharing'
 import { Crumb } from '../../components/Crumb'
 import { LoadError } from '../../components/LoadError'
@@ -35,12 +36,13 @@ export function SharedCode({ children }: SharedCodeProps) {
 
 function Asked({ code, children }: SharedCodeProps & { code: string }) {
   const t = useT()
+  const guest = !useMe().data
   const shared = useShared(code)
 
   if (!shared.data) {
     return shared.isError ? (
       <div className="grid gap-[22px]">
-        <Crumb to="/banks">{t('bank.crumb')}</Crumb>
+        {!guest && <Crumb to="/banks">{t('bank.crumb')}</Crumb>}
         <LoadError code={errorCode(shared.error)} onRetry={() => void shared.refetch()} />
       </div>
     ) : null

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { cx } from './cx'
 
-export type ButtonVariant = 'default' | 'primary' | 'ink' | 'ghost-ink' | 'ghost' | 'danger-text' | 'danger'
+export type ButtonVariant = 'default' | 'primary' | 'accent-outline' | 'ink' | 'ghost-ink' | 'ghost' | 'danger-text' | 'danger'
 export type ButtonSize = 'sm' | 'normal' | 'big'
 
 const base =
@@ -14,6 +14,7 @@ const variants: Record<ButtonVariant, string> = {
   default: 'border-line bg-surface text-ink enabled:hover:border-muted enabled:hover:shadow-raised',
   primary:
     'border-accent bg-accent text-on-accent shadow-edge enabled:hover:shadow-edge-hover enabled:active:shadow-edge-press',
+  'accent-outline': 'border-accent bg-surface text-accent enabled:hover:shadow-raised',
   ink: 'border-on-hl bg-on-hl text-on-ink enabled:hover:shadow-raised',
   'ghost-ink': 'border-on-hl/35 bg-transparent text-on-hl enabled:hover:border-on-hl enabled:hover:bg-on-hl/6',
   ghost: 'border-transparent bg-transparent text-muted enabled:hover:border-line enabled:hover:text-ink',

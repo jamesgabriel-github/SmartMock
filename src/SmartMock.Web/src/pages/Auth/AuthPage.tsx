@@ -1,5 +1,5 @@
 /* Log in and sign up (docs/05 section 5.1). Desktop keeps the form on the page; phones get a start page
-   whose button opens the form in a panel from the bottom. The share-code box arrives with sharing. */
+   whose button opens the form in a panel from the bottom. Both have the share-code box. */
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Button } from '../../components/Button'
@@ -11,6 +11,7 @@ import { panelClosed } from '../../routing/paths'
 import { AuthForm } from './AuthForm'
 import { AuthSheet } from './AuthSheet'
 import { CardStack, FittedCardStack } from './CardStack'
+import { GuestBox } from './GuestBox'
 import { HeroTitle, Lede } from './Hero'
 import { authTitle, type AuthMode } from './validate'
 
@@ -74,6 +75,7 @@ function DesktopPage({ mode, onModeChange }: FormProps) {
           className="gap-[15px] rounded-sheet border border-line p-7 shadow-float"
           head={<h2>{t(authTitle[mode])}</h2>}
         />
+        <GuestBox />
       </div>
     </main>
   )
@@ -91,7 +93,7 @@ function StartPage({ mode, panelOpen, onOpen, onClose, onModeChange }: StartPage
   const t = useT()
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="landing flex min-h-svh flex-col">
       <header className="border-b border-line">
         <div className="flex items-center justify-between gap-3 py-2 pr-[max(8px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]">
           <div className="flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight">
@@ -108,9 +110,10 @@ function StartPage({ mode, panelOpen, onOpen, onClose, onModeChange }: StartPage
           <Lede className="text-[0.95rem] leading-normal" />
         </div>
         <FittedCardStack />
+        <GuestBox />
       </main>
       {/* Sticky, not fixed, so nothing stays hidden behind it once scrolled to the end. */}
-      <div className="sticky bottom-0 z-[15] border-t border-line bg-bg/88 pt-3 pr-[max(16px,env(safe-area-inset-right,0px))] pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(16px,env(safe-area-inset-left,0px))] backdrop-blur-[10px]">
+      <div className="landing-bar sticky bottom-0 z-[15] border-t border-line bg-bg/88 pt-3 pr-[max(16px,env(safe-area-inset-right,0px))] pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(16px,env(safe-area-inset-left,0px))] backdrop-blur-[10px]">
         <Button ref={button} variant="primary" size="big" className="w-full" aria-haspopup="dialog" onClick={onOpen}>
           {t('auth.logInOrSignUp')}
         </Button>

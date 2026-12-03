@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 11, step 1 of 3 (2026-12-03).
-- **Next:** Milestone 11, step 2.
+- **Last finished:** Milestone 11, step 2 of 3 (2026-12-03).
+- **Next:** Milestone 11, step 3.
 
 ## Milestones
 
@@ -23,7 +23,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 8 | Taking tests and results | Done |
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
 | 10 | Share a bank by code | Done |
-| 11 | Guests take a test from a share code | Step 1 of 3 done |
+| 11 | Guests take a test from a share code | Step 2 of 3 done |
 | 12 | Voice | |
 | 13 | Filipino and Taglish | |
 | 14 | Ready for launch | |
@@ -220,17 +220,34 @@ Plan approved by Gab (2026-12-03), in three steps, stopping after each. No migra
 - **Tests:** `GuestTests.cs`. Each runs its own API, since all guests there count as one address. At the end: 287 generator, 552 API and 895 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
 - Not tried against the real server in a browser yet (step 3). The body limit is tested with a stated size only, not a chunked one.
 
-#### Step 2: React, getting in (next)
+#### Step 2: React, getting in (done)
 
-`/s/...` moves out of `RequireSignedIn` (signed-in users keep `AppShell`, guests get the guest shell; logging out or an expired session there goes where it does now). The guest preview (**Log in to save a copy**, the guest note, no crumb), the failure pages for guests (no crumb, **Back to the start page**), and the share-code box on the log in page and phone start page, with the bottom bar hidden while the box is in use.
+- **No API or database change, and no new package.**
+- **React:** `/s/:code` is open to anyone (`SignedInOrGuest` in `routing/guards.tsx`), with the new `GuestShell` for guests; the guest preview and failure pages; and the share-code box (`pages/Auth/GuestBox.tsx`) on the log in page and phone start page. The start page's bottom bar is hidden by a rule in `global.css`.
+- **Helpers to reuse:** `components/AppShell/ShellParts.tsx` (`ShellHeader`, `Brand`, `ShellMain`), the `accent-outline` button, and `labelHidden` and `buttonVariant` on `CodeForm`. A page tells a guest by `!useMe().data`.
+- **Tests:** more in `SharedPage.test.tsx` and `AuthPage.test.tsx`. At the end: 287 generator, 552 API and 923 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
+- Checked in headless Edge on a temporary database with the published app: the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915, the bottom bar hiding, a code opened by tapping, Log in to save a copy, Back to the start page, signing up and coming back, a code opened after logging out, and no sideways scrolling, clipping or tap targets under 44px on phones on the start page, the preview, a bank with no Ready questions, and both failure pages at 360, 375, 390, 412, 721, 820 and 1280px, in both languages, light and dark. Screenshots looked at for some of these, not all. Not tried on a real phone.
+- **Fixed during the check:** in Tagalog at 360px, a long **Open test** button left the code field too narrow for a whole code. It now reads "Buksan".
+- Seen, not fixed: on the phone start page, tapping the code field hides the bottom bar and the cards grow into its space, so the field moves 76px down (at 360 × 640). The prototype hides the bar the same way.
 
 #### Step 3: React, the guest's test
 
-Guest setup (no Delivery control, the line "Voice answers need an account. As a guest you answer by typing or tapping."), `/s/:code/test` and `/s/:code/result` held in React state (a refresh goes back to the preview), the same runner and result page, the guest note with **Sign up or log in**, a signed-in page that gets a guest's answer from a start goes to log in, the browser check of the whole milestone, and the screen decisions below written into `docs/05`.
+`/s/:code/test/new` moves under `SignedInOrGuest` (until then a guest who presses **Take a test** is asked to log in). Guest setup (no Delivery control, the line "Voice answers need an account. As a guest you answer by typing or tapping."), `/s/:code/test` and `/s/:code/result` held in React state (a refresh goes back to the preview), the same runner and result page, the guest note with **Sign up or log in**, a signed-in page that gets a guest's answer from a start goes to log in, the browser check of the whole milestone, and the screen decisions below written into `docs/05`.
 
 ## Decisions made while building
 
 ### Milestone 11
+
+Gab, 2026-12-03, approved with the step 2 plan (for `docs/05` in step 3):
+
+- On phones the guest header has the logo, pill and button on one line, and the language switch on a second.
+- Test setup for a shared bank stays behind log in until guest setup is built in step 3.
+
+Added during step 2 (not yet seen by Gab):
+
+- Someone who logged out, or whose session ended, on another page can still type a code and open it as a guest. Logging out or an expired session on the preview itself goes to log in as elsewhere.
+- A guest preview that fails to load shows the error and **Try again**, with no crumb.
+- The guest preview, failure pages, Guest pill and share-code box have new Tagalog drafts.
 
 Gab, 2026-12-03, approved with the plan (the API ones are written into `docs/06`; the screen ones go into `docs/05` as they're built):
 
@@ -478,11 +495,10 @@ Approved with the Milestone 2 plan:
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **React bundle size:** the main script is now 527 kB (158 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
+- **React bundle size:** the main script is now 531 kB (160 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
 - **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure.
-- **Milestone 11, React:** `/s/:code` and `/s/:code/test/new` sit under `RequireSignedIn` in `routes.tsx`. Guests need their own buttons and note on the preview, no "All banks" crumb there or on the failure pages, "Back to the start page" on those, and a start that returns `{ guestTestId, test }`.
+- **Milestone 11, React:** a guest's start returns `{ guestTestId, test }`, and `useBeginSharedTest` still expects a signed-in user's `Test`.
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
-- **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.
 - **Milestone 14:** check that Hangfire starts with the limited database login (`docs/06` section 11). Rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
 - **Added beyond `docs/05`:** a `danger` button variant (from the prototype), a `--flame` color token, a `--backdrop` token, and buttons at least 44px tall on phones.
 - **Versions held back:** TypeScript 6.0 (`typescript-eslint` doesn't support 7), `jsdom` 29 (30 and later need a newer Node), and `Microsoft.AspNetCore.*` packages on 10.0.x (11 targets .NET 11).

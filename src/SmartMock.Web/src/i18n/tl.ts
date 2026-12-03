@@ -38,6 +38,14 @@ export const tl: Record<keyof typeof en, string> = {
   'auth.keepLoggedIn': 'Panatilihin akong naka-log in',
   'auth.createAccount': 'Gumawa ng account',
 
+  'guest.pill': 'Bisita',
+
+  'guestBox.title': 'May share code ka?',
+  'guestBox.text': 'Kumuha ng pagsusulit ng kaklase kahit walang account.',
+  'guestBox.open': 'Buksan',
+  'guestBox.more':
+    'Sumasagot ang mga bisita sa pag-type o pag-tap, at hindi sine-save ang resulta. Kailangan ng account para gumawa ng bangko, mag-save ng resulta at sumagot gamit ang boses.',
+
   'hero.title': 'Gawing {mark} ang notes mo.',
   'hero.mark': 'mock exam',
   'hero.lede':
@@ -157,6 +165,10 @@ export const tl: Record<keyof typeof en, string> = {
   'shared.own': 'Sarili mong bangko ito. Ganito ang nakikita ng mga may code.',
   'shared.copyNote': 'Sa iyo ang kopyang ise-save mo at puwede mo itong i-edit. Hindi makikita ni {name} ang mga sagot o iskor mo.',
   'shared.hidden': 'Nakatago ang mga sagot hanggang kumuha ka ng pagsusulit.',
+  'shared.guestSave': 'Mag-log in para mag-save ng kopya',
+  'shared.guestNote':
+    'Bisita ka, kaya makakakuha ka ng pagsusulit kahit walang account. Hindi mase-save ang iskor mo, at kailangan ng account para sumagot gamit ang boses.',
+  'shared.backToStart': 'Bumalik sa panimulang pahina',
   'shared.deadTitle': 'Hindi gumagana ang code na ito.',
   'shared.deadText': 'Maaaring naka-off o natapos na ang pagbabahagi, o gumawa ng bagong code ang may-ari. Hingin sa kanya ang kasalukuyang code.',
   'shared.blockedTitle': 'Masyadong maraming code ang hindi gumana.',

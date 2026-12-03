@@ -7,9 +7,10 @@ import { useMe, type Me } from '../../api/session'
 import { useT } from '../../i18n/languageContext'
 import type { MessageKey } from '../../i18n/t'
 import { cx } from '../cx'
-import { BanksIcon, HomeIcon, LogoIcon, ResultsIcon } from '../icons'
+import { BanksIcon, HomeIcon, ResultsIcon } from '../icons'
 import { PHONE, useMediaQuery } from '../useMediaQuery'
 import { AccountMenu } from './AccountMenu'
+import { Brand, ShellHeader, ShellMain } from './ShellParts'
 
 const pages: ReadonlyArray<{ to: string; label: MessageKey; Icon: ComponentType<{ className?: string }> }> = [
   { to: '/', label: 'nav.home', Icon: HomeIcon },
@@ -43,80 +44,65 @@ function DraftsSpoken({ drafts }: { drafts: number }) {
   )
 }
 
-const brandStyle = 'flex items-center gap-[9px] font-display text-[1.05rem] font-bold tracking-tight'
-
 function Header({ me, phone, focus }: { me: Me; phone: boolean; focus: boolean }) {
   const t = useT()
   const drafts = useDraftCount()
   const { pathname } = useLocation()
-  const brand = (
-    <>
-      <LogoIcon />
-      <span className="min-[721px]:max-[880px]:hidden">SmartMock</span>
-    </>
-  )
+  const word = 'min-[721px]:max-[880px]:hidden'
 
   return (
-    <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-line bg-bg/85 backdrop-blur-[10px]">
-      <div className="mx-auto flex max-w-[1040px] items-center gap-[18px] py-2.5 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]">
-        {/* During a test the logo goes nowhere: Leave is the way out. */}
-        {focus ? (
-          <div className={brandStyle}>{brand}</div>
-        ) : (
-          <Link to="/" aria-label={t('nav.brandHome')} className={brandStyle}>
-            {brand}
-          </Link>
-        )}
-        {!phone && !focus && (
-          <nav aria-label={t('nav.main')} className="flex gap-1">
-            {pages.map(({ to, label, Icon }) => {
-              const active = isUnder(pathname, to)
-              return (
-                <Link
-                  key={to}
-                  to={to}
-                  aria-current={active ? 'page' : undefined}
-                  className={cx(
-                    'flex items-center gap-2 rounded-full px-4 py-[9px] text-[0.95rem] font-bold transition-[background-color,color] duration-150 ease-soft max-[880px]:px-[13px]',
-                    active ? 'bg-ink text-bg' : 'text-muted hover:bg-sunk hover:text-ink',
-                  )}
-                >
-                  <Icon />
-                  <span>{t(label)}</span>
-                  {to === '/banks' && drafts > 0 && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className={cx(
-                          badge,
-                          'h-5 min-w-5 px-1.5 text-[0.72rem]',
-                          active ? 'bg-bg text-ink' : 'bg-accent text-on-accent',
-                        )}
-                      >
-                        {drafts}
-                      </span>
-                      <DraftsSpoken drafts={drafts} />
-                    </>
-                  )}
-                </Link>
-              )
-            })}
-          </nav>
-        )}
-        <span className="flex-1" />
-        {!phone && (
-          <AccountMenu
-            me={me}
-            menuClassName="top-[46px] right-0 w-[260px]"
-            buttonClassName={() =>
-              'grid size-9 cursor-pointer place-items-center rounded-full border-2 border-ink bg-hl-1 font-display font-extrabold text-on-hl'
-            }
-          >
-            {() => initial(me)}
-          </AccountMenu>
-        )}
-      </div>
-    </header>
+    <ShellHeader className="gap-[18px] py-2.5">
+      {/* During a test the logo goes nowhere: Leave is the way out. */}
+      {focus ? <Brand wordClassName={word} /> : <Brand to="/" label={t('nav.brandHome')} wordClassName={word} />}
+      {!phone && !focus && (
+        <nav aria-label={t('nav.main')} className="flex gap-1">
+          {pages.map(({ to, label, Icon }) => {
+            const active = isUnder(pathname, to)
+            return (
+              <Link
+                key={to}
+                to={to}
+                aria-current={active ? 'page' : undefined}
+                className={cx(
+                  'flex items-center gap-2 rounded-full px-4 py-[9px] text-[0.95rem] font-bold transition-[background-color,color] duration-150 ease-soft max-[880px]:px-[13px]',
+                  active ? 'bg-ink text-bg' : 'text-muted hover:bg-sunk hover:text-ink',
+                )}
+              >
+                <Icon />
+                <span>{t(label)}</span>
+                {to === '/banks' && drafts > 0 && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        badge,
+                        'h-5 min-w-5 px-1.5 text-[0.72rem]',
+                        active ? 'bg-bg text-ink' : 'bg-accent text-on-accent',
+                      )}
+                    >
+                      {drafts}
+                    </span>
+                    <DraftsSpoken drafts={drafts} />
+                  </>
+                )}
+              </Link>
+            )
+          })}
+        </nav>
+      )}
+      <span className="flex-1" />
+      {!phone && (
+        <AccountMenu
+          me={me}
+          menuClassName="top-[46px] right-0 w-[260px]"
+          buttonClassName={() =>
+            'grid size-9 cursor-pointer place-items-center rounded-full border-2 border-ink bg-hl-1 font-display font-extrabold text-on-hl'
+          }
+        >
+          {() => initial(me)}
+        </AccountMenu>
+      )}
+    </ShellHeader>
   )
 }
 
@@ -209,7 +195,6 @@ function TabBar({ me }: { me: Me }) {
 export function AppShell({ children, focus = false }: { children?: ReactNode; focus?: boolean }) {
   const me = useMe().data
   const phone = useMediaQuery(PHONE)
-  const { pathname } = useLocation()
   if (!me) return null
 
   const tabBar = phone && !focus
@@ -217,19 +202,16 @@ export function AppShell({ children, focus = false }: { children?: ReactNode; fo
   return (
     <>
       <Header me={me} phone={phone} focus={focus} />
-      <main
+      <ShellMain
         className={cx(
-          'mx-auto max-w-[1040px] pt-7 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))]',
           // Room for the tab bar, so nothing hides behind it.
           tabBar ? 'pb-[calc(100px+env(safe-area-inset-bottom,0px))]' : 'pb-[90px]',
           // A question sheet slides in from the right, which mustn't make the page scroll sideways.
           focus && 'overflow-x-clip',
         )}
       >
-        <div key={pathname} className="animate-view-in">
-          {children ?? <Outlet />}
-        </div>
-      </main>
+        {children ?? <Outlet />}
+      </ShellMain>
       {tabBar && <TabBar me={me} />}
     </>
   )

@@ -12,7 +12,7 @@ import { SharedPage } from '../pages/Shared/SharedPage'
 import { TakeTestPage } from '../pages/TakeTest/TakeTestPage'
 import { SharedSetupPage } from '../pages/TestSetup/SharedSetupPage'
 import { TestSetupPage } from '../pages/TestSetup/TestSetupPage'
-import { RequireSignedIn, RequireSignedOut } from './guards'
+import { RequireSignedIn, RequireSignedOut, SignedInOrGuest } from './guards'
 
 /* The routes in docs/05 section 4. The others arrive with their screens. */
 export const routes: RouteObject[] = [
@@ -29,8 +29,7 @@ export const routes: RouteObject[] = [
           { path: '/results', element: <ResultsPage /> },
           { path: '/results/:attemptId', element: <ResultPage /> },
           { path: '/preferences', element: <PreferencesPage /> },
-          // Guests can open these from Milestone 11.
-          { path: '/s/:code', element: <SharedPage /> },
+          // Guests get their own setup in Milestone 11, step 3.
           { path: '/s/:code/test/new', element: <SharedSetupPage /> },
         ],
       },
@@ -40,6 +39,10 @@ export const routes: RouteObject[] = [
         children: [{ path: '/test/:attemptId', element: <TakeTestPage /> }],
       },
     ],
+  },
+  {
+    element: <SignedInOrGuest />,
+    children: [{ path: '/s/:code', element: <SharedPage /> }],
   },
   {
     element: <RequireSignedOut />,

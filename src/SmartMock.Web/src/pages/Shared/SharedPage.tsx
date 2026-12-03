@@ -1,7 +1,8 @@
-/* /s/:code: what a share code opens, with Take a test and Save a copy (docs/05 section 5.8). Guests get
-   their own buttons and note in Milestone 11. */
+/* /s/:code: what a share code opens, with Take a test and Save a copy (docs/05 section 5.8). Guests can't
+   save a copy until they log in. */
 import { useId, useRef } from 'react'
 import { useNavigate } from 'react-router'
+import { useMe } from '../../api/session'
 import { refusalOf, useCopyShared, type SharedPreview, type SharedQuestion } from '../../api/sharing'
 import { useErrorToast } from '../../api/useErrorToast'
 import { Button } from '../../components/Button'
@@ -12,6 +13,7 @@ import { Pill } from '../../components/Pill'
 import { formatCode } from '../../components/shareCode'
 import { useToast } from '../../components/toastContext'
 import { useT } from '../../i18n/languageContext'
+import { loginPath } from '../../routing/paths'
 import { formatLabel } from '../Bank/labels'
 import { SharedCode } from './SharedCode'
 
@@ -21,11 +23,12 @@ export function SharedPage() {
 
 function Preview({ preview }: { preview: SharedPreview }) {
   const t = useT()
+  const guest = !useMe().data
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-[22px]">
-      <Crumb to="/banks">{t('bank.crumb')}</Crumb>
-      <Band preview={preview} />
+      {!guest && <Crumb to="/banks">{t('bank.crumb')}</Crumb>}
+      <Band preview={preview} guest={guest} />
       {preview.questions.length > 0 && (
         <ol className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
           {preview.questions.map((question, index) => (
@@ -40,7 +43,7 @@ function Preview({ preview }: { preview: SharedPreview }) {
 const formats = ['objective', 'enumeration', 'trueFalse'] as const
 
 /** The band in the bank's hue: whose it is, what's in it, and what to do with it. */
-function Band({ preview }: { preview: SharedPreview }) {
+function Band({ preview, guest }: { preview: SharedPreview; guest: boolean }) {
   const t = useT()
   const toast = useToast()
   const showError = useErrorToast()
@@ -111,9 +114,9 @@ function Band({ preview }: { preview: SharedPreview }) {
             variant="ghost-ink"
             disabled={empty || copy.isPending}
             aria-describedby={empty ? emptyId : undefined}
-            onClick={() => void save()}
+            onClick={() => void (guest ? navigate(loginPath(`/s/${code}`)) : save())}
           >
-            {t(myCopyBankId === null ? 'shared.save' : 'shared.saveAgain')}
+            {t(guest ? 'shared.guestSave' : myCopyBankId === null ? 'shared.save' : 'shared.saveAgain')}
           </Button>
         )}
         {!isOwner && myCopyBankId !== null && (
@@ -126,7 +129,11 @@ function Band({ preview }: { preview: SharedPreview }) {
           </Button>
         )}
       </div>
-      {!isOwner && <p className="text-[0.88rem] opacity-80">{t('shared.copyNote', { name: ownerFirstName })}</p>}
+      {!isOwner && (
+        <p className="text-[0.88rem] opacity-80">
+          {guest ? t('shared.guestNote') : t('shared.copyNote', { name: ownerFirstName })}
+        </p>
+      )}
     </div>
   )
 }

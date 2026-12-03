@@ -36,6 +36,15 @@ export const en = {
   'auth.keepLoggedIn': 'Keep me logged in',
   'auth.createAccount': 'Create account',
 
+  'guest.pill': 'Guest',
+
+  // The share-code box on the log in page and the phone start page.
+  'guestBox.title': 'Got a share code?',
+  'guestBox.text': 'Take a classmate’s test without an account.',
+  'guestBox.open': 'Open test',
+  'guestBox.more':
+    'Guests answer by typing or tapping, and results aren’t saved. Making banks, saving results and voice answers need an account.',
+
   'hero.title': 'Turn your notes into a {mark}.',
   'hero.mark': 'mock exam',
   'hero.lede':
@@ -156,6 +165,10 @@ export const en = {
   'shared.own': 'This is your own bank. This is what people with the code see.',
   'shared.copyNote': 'A saved copy is yours to edit. {name} won’t see your answers or scores.',
   'shared.hidden': 'Answers stay hidden until you take the test.',
+  'shared.guestSave': 'Log in to save a copy',
+  'shared.guestNote':
+    'You’re a guest, so you can take this test without an account. Your score won’t be saved, and voice answers need an account.',
+  'shared.backToStart': 'Back to the start page',
   'shared.deadTitle': 'This code doesn’t work.',
   'shared.deadText': 'Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one.',
   'shared.blockedTitle': 'Too many codes didn’t work.',

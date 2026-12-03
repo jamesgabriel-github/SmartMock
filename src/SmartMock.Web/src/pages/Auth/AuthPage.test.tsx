@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fakeApi, homeHeading, problem, renderApp } from '../../test/app'
 import { DESKTOP, PHONE_WIDTH, setScreenWidth } from '../../test/screen'
+import { aPreview } from '../../test/shares'
 
 const alertText = () => screen.getByRole('alert').textContent
 
@@ -135,6 +136,66 @@ describe('log in and sign up on desktop', () => {
     const { router } = renderApp('/login?next=%2F%2Fevil.example')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+})
+
+describe('the share-code box', () => {
+  const PREVIEW = 'GET /api/shared/K7QX4M2P'
+  const replies = { [PREVIEW]: { status: 200, body: aPreview() } }
+  const box = () => screen.findByRole('region', { name: 'Got a share code?' })
+
+  it.each([
+    ['the desktop page', DESKTOP],
+    ['the phone start page', PHONE_WIDTH],
+  ])('is on %s', async (_, width) => {
+    setScreenWidth(width)
+    fakeApi()
+    renderApp('/')
+
+    const section = await box()
+    expect(section).toHaveTextContent('Take a classmate’s test without an account.')
+    expect(section).toHaveTextContent('Guests answer by typing or tapping, and results aren’t saved.')
+    expect(within(section).getByLabelText('Share code')).toHaveAttribute('placeholder', 'XXXX-XXXX')
+    expect(within(section).getByRole('button', { name: 'Open test' })).toBeEnabled()
+  })
+
+  it.each(['k7qx 4m2p', 'https://smartmock.app/s/K7QX4M2P?fbclid=abc'])('opens %s as a guest', async (typed) => {
+    setScreenWidth(PHONE_WIDTH)
+    fakeApi({ replies })
+    const { user, router } = renderApp('/')
+
+    await user.type(within(await box()).getByLabelText('Share code'), typed)
+    await user.click(screen.getByRole('button', { name: 'Open test' }))
+
+    expect(await screen.findByRole('heading', { name: 'Philippine History' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/s/K7QX4M2P')
+    expect(screen.getByRole('banner')).toHaveTextContent('Guest')
+  })
+
+  it('says what a code looks like, without asking the server', async () => {
+    const api = fakeApi()
+    const { user, router } = renderApp('/login')
+
+    await user.type(within(await box()).getByLabelText('Share code'), 'abc')
+    await user.click(screen.getByRole('button', { name: 'Open test' }))
+
+    expect(alertText()).toBe('Enter the 8-character code, like K7QX-4M2P.')
+    expect(router.state.location.pathname).toBe('/login')
+    expect(api.calls.some((c) => c.path.startsWith('/api/shared/'))).toBe(false)
+  })
+
+  // What global.css hides the start page's bottom bar by.
+  it('sits on the start page above its bottom bar, under the names the style looks for', async () => {
+    setScreenWidth(PHONE_WIDTH)
+    fakeApi()
+    renderApp('/')
+
+    const section = await box()
+    const bar = screen.getByRole('button', { name: 'Log in or sign up' }).parentElement!
+    expect(section).toHaveClass('guest-box')
+    expect(bar).toHaveClass('landing-bar')
+    expect(bar.parentElement).toHaveClass('landing')
+    expect(bar.parentElement).toContainElement(section)
   })
 })
 
