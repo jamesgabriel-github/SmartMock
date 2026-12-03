@@ -8,13 +8,16 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string | null
   readonly errors: FieldErrors
+  /** The seconds to wait before trying again, from the Retry-After header. */
+  readonly retryAfter: number | null
 
-  constructor(status: number, code: string | null = null, errors: FieldErrors = {}) {
+  constructor(status: number, code: string | null = null, errors: FieldErrors = {}, retryAfter: number | null = null) {
     super(`The API answered ${status}${code ? ` (${code})` : ''}`)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.errors = errors
+    this.retryAfter = retryAfter
   }
 }
 
@@ -67,6 +70,12 @@ function readCookie(name: string): string | null {
   return cookie ? decodeURIComponent(cookie.slice(name.length + 1)) : null
 }
 
+/** A Retry-After header in seconds, which is how our API writes it. */
+function seconds(header: string | null) {
+  const n = header ? Number(header) : NaN
+  return Number.isFinite(n) && n >= 0 ? n : null
+}
+
 async function send(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<unknown> {
   const headers: Record<string, string> = { Accept: 'application/json' }
 
@@ -96,7 +105,7 @@ async function send(method: string, path: string, body?: unknown, signal?: Abort
     if (code === 'antiforgery_failed') tokenRequest = null
     // A wrong password is also a 401, but nobody got signed out.
     if (response.status === 401 && code !== 'login_failed') onUnauthorized()
-    throw new ApiError(response.status, code, problem?.errors)
+    throw new ApiError(response.status, code, problem?.errors, seconds(response.headers.get('Retry-After')))
   }
 
   const text = await response.text()

@@ -29,6 +29,7 @@ const truth = item(4, { runAs: 'trueFalse', prompt: 'Noli Me Tangere was publish
 const aTest = (more: Partial<Test> = {}): Test => ({
   attemptId: 88,
   bankId: 1,
+  shareCode: null,
   bankName: 'Philippine History',
   hue: 1,
   style: 'multipleChoice',
@@ -504,10 +505,13 @@ describe('Taking a test', () => {
   })
 
   it.each([
-    [1, '/banks/1'],
-    [null, '/banks'],
-  ])('leaves after asking, back to bank %s', async (bankId, path) => {
-    const { api, user, router } = open(aTest({ bankId }))
+    [1, null, '/banks/1'],
+    [null, null, '/banks'],
+    [null, 'K7QX4M2P', '/s/K7QX4M2P'],
+    // The owner testing their own code goes back to what they started from.
+    [1, 'K7QX4M2P', '/s/K7QX4M2P'],
+  ])('leaves after asking: bank %s, code %s, back to %s', async (bankId, shareCode, path) => {
+    const { api, user, router } = open(aTest({ bankId, shareCode }))
     await prompt(choice.prompt)
 
     await user.click(button('Leave'))

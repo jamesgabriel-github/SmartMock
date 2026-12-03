@@ -49,7 +49,9 @@ type RunningProps = {
 function Running({ test, loadedAt, reload }: RunningProps) {
   const navigate = useNavigate()
   const client = useQueryClient()
-  const { attemptId, bankId } = test
+  const { attemptId, bankId, shareCode } = test
+  /** Where Leave goes: the shared bank it was started from, or else your bank. */
+  const from = shareCode !== null ? `/s/${shareCode}` : bankId !== null ? `/banks/${bankId}` : '/banks'
 
   async function showResult() {
     testFinished(client)
@@ -93,7 +95,7 @@ function Running({ test, loadedAt, reload }: RunningProps) {
         // Gone already is as good as left.
         if (!isGone(error)) throw error
       }
-      await navigate(bankId === null ? '/banks' : `/banks/${bankId}`, { replace: true })
+      await navigate(from, { replace: true })
     },
   }
 

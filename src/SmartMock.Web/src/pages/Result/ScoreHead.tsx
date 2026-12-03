@@ -11,6 +11,7 @@ import { useLanguage } from '../../i18n/languageContext'
 import type { MessageKey } from '../../i18n/t'
 import { clockText } from '../TakeTest/useSecondsLeft'
 import { scoreText } from './numbers'
+import { placeOf } from './places'
 import { useCountUp } from './useCountUp'
 
 const verdicts: Record<ResultVerdict, MessageKey> = {
@@ -28,7 +29,7 @@ export function ScoreHead({ result }: { result: TestResult }) {
   const { t, language } = useLanguage()
   const navigate = useNavigate()
   const shown = useCountUp(result.percent)
-  const { bankId } = result
+  const place = placeOf(result)
 
   return (
     <div className="on-highlight flex flex-wrap items-center gap-7 rounded-[24px] border-2 border-on-hl p-[26px] shadow-[7px_7px_0_var(--on-hl)] phone:gap-4 phone:p-[18px]">
@@ -79,13 +80,13 @@ export function ScoreHead({ result }: { result: TestResult }) {
           )}
         </ul>
         <div className="flex flex-wrap items-center gap-2.5 pt-1">
-          {result.bankExists && bankId !== null ? (
+          {place ? (
             <>
-              <Button variant="ink" size="big" onClick={() => void navigate(`/test/new?bankId=${bankId}`)}>
+              <Button variant="ink" size="big" onClick={() => void navigate(place.setup)}>
                 {t('result.again')}
               </Button>
-              <Button variant="ghost-ink" onClick={() => void navigate(`/banks/${bankId}`)}>
-                {t('result.backToBank')}
+              <Button variant="ghost-ink" onClick={() => void navigate(place.page)}>
+                {t(place.back)}
               </Button>
             </>
           ) : (

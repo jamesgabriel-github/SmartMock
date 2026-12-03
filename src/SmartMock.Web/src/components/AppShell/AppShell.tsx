@@ -1,7 +1,7 @@
 /* The signed-in shell (docs/05 section 4): a header with the navigation on desktop,
    and a bottom tab bar on phones. */
 import type { ComponentType, ReactNode } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { useDraftCount } from '../../api/banks'
 import { useMe, type Me } from '../../api/session'
 import { useT } from '../../i18n/languageContext'
@@ -16,6 +16,15 @@ const pages: ReadonlyArray<{ to: string; label: MessageKey; Icon: ComponentType<
   { to: '/banks', label: 'nav.banks', Icon: BanksIcon },
   { to: '/results', label: 'nav.results', Icon: ResultsIcon },
 ]
+
+/** Whether the page belongs under a navigation item (docs/05 section 4). A shared bank's preview is under
+    Banks. */
+function isUnder(pathname: string, to: string) {
+  const path = pathname.toLowerCase().replace(/(?<=.)\/+$/, '')
+  if (to === '/') return path === '/'
+  if (to === '/banks' && /^\/s\/[^/]+$/.test(path)) return true
+  return path === to || path.startsWith(`${to}/`)
+}
 
 const initial = (me: Me) => Array.from(me.displayName)[0]?.toUpperCase() ?? ''
 
@@ -39,6 +48,7 @@ const brandStyle = 'flex items-center gap-[9px] font-display text-[1.05rem] font
 function Header({ me, phone, focus }: { me: Me; phone: boolean; focus: boolean }) {
   const t = useT()
   const drafts = useDraftCount()
+  const { pathname } = useLocation()
   const brand = (
     <>
       <LogoIcon />
@@ -59,41 +69,38 @@ function Header({ me, phone, focus }: { me: Me; phone: boolean; focus: boolean }
         )}
         {!phone && !focus && (
           <nav aria-label={t('nav.main')} className="flex gap-1">
-            {pages.map(({ to, label, Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === '/'}
-                className={({ isActive }) =>
-                  cx(
+            {pages.map(({ to, label, Icon }) => {
+              const active = isUnder(pathname, to)
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  aria-current={active ? 'page' : undefined}
+                  className={cx(
                     'flex items-center gap-2 rounded-full px-4 py-[9px] text-[0.95rem] font-bold transition-[background-color,color] duration-150 ease-soft max-[880px]:px-[13px]',
-                    isActive ? 'bg-ink text-bg' : 'text-muted hover:bg-sunk hover:text-ink',
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon />
-                    <span>{t(label)}</span>
-                    {to === '/banks' && drafts > 0 && (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className={cx(
-                            badge,
-                            'h-5 min-w-5 px-1.5 text-[0.72rem]',
-                            isActive ? 'bg-bg text-ink' : 'bg-accent text-on-accent',
-                          )}
-                        >
-                          {drafts}
-                        </span>
-                        <DraftsSpoken drafts={drafts} />
-                      </>
-                    )}
-                  </>
-                )}
-              </NavLink>
-            ))}
+                    active ? 'bg-ink text-bg' : 'text-muted hover:bg-sunk hover:text-ink',
+                  )}
+                >
+                  <Icon />
+                  <span>{t(label)}</span>
+                  {to === '/banks' && drafts > 0 && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className={cx(
+                          badge,
+                          'h-5 min-w-5 px-1.5 text-[0.72rem]',
+                          active ? 'bg-bg text-ink' : 'bg-accent text-on-accent',
+                        )}
+                      >
+                        {drafts}
+                      </span>
+                      <DraftsSpoken drafts={drafts} />
+                    </>
+                  )}
+                </Link>
+              )
+            })}
           </nav>
         )}
         <span className="flex-1" />
@@ -136,7 +143,8 @@ const tabLabel = 'text-[0.72rem] leading-tight'
 
 function TabBar({ me }: { me: Me }) {
   const t = useT()
-  const onPreferences = useLocation().pathname === '/preferences'
+  const { pathname } = useLocation()
+  const onPreferences = pathname === '/preferences'
   const drafts = useDraftCount()
 
   return (
@@ -145,32 +153,31 @@ function TabBar({ me }: { me: Me }) {
       data-tabbar
       className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 items-end border-t border-line bg-surface pt-1.5 pr-[max(4px,env(safe-area-inset-right,0px))] pb-[calc(6px+env(safe-area-inset-bottom,0px))] pl-[max(4px,env(safe-area-inset-left,0px))] shadow-float"
     >
-      {pages.map(({ to, label, Icon }) => (
-        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => tab(isActive)}>
-          {({ isActive }) => (
-            <>
-              <TabIcon active={isActive}>
-                <Icon className="size-[23px]" />
-                {to === '/banks' && drafts > 0 && (
-                  <span
-                    aria-hidden="true"
-                    // Anchored on its left, so a longer number grows away from the icon.
-                    className={cx(
-                      badge,
-                      'absolute -top-[5px] left-8 h-[18px] min-w-[18px] px-[5px] text-[0.66rem]',
-                      'bg-accent text-on-accent shadow-[0_0_0_2px_var(--surface)]',
-                    )}
-                  >
-                    {drafts}
-                  </span>
-                )}
-              </TabIcon>
-              <span className={tabLabel}>{t(label)}</span>
-              {to === '/banks' && <DraftsSpoken drafts={drafts} />}
-            </>
-          )}
-        </NavLink>
-      ))}
+      {pages.map(({ to, label, Icon }) => {
+        const active = isUnder(pathname, to)
+        return (
+          <Link key={to} to={to} aria-current={active ? 'page' : undefined} className={tab(active)}>
+            <TabIcon active={active}>
+              <Icon className="size-[23px]" />
+              {to === '/banks' && drafts > 0 && (
+                <span
+                  aria-hidden="true"
+                  // Anchored on its left, so a longer number grows away from the icon.
+                  className={cx(
+                    badge,
+                    'absolute -top-[5px] left-8 h-[18px] min-w-[18px] px-[5px] text-[0.66rem]',
+                    'bg-accent text-on-accent shadow-[0_0_0_2px_var(--surface)]',
+                  )}
+                >
+                  {drafts}
+                </span>
+              )}
+            </TabIcon>
+            <span className={tabLabel}>{t(label)}</span>
+            {to === '/banks' && <DraftsSpoken drafts={drafts} />}
+          </Link>
+        )
+      })}
       <AccountMenu
         me={me}
         className="grid"

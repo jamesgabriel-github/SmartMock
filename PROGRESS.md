@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 10, step 2 of 3 (2026-12-03).
-- **Next:** Milestone 10, step 3.
+- **Last finished:** Milestone 10, step 3 of 3 (2026-12-03).
+- **Next:** Milestone 11.
 
 ## Milestones
 
@@ -22,7 +22,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 7 | Review drafts | Done |
 | 8 | Taking tests and results | Done |
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
-| 10 | Share a bank by code | Step 2 of 3 done |
+| 10 | Share a bank by code | Done |
 | 11 | Guests take a test from a share code | |
 | 12 | Voice | |
 | 13 | Filipino and Taglish | |
@@ -197,15 +197,32 @@ Plan approved by Gab (2026-12-03), in three steps, stopping after each. All shar
 - **Tests:** `SharePanel.test.tsx`, `OpenSharedForm.test.tsx`, `shareCode.test.ts` and one more in `BanksPage.test.tsx`. At the end: 287 generator, 525 API and 836 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
 - Checked in headless Edge on a temporary database: the code field, the panel off, on, ending in 2 days and over (end dates set in the database), Copy code and Copy link (also refused), Keep sharing, a new code, turning off, the pills, and no sideways scrolling, clipping or tap targets under 44px on phones on Question banks and the panel at 360, 390, 412, 721, 820 and 1280px, light and dark (English, and Tagalog for most states). Screenshots looked at for some of these, not all. Not tried on a real phone.
 
-#### Step 3: React, the classmate's side
+#### Step 3: React, the classmate's side (done)
 
-- `/s/:code` (preview, copy buttons, owner's note, the two failure pages, Banks highlighted); `/s/:code/test/new`; Leave, the result's buttons and its crumb go back to the shared preview when there's a `shareCode`.
-- A dead code's preview mustn't reload by itself when the tab gets focus, because each try counts as a wrong code.
-- Browser check: the milestone's whole check list with two accounts, including ending a share in the database and the 20 wrong codes, plus phone widths, both languages, light and dark.
+- **No API or database change, and no new package.**
+- **React:** `pages/Shared/` (the preview at `/s/:code` and the two failure pages), `/s/:code/test/new` (`pages/TestSetup/SharedSetupPage.tsx`), Banks highlighted on the preview, and Leave and the result's crumb and buttons going back to the shared bank when there's a `shareCode` (`pages/Result/places.ts`).
+- **Helpers to reuse:** `SharedCode` (reads the code in the address and shows the preview's page or why not), `useShared`, `useStartSharedTest`, `useCopyShared` and `refusalOf` in `api/sharing.ts`, and `SetupForm` and `SetupFrame`, which both setup pages use. `ApiError` has `retryAfter`.
+- **A dead code is asked about once.** A dead answer is kept as data and never goes stale; a blocked one is asked again only when the page is opened again. Neither re-asks on focus or reconnect.
+- **Tests:** `SharedPage.test.tsx`, `SharedSetupPage.test.tsx`, `src/test/shares.ts` (`aPreview`), and more in the runner and result tests. The pretend API's replies can carry headers. At the end: 287 generator, 525 API and 892 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
+- Checked in headless Edge on a temporary database with the published app: the milestone's whole check list with two accounts (a third for the 20 wrong codes), including ending a share by setting its date in the database, and no sideways scrolling, clipping or tap targets under 44px on phones on the preview, both setup pages, a shared result and the failure pages at 360, 390, 412, 721, 820 and 1280px, in both languages, light and dark; no console errors. Screenshots looked at for some of these, not all. Not tried on a real phone.
+- **Fixed during the check:** the **Timer** and **Bank** lists in setup were 43px tall on phones, and the failure pages' title was in a system font.
 
 ## Decisions made while building
 
 ### Milestone 10
+
+Gab, 2026-12-03, approved with the step 3 plan (not yet written into `docs/05`):
+
+- Counts of 1 get singular wording on the preview, in the "Saved …" toast and in "Wait 1 minute".
+- A start or a save that finds the code dead or blocked changes the page to the matching failure page, with no toast.
+- Setup opened directly for a shared bank with no Ready questions shows the band and "This bank has no Ready questions yet."
+- A typed address such as `/s/k7qx-4m2p` is rewritten to the plain 8 characters. One that can't be a code shows "This code doesn't work" without asking the server.
+
+Added during step 3 (not yet seen by Gab):
+
+- A test from a shared bank always leads back to the shared bank, also when its owner has since deleted it; the preview then says the code doesn't work.
+- **Open my copy** is an underlined button without an outline.
+- The preview's and failure pages' Tagalog is a new draft; "Back to shared bank" is from the prototype.
 
 Added during step 2 (not yet seen by Gab):
 
@@ -421,9 +438,10 @@ Approved with the Milestone 2 plan:
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **React bundle size:** the main script is now 517 kB (156 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
+- **React bundle size:** the main script is now 527 kB (158 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
 - **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure.
 - **Milestone 11:** `SharedController` still needs a signed-in user: opening it means `[AllowAnonymous]`, no `User.GetUserId()` for guests, and updating `SignInRequiredTests` and `SharingTests.Every_share_endpoint_needs_a_signed_in_user_for_now`.
+- **Milestone 11, React:** `/s/:code` and `/s/:code/test/new` sit under `RequireSignedIn` in `routes.tsx`. Guests need their own buttons and note on the preview, no "All banks" crumb there or on the failure pages, "Back to the start page" on those, and a start that returns `{ guestTestId, test }`.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
 - **Milestones 10 and 11:** the share-code box on the log in page and phone start page, including hiding the bottom bar while the box is in use.

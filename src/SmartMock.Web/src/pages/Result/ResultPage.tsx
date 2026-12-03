@@ -12,6 +12,7 @@ import { useT } from '../../i18n/languageContext'
 import { NotFound } from '../NotFound/NotFoundPage'
 import { Answers } from './Answers'
 import { Breakdown } from './Breakdown'
+import { placeOf } from './places'
 import { ScoreHead } from './ScoreHead'
 
 export function ResultPage() {
@@ -46,7 +47,7 @@ function Result({ result, fresh }: { result: TestResult; fresh: boolean }) {
   return (
     <div className={cx(`hue-${result.hue}`, 'grid grid-cols-[minmax(0,1fr)] gap-[22px]')}>
       {fresh && result.percent >= result.passMark && <Confetti />}
-      <Crumb to={result.bankExists && result.bankId !== null ? `/banks/${result.bankId}` : '/results'}>
+      <Crumb to={placeOf(result)?.page ?? '/results'}>
         <span className="min-w-0 wrap-anywhere">{result.bankName}</span>
       </Crumb>
       <ScoreHead result={result} />

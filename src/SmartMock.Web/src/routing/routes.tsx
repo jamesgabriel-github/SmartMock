@@ -8,7 +8,9 @@ import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
 import { PreferencesPage } from '../pages/Preferences/PreferencesPage'
 import { ResultPage } from '../pages/Result/ResultPage'
 import { ResultsPage } from '../pages/Results/ResultsPage'
+import { SharedPage } from '../pages/Shared/SharedPage'
 import { TakeTestPage } from '../pages/TakeTest/TakeTestPage'
+import { SharedSetupPage } from '../pages/TestSetup/SharedSetupPage'
 import { TestSetupPage } from '../pages/TestSetup/TestSetupPage'
 import { RequireSignedIn, RequireSignedOut } from './guards'
 
@@ -27,6 +29,9 @@ export const routes: RouteObject[] = [
           { path: '/results', element: <ResultsPage /> },
           { path: '/results/:attemptId', element: <ResultPage /> },
           { path: '/preferences', element: <PreferencesPage /> },
+          // Guests can open these from Milestone 11.
+          { path: '/s/:code', element: <SharedPage /> },
+          { path: '/s/:code/test/new', element: <SharedSetupPage /> },
         ],
       },
       // Taking a test hides the navigation.

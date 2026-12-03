@@ -22,7 +22,7 @@ export const ana: Me = {
 /** Home's heading, which changes with the time of day. */
 export const homeHeading = /^Magandang (umaga|hapon|gabi), Ana\.$/
 
-type Reply = { status: number; body?: unknown }
+type Reply = { status: number; body?: unknown; headers?: Record<string, string> }
 
 export type Call = { method: string; path: string; headers: Record<string, string>; body: unknown }
 
@@ -86,7 +86,7 @@ export function fakeApi({
     }
 
     const content = reply.body === undefined ? null : JSON.stringify(reply.body)
-    return new Response(content, { status: reply.status })
+    return new Response(content, { status: reply.status, headers: reply.headers })
   })
 
   return api

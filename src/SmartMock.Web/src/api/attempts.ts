@@ -75,8 +75,10 @@ export type Check = {
 /** A test while it's running. It holds no answers, apart from those of checked questions. */
 export type Test = {
   attemptId: number
-  /** Null if the bank is gone. */
+  /** Null if the bank is gone, or isn't yours. */
   bankId: number | null
+  /** The code a test from a shared bank came through. */
+  shareCode: string | null
   bankName: string
   hue: number
   style: TestStyle

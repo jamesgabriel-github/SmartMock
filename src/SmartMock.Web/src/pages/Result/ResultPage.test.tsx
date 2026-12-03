@@ -76,6 +76,7 @@ async function finishTest(result: TestResult) {
   const running: Test = {
     attemptId: 88,
     bankId: 1,
+    shareCode: null,
     bankName: 'Philippine History',
     hue: 1,
     style: 'identification',
@@ -227,6 +228,24 @@ describe('A result', () => {
     await user.click(screen.getByRole('button', { name: 'Take another test' }))
 
     expect(router.state.location.pathname + router.state.location.search).toBe('/test/new?bankId=1')
+  })
+
+  it.each([
+    // A classmate has no bank of their own to go back to. The owner testing their own code goes back to it too.
+    ['a classmate', { bankId: null, bankExists: false }],
+    ['the owner', { bankId: 1, bankExists: true }],
+  ])('goes back to the shared bank, for %s', async (_, bank) => {
+    const { user, router } = open(aResult({ ...bank, shareCode: 'K7QX4M2P' }))
+    await verdict('Excellent!')
+
+    expect(screen.getByRole('link', { name: 'Philippine History' })).toHaveAttribute('href', '/s/K7QX4M2P')
+    expect(screen.queryByRole('button', { name: 'Back to bank' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Take another test' }))
+    expect(router.state.location.pathname).toBe('/s/K7QX4M2P/test/new')
+
+    await router.navigate(-1)
+    await user.click(await screen.findByRole('button', { name: 'Back to shared bank' }))
+    expect(router.state.location.pathname).toBe('/s/K7QX4M2P')
   })
 
   it('offers only Results once the bank is gone', async () => {
