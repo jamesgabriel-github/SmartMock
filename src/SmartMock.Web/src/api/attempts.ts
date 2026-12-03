@@ -104,13 +104,89 @@ export const checkAnswer = (attemptId: number, answer: AnswerInput) =>
   postJson<Check>(`${testPath(attemptId)}/check`, answer)
 
 export const submitTest = (attemptId: number, answers: AnswerInput[], timedOut: boolean) =>
-  postJson<{ id: number }>(`${testPath(attemptId)}/submit`, { answers, timedOut })
+  postJson<TestResult>(`${testPath(attemptId)}/submit`, { answers, timedOut })
 
 export const leaveTest = (attemptId: number) => deleteJson(testPath(attemptId))
 
+export type ResultVerdict = 'excellent' | 'passed' | 'almost' | 'keepReviewing'
+
+/** One question on the results page. */
+export type ResultItem = {
+  position: number
+  runAs: RunAs
+  prompt: string
+  /** The picked option or typed text; True or False for true or false. Null when blank, and for enumeration. */
+  yourAnswer: string | null
+  /** Enumeration only. Null when blank. */
+  yourItems: string[] | null
+  correctAnswer: string
+  correctItems: string[] | null
+  /** 0 to 1. */
+  score: number
+  hit: number | null
+  total: number | null
+  matchedBy: MatchedBy | null
+  explanation: string | null
+  sourceExcerpt: string | null
+}
+
+/** A finished test. */
+export type TestResult = {
+  /** Null for a guest's test, which isn't saved. */
+  id: number | null
+  /** Null when there's no bank of yours to go back to. */
+  bankId: number | null
+  bankExists: boolean
+  shareCode: string | null
+  bankName: string
+  hue: number
+  style: TestStyle
+  mode: TestMode
+  delivery: TestDelivery
+  startedAt: string
+  finishedAt: string
+  durationSeconds: number
+  timedOut: boolean
+  questionCount: number
+  score: number
+  percent: number
+  passMark: number
+  verdict: ResultVerdict
+  fullyCorrect: number
+  /** Practice only, from Milestone 9. */
+  bestRun: number | null
+  isNewBest: boolean
+  /** Only the ways of running that were in the test. */
+  byType: { runAs: RunAs; got: number; of: number }[]
+  items: ResultItem[]
+}
+
+const resultKey = (attemptId: number) => ['result', attemptId] as const
+
+export function useResult(attemptId: number) {
+  return useQuery({
+    queryKey: resultKey(attemptId),
+    queryFn: ({ signal }) => getJson<TestResult>(testPath(attemptId), signal),
+    enabled: Number.isSafeInteger(attemptId),
+  })
+}
+
+/** The test each app has only just finished, kept in memory so a reload forgets it. */
+const justFinished = new WeakMap<QueryClient, number>()
+
+/** Keeps the result a submit sent back, and notes that its page is about to open for the first time. */
+export function keepResult(client: QueryClient, attemptId: number, result: TestResult) {
+  client.setQueryData(resultKey(attemptId), result)
+  justFinished.set(client, attemptId)
+}
+
+export const wasJustFinished = (client: QueryClient, attemptId: number) => justFinished.get(client) === attemptId
+
+export const forgetJustFinished = (client: QueryClient) => void justFinished.delete(client)
+
 /** A finished test changes the banks' best scores, the history and the progress on Home. */
 export function testFinished(client: QueryClient) {
-  for (const queryKey of [banksKey, ['attempts'], ['progress']]) void client.invalidateQueries({ queryKey })
+  for (const queryKey of [banksKey, ['bank'], ['attempts'], ['progress']]) void client.invalidateQueries({ queryKey })
 }
 
 export function useStartTest() {

@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+import { agoText, daysAgo, manilaDate } from './dates'
+import { translate, type Translate } from './t'
+
+const at = (utc: string) => new Date(utc)
+
+describe('days in Manila', () => {
+  it('turns over at midnight there, not at midnight UTC', () => {
+    expect(manilaDate(at('2026-12-01T15:59:00Z'))).toBe('2026-12-01')
+    expect(manilaDate(at('2026-12-01T16:00:00Z'))).toBe('2026-12-02')
+  })
+
+  it.each([
+    // 00:30 and 23:30 on the same day in Manila.
+    ['2026-12-01T16:30:00Z', '2026-12-02T15:30:00Z', 0],
+    // 23:30 and 00:30 the next day.
+    ['2026-12-01T15:30:00Z', '2026-12-01T16:30:00Z', 1],
+    ['2026-11-28T02:00:00Z', '2026-12-02T02:00:00Z', 4],
+  ])('counts calendar days from %s to %s', (then, now, days) => {
+    expect(daysAgo(at(then), at(now))).toBe(days)
+  })
+
+  it.each([
+    ['2026-12-03T01:00:00Z', 'ngayon'],
+    ['2026-12-02T01:00:00Z', 'kahapon'],
+    ['2026-11-30T01:00:00Z', '3 araw na ang nakalipas'],
+    // A device whose clock is behind doesn't get a day in the past.
+    ['2026-12-05T01:00:00Z', 'ngayon'],
+  ])('writes %s as "%s" in Tagalog', (then, text) => {
+    const t: Translate = (key, vars) => translate('tl', key, vars)
+
+    expect(agoText(t, at(then), at('2026-12-03T05:00:00Z'))).toBe(text)
+  })
+})

@@ -1,4 +1,5 @@
 using SmartMock.Api.Data;
+using SmartMock.Api.TestTaking;
 
 namespace SmartMock.Api.Contracts;
 
@@ -50,10 +51,6 @@ public sealed class SubmitInput
     /// <summary>The timer ran out on the student's screen.</summary>
     public bool TimedOut { get; set; }
 }
-
-/// <summary>What a submit returns. The rest of the result arrives with the results page (Milestone 8,
-/// step 3).</summary>
-public sealed record SubmitResponse(long Id);
 
 /// <summary>What the student answered: a choice, a text or a list of items.</summary>
 public sealed record GivenAnswerResponse(int? Choice, string? Text, IReadOnlyList<string>? Items);
@@ -142,4 +139,129 @@ public sealed record TestResponse(
         attempt.Answers.OrderBy(a => a.Position).Select(TestItemResponse.From).ToList(),
         // The "in a row" counter arrives in Milestone 9.
         InARow: 0);
+}
+
+/// <summary>How the questions that ran one way went: the sum of their scores, out of how many.</summary>
+public sealed record TypeScoreResponse(string RunAs, decimal Got, int Of);
+
+/// <summary>One question on the results page. The response is a text (the picked option, for multiple choice)
+/// or, for enumeration, a list of items; both are null when it was left blank.</summary>
+public sealed record ResultItemResponse(
+    int Position,
+    string RunAs,
+    string Prompt,
+    string? YourAnswer,
+    IReadOnlyList<string>? YourItems,
+    string CorrectAnswer,
+    IReadOnlyList<string>? CorrectItems,
+    decimal Score,
+    int? Hit,
+    int? Total,
+    string? MatchedBy,
+    string? Explanation,
+    string? SourceExcerpt)
+{
+    public static ResultItemResponse From(AttemptAnswer answer)
+    {
+        var enumeration = answer.RunAs == Data.RunAs.Enumeration;
+        var yours = answer.RunAs == Data.RunAs.MultipleChoice
+            ? answer.ResponseChoice is { } choice ? answer.Choices[choice] : null
+            : answer.ResponseText;
+
+        return new(
+            answer.Position,
+            EnumText.Of(answer.RunAs),
+            answer.Prompt,
+            yours,
+            enumeration ? answer.ResponseItems : null,
+            answer.Answer,
+            enumeration ? answer.Items : null,
+            answer.Score ?? 0,
+            answer.Hit,
+            answer.Total,
+            answer.MatchedBy is { } matched ? EnumText.Of(matched) : null,
+            answer.Explanation,
+            answer.SourceExcerpt);
+    }
+}
+
+/// <summary>A finished test (docs/06 section 5.4), also what a submit returns. Everything about the questions
+/// comes from the test's own copy.</summary>
+public sealed record ResultResponse(
+    long? Id,
+    long? BankId,
+    bool BankExists,
+    string? ShareCode,
+    string BankName,
+    int Hue,
+    string Style,
+    string Mode,
+    string Delivery,
+    DateTime StartedAt,
+    DateTime FinishedAt,
+    int DurationSeconds,
+    bool TimedOut,
+    int QuestionCount,
+    decimal Score,
+    int Percent,
+    int PassMark,
+    string Verdict,
+    int FullyCorrect,
+    int? BestRun,
+    bool IsNewBest,
+    IReadOnlyList<TypeScoreResponse> ByType,
+    IReadOnlyList<ResultItemResponse> Items)
+{
+    /// <summary>The order of the breakdown.</summary>
+    private static readonly RunAs[] Types =
+        [Data.RunAs.MultipleChoice, Data.RunAs.Identification, Data.RunAs.Enumeration, Data.RunAs.TrueFalse];
+
+    /// <param name="attempt">A finished test with its answers loaded.</param>
+    /// <param name="id">Null for a guest's test, which isn't saved.</param>
+    /// <param name="bankId">The bank to go back to: null if it's gone or isn't the user's own.</param>
+    public static ResultResponse From(Attempt attempt, long? id, long? bankId, bool isNewBest, int passMark)
+    {
+        var finished = attempt.FinishedAt
+            ?? throw new InvalidOperationException("An unfinished test has no result.");
+        var answers = attempt.Answers.OrderBy(a => a.Position).ToList();
+        var percent = attempt.Percent ?? 0;
+
+        return new(
+            id,
+            bankId,
+            bankId is not null,
+            attempt.ShareCode,
+            attempt.BankName,
+            attempt.Hue,
+            EnumText.Of(attempt.Style),
+            EnumText.Of(attempt.Mode),
+            EnumText.Of(attempt.Delivery),
+            attempt.StartedAt.UtcDateTime,
+            finished.UtcDateTime,
+            Duration(attempt, finished),
+            attempt.TimedOut,
+            attempt.QuestionCount,
+            attempt.Score ?? 0,
+            percent,
+            passMark,
+            EnumText.Of(Grader.VerdictFor(percent, passMark)),
+            answers.Count(a => a.Score == 1),
+            attempt.BestRun,
+            isNewBest,
+            Types
+                .Select(type => (Type: type, Answers: answers.Where(a => a.RunAs == type).ToList()))
+                .Where(group => group.Answers.Count > 0)
+                .Select(group => new TypeScoreResponse(
+                    EnumText.Of(group.Type), group.Answers.Sum(a => a.Score ?? 0), group.Answers.Count))
+                .ToList(),
+            answers.Select(ResultItemResponse.From).ToList());
+    }
+
+    /// <summary>Whole seconds from start to finish, never more than the timer: a timed test left closed is only
+    /// sent when its page is opened again (Gab, 2026-12-03).</summary>
+    private static int Duration(Attempt attempt, DateTimeOffset finished)
+    {
+        var seconds = (int)Math.Max(0, (finished - attempt.StartedAt).TotalSeconds);
+        return attempt.TimerMinutes is { } minutes ? Math.Min(seconds, minutes * 60) : seconds;
+    }
 }

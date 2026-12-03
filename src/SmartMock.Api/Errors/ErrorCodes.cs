@@ -63,4 +63,5 @@ public static class ErrorCodes
     public const string AlreadyChecked = "already_checked";
     public const string TimeUp = "time_up";
     public const string AlreadyFinished = "already_finished";
+    public const string NotFinished = "not_finished";
 }

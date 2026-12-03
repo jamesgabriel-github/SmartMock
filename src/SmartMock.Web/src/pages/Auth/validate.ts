@@ -1,5 +1,6 @@
 /* The same checks as the server, so mistakes show without a round trip. The server decides. */
 import { MIN_AGE } from '../../api/errorText'
+import { manilaDate } from '../../i18n/dates'
 import type { MessageKey } from '../../i18n/t'
 
 export type AuthMode = 'login' | 'signup'
@@ -27,7 +28,7 @@ export const fieldOrder = ['displayName', 'email', 'password', 'birthdate'] as c
 
 /** Today in Philippine time, as yyyy-MM-dd. */
 export function manilaToday(now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(now)
+  return manilaDate(now)
 }
 
 /** Whole years. Someone born on 29 February has their birthday on 28 February in other years, as on the server. */

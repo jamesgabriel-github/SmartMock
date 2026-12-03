@@ -7,11 +7,13 @@ type RingProps = {
   label: string
   size?: number
   stroke?: number
+  /** For a ring whose value is counted up frame by frame, which a transition would only drag behind. */
+  still?: boolean
   /** SVG content to show in the middle in place of the percent. */
   children?: ReactNode
 }
 
-export function Ring({ value, label, size = 56, stroke = 6, children }: RingProps) {
+export function Ring({ value, label, size = 56, stroke = 6, still = false, children }: RingProps) {
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
   const percent = value === null ? 0 : Math.max(0, Math.min(100, value))
@@ -33,7 +35,7 @@ export function Ring({ value, label, size = 56, stroke = 6, children }: RingProp
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - percent / 100)}
           transform={`rotate(-90 ${center} ${center})`}
-          className="transition-[stroke-dashoffset] duration-900 ease-soft"
+          className={still ? undefined : 'transition-[stroke-dashoffset] duration-900 ease-soft'}
         />
       )}
       {children ?? (

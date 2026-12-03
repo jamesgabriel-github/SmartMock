@@ -2,6 +2,15 @@ using SmartMock.Api.Data;
 
 namespace SmartMock.Api.TestTaking;
 
+/// <summary>What the results page says about a percent.</summary>
+public enum Verdict
+{
+    Excellent,
+    Passed,
+    Almost,
+    KeepReviewing,
+}
+
 /// <summary>Grading (docs/06 section 4.2), the same for signed-in users and guests. It reads only the test's own
 /// copy of a question, never the live one.</summary>
 public static class Grader
@@ -71,6 +80,13 @@ public static class Grader
             : (int)Math.Round(score * 100 / answers.Count, MidpointRounding.AwayFromZero);
         return (score, percent);
     }
+
+    /// <param name="passMark">Tests:PassMark, the percent that passes.</param>
+    public static Verdict VerdictFor(int percent, int passMark) =>
+        percent >= 90 ? Verdict.Excellent
+        : percent >= passMark ? Verdict.Passed
+        : percent >= 50 ? Verdict.Almost
+        : Verdict.KeepReviewing;
 
     /// <summary>One wrong, missing or extra character in an answer of 6 or more letters. That character has to
     /// be a letter or a space: a digit or a symbol is never a typo, so 1898 isn't 1899 (Gab, 2026-12-02).</summary>

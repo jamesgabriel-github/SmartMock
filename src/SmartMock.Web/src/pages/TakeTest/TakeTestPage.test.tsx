@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Check, Test, TestItem } from '../../api/attempts'
 import { fakeApi, problem, renderApp } from '../../test/app'
 import { aBank } from '../../test/banks'
+import { aResult } from '../../test/results'
 import { PHONE_WIDTH, setScreenWidth } from '../../test/screen'
 
 const item = (position: number, more: Partial<TestItem>): TestItem => ({
@@ -71,7 +72,7 @@ function open(test: Test = aTest(), replies: Replies = {}, language: 'en' | 'tl'
     signedIn: true,
     language,
     banks: [aBank(1, 'Philippine History', { hue: 1 })],
-    replies: { [TEST]: ok(test), [SUBMIT]: ok({ id: 88 }), [LEAVE]: { status: 204 }, ...replies },
+    replies: { [TEST]: ok(test), [SUBMIT]: ok(aResult()), [LEAVE]: { status: 204 }, ...replies },
   })
   return { api, ...renderApp('/test/88') }
 }
@@ -363,7 +364,7 @@ describe('Taking a test', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/results/88'))
     expect(sent(api, SUBMIT)).toEqual([{ answers: [{ position: 4, text: 'True' }], timedOut: false }])
-    expect(await screen.findByText(/Your test is finished/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Excellent!', level: 1 })).toBeInTheDocument()
   })
 
   it('goes straight to the results when nothing is blank', async () => {
@@ -503,7 +504,7 @@ describe('Taking a test', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Time’s up, but your answers weren’t sent.')
     screen.getAllByRole('radio').forEach((r) => expect(r).toBeDisabled())
-    api.replies[SUBMIT] = ok({ id: 88 })
+    api.replies[SUBMIT] = ok(aResult())
     await user.click(button('Try again'))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/results/88'))

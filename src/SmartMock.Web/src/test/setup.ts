@@ -6,6 +6,9 @@ import { DESKTOP, installMatchMedia, setReducedMotion, setScreenWidth } from './
 // Stand-ins for what jsdom lacks.
 installMatchMedia()
 
+// No drawing: the confetti finds no context and leaves its canvas empty.
+HTMLCanvasElement.prototype.getContext = () => null
+
 window.ResizeObserver = class {
   observe() {}
   unobserve() {}

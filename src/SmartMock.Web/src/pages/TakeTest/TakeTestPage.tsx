@@ -1,7 +1,7 @@
 /* /test/:attemptId: your own unfinished test, and what the runner's calls do for a signed-in user. */
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import { checkAnswer, leaveTest, readTest, submitTest, testFinished, useTest, type Test } from '../../api/attempts'
+import { checkAnswer, keepResult, leaveTest, readTest, submitTest, testFinished, useTest, type Test } from '../../api/attempts'
 import { ApiError } from '../../api/client'
 import { Crumb } from '../../components/Crumb'
 import { LoadError } from '../../components/LoadError'
@@ -76,7 +76,7 @@ function Running({ test, loadedAt, reload }: RunningProps) {
 
     async submit(answers, timedOut) {
       try {
-        await submitTest(attemptId, answers, timedOut)
+        keepResult(client, attemptId, await submitTest(attemptId, answers, timedOut))
       } catch (error) {
         if (isGone(error)) reload()
         if (!hasCode(error, 'already_finished')) throw error

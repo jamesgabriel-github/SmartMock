@@ -543,9 +543,9 @@ API (signed in): `GET /api/attempts/{id}/test`, `POST /api/attempts/{id}/check`,
   - **Chips:**
     - "New best for this bank", which pops in late.
     - "{n} fully correct".
-    - "{mm:ss} taken".
+    - "{mm:ss} taken". With a timer it never reads more than the timer, even when a test left closed is only sent when it's opened again (Gab, 3 December 2026).
     - "best run {n} in a row" with a flame, when 2 or more.
-  - **Buttons:** **Take another test** (setup for the same bank or shared bank) and **Back to bank** or **Back to shared bank**.
+  - **Buttons:** **Take another test** (setup for the same bank or shared bank) and **Back to bank** or **Back to shared bank**. If the bank was deleted, one **Results** button, which goes to Results, takes the place of both (Gab, 3 December 2026).
 - **Guest note**, for guests only, in an accent-soft box: "**You took this test as a guest, so this result isn't saved.** Make a free account to keep your scores, build your own banks and answer by voice." with **Sign up or log in**.
 - **Breakdown by type:** a bar per type that ran (Multiple choice, Identification, Enumeration, True or false) with "{got}/{of}".
 - **Your answers,** with a "Show only mistakes" checkbox. Each row has:

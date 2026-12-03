@@ -77,9 +77,21 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
         if (attempt is null) return ApiProblems.NotFound(HttpContext);
         if (attempt.FinishedAt is not null) return Conflicting(ErrorCodes.AlreadyFinished);
 
-        var ownBank = attempt.BankId is { } bankId
-            && await db.Banks.OwnedBy(userId).AnyAsync(b => b.Id == bankId, cancellationToken);
-        return TestResponse.From(attempt, ownBank ? attempt.BankId : null, clock.GetUtcNow());
+        return TestResponse.From(attempt, await OwnBankIdAsync(attempt, cancellationToken), clock.GetUtcNow());
+    }
+
+    /// <summary>The result of a finished test.</summary>
+    [HttpGet("{id:long}")]
+    public async Task<ActionResult<ResultResponse>> Result(long id, CancellationToken cancellationToken)
+    {
+        var attempt = await db.Attempts.OwnedBy(User.GetUserId())
+            .AsNoTracking()
+            .Include(a => a.Answers)
+            .SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
+        if (attempt is null) return ApiProblems.NotFound(HttpContext);
+        if (attempt.FinishedAt is null) return Conflicting(ErrorCodes.NotFinished);
+
+        return await ResultAsync(attempt, cancellationToken);
     }
 
     /// <summary>Practice: grades one answer.</summary>
@@ -105,7 +117,7 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
 
     /// <summary>Grades what's left and finishes the test.</summary>
     [HttpPost("{id:long}/submit")]
-    public async Task<ActionResult<SubmitResponse>> Submit(long id, SubmitInput input, CancellationToken cancellationToken)
+    public async Task<ActionResult<ResultResponse>> Submit(long id, SubmitInput input, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await LockUnfinishedAsync(id, cancellationToken)) return await NotRunningAsync(id, cancellationToken);
@@ -115,7 +127,7 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return new SubmitResponse(attempt.Id);
+        return await ResultAsync(attempt, cancellationToken);
     }
 
     /// <summary>Leave: deletes an unfinished test. A finished one is history, and stays.</summary>
@@ -127,6 +139,34 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
             .Where(a => a.Id == id && a.FinishedAt == null)
             .ExecuteDeleteAsync(cancellationToken);
         return deleted == 1 ? NoContent() : await NotRunningAsync(id, cancellationToken);
+    }
+
+    /// <param name="attempt">A finished test of yours with its answers loaded.</param>
+    private async Task<ResultResponse> ResultAsync(Attempt attempt, CancellationToken cancellationToken) =>
+        ResultResponse.From(
+            attempt,
+            attempt.Id,
+            await OwnBankIdAsync(attempt, cancellationToken),
+            await IsNewBestAsync(attempt, cancellationToken),
+            options.Value.PassMark);
+
+    /// <summary>The test's bank, or null if it's gone or isn't yours.</summary>
+    private async Task<long?> OwnBankIdAsync(Attempt attempt, CancellationToken cancellationToken) =>
+        attempt.BankId is { } bankId
+        && await db.Banks.OwnedBy(User.GetUserId()).AnyAsync(b => b.Id == bankId, cancellationToken)
+            ? bankId
+            : null;
+
+    /// <summary>Whether this beat every test you finished before it from the same bank, with at least one to
+    /// beat.</summary>
+    private async Task<bool> IsNewBestAsync(Attempt attempt, CancellationToken cancellationToken)
+    {
+        if (attempt.BankId is not { } bankId) return false;
+
+        var best = await db.Attempts.OwnedBy(User.GetUserId())
+            .Where(a => a.BankId == bankId && a.Id != attempt.Id && a.FinishedAt < attempt.FinishedAt)
+            .MaxAsync(a => a.Percent, cancellationToken);
+        return best is not null && attempt.Percent > best;
     }
 
     /// <summary>Locks the row of your unfinished test until the transaction ends, so a double tap, or the timer

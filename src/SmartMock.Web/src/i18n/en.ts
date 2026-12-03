@@ -69,6 +69,7 @@ export const en = {
 
   'ring.none': 'No tests yet',
   'ring.best': 'Best score {n}%',
+  'ring.score': 'Score {n}%',
 
   'bank.crumb': 'All banks',
   'bank.eyebrow': 'Question bank',
@@ -286,9 +287,33 @@ export const en = {
   'test.cheer5': 'Ayos!',
   'test.cheer6': 'Spot on!',
 
-  // Until the results page is built (Milestone 8, step 3).
-  'result.crumb': 'Results',
-  'result.placeholder': 'Your test is finished and saved. The page with your score comes next.',
+  'date.today': 'today',
+  'date.yesterday': 'yesterday',
+  'date.daysAgo': '{n} days ago',
+
+  'result.practiceResults': 'Practice results',
+  'result.examResults': 'Exam results',
+  'result.excellent': 'Excellent!',
+  'result.passed': 'Passed!',
+  'result.almost': 'Almost there',
+  'result.keepReviewing': 'Keep reviewing',
+  'result.line': '{score} out of {n} · passing mark is {mark}%',
+  'result.timeRanOut': 'time ran out',
+  'result.newBest': 'New best for this bank',
+  'result.fullyCorrect': '{n} fully correct',
+  'result.taken': '{time} taken',
+  'result.again': 'Take another test',
+  'result.backToBank': 'Back to bank',
+  'result.byType': 'Score by question type',
+  'result.answers': 'Your answers',
+  'result.onlyMistakes': 'Show only mistakes',
+  'result.right': 'Correct',
+  'result.partly': 'Partly correct',
+  'result.wrong': 'Wrong',
+  'result.items': '{hit} of {total} items',
+  'result.yourAnswer': 'Your answer',
+  'result.correct': 'Correct',
+  'result.blank': '(blank)',
 
   'results.title': 'Results',
   'results.empty': 'No tests taken yet. Your results will show up here.',
@@ -365,4 +390,5 @@ export const en = {
   'errors.already_checked': 'You already checked this answer.',
   'errors.time_up': 'Time’s up. Your answers are being submitted.',
   'errors.already_finished': 'This test is already finished.',
+  'errors.not_finished': 'This test isn’t finished yet.',
 }

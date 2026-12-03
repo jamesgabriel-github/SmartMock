@@ -463,6 +463,8 @@ Show the Hangfire dashboard only in Development.
 }
 ```
 
+`durationSeconds` is the whole seconds from `startedAt` to `finishedAt`, and never more than the timer (Gab, 2026-12-03). `yourAnswer` and `yourItems` are null for a question left blank. `bankId` is null when there's no bank of the user's to go back to.
+
 `bankExists` is true only when the bank still exists and belongs to this user. The results page uses it to choose between "Back to bank" and Results. For a test from a shared bank, `shareCode` is set, and the page offers "Back to shared bank".
 
 ### 5.5 Sharing by code

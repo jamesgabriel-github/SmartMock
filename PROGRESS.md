@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 7 (2026-12-02).
-- **In progress:** Milestone 8. Steps 1 (setup) and 2 (runner) are done. Next is step 3 (results page); see **Milestone 8** below for the plan.
+- **In progress:** Milestone 8. Steps 1 (setup), 2 (runner) and 3 (results page) are done. Next is step 4 (history and clean-up); see **Milestone 8** below for the plan.
 
 ## Milestones
 
@@ -20,7 +20,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 5 | Basic mode generator (logic only) | Done |
 | 6 | Generate drafts from text, a web page or a file | Done |
 | 7 | Review drafts | Done |
-| 8 | Taking tests and results | Steps 1 and 2 of 4 done |
+| 8 | Taking tests and results | Steps 1 to 3 of 4 done |
 | 9 | Home, streak, 7-day chart and "in a row" | |
 | 10 | Share a bank by code | |
 | 11 | Guests take a test from a share code | |
@@ -146,14 +146,32 @@ Seen on that article, not fixed:
 - **Tests:** `GradingTests.cs`, `RunTestTests.cs` and `TakeTestPage.test.tsx`. At the end: 287 generator, 393 API and 575 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
 - Checked in headless Edge on a temporary database: a Practice test from setup with all four answer types, a refresh in the middle, an Exam in Tagalog, the timer running out (the page's clock moved forward), Leave, and no sideways scrolling at 360, 390, 412, 721 and 1280px with 4 and 50 questions, also with the sheet held at the start of its slide and shake. Screenshots looked at in light and dark, not every screen in both. Not tried on a real phone.
 
+#### Step 3: results page (done)
+
+- **API:** `GET /api/attempts/{id}`, and submit returns the same `ResultResponse` (built from an `Attempt` object, so guest tests can use it). `Grader.VerdictFor`. Banks now send `bestPercent`. No migration.
+- **React:** `pages/Result/`, `components/Confetti.tsx`, `i18n/dates.ts` (`manilaDate`, `daysAgo`, `agoText`) and `useResult`. Submit stores the result with `keepResult`, which also marks it as just finished (in memory), so confetti plays once. The `/results` list is still the placeholder.
+- **Tests:** `ResultTests.cs`, `ResultPage.test.tsx`, `dates.test.ts` and `src/test/results.ts`. At the end: 287 generator, 414 API and 629 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
+- Checked in headless Edge on a temporary database: confetti after passing and not after a reload, a deleted bank, and no sideways scrolling at 360, 390, 412, 721 and 1280px in both languages, light and dark ("Napakahusay!" stays on one line at 360px). Screenshots looked at for some of these, not all. Not tried on a real phone.
+
 #### Still to do
 
-- **Step 3, results page:** `GET /api/attempts/{id}` (verdict, breakdown by type, `isNewBest`), fill `bestPercent`, score head with counting ring, chips, answers, "Show only mistakes", confetti only right after passing. Tests: verdict boundaries, rounding, `isNewBest`, results unchanged after edits and deletes.
 - **Step 4, history and clean-up:** `GET /api/attempts` (20 at a time), the Results page with Show more and dates in Philippine time, **Start a test** (docs/05 section 4; `AttemptRow` has no `bankId`, so get it from the latest test's result), `CleanUpJob` (daily 03:00 Manila: unfinished tests over 24 hours, unsaved sources over 7 days), the headless Edge check (both languages, light and dark, 360, 390, 412, 721 and 1280px).
 
 ## Decisions made while building
 
 ### Milestone 8
+
+Gab, 2026-12-03, with the step 3 plan (written into `docs/05` and, for the time taken, `docs/06`):
+
+- With the bank deleted, a result's two buttons become one **Results** button.
+- "{mm:ss} taken" is capped at the timer.
+
+Approved with the step 3 plan:
+
+- "New best for this bank" shows whenever `isNewBest` is true, also when a result is reopened (the prototype shows it only right after finishing).
+- The "best run" chip is left for Milestone 9.
+- From the prototype: a blank answer reads "(blank)", the breakdown shows part scores with 1 decimal, and "Show only mistakes" on a perfect test leaves the list empty.
+- Result rows don't repeat "Counted as correct".
 
 Gab, 2026-12-02, in step 2 (written into `docs/04`): "Counted as correct" shows only for an accepted alternate or a 1-letter typo. "jose rizal" for "José Rizal" is an exact match, with no note.
 

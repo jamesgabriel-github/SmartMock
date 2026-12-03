@@ -89,8 +89,9 @@ public class BanksController(AppDbContext db, TimeProvider clock) : ControllerBa
         (await SummariesAsync(db.Banks.OwnedBy(User.GetUserId()).Where(b => b.Id == id))).SingleOrDefault();
 
     /// <summary>Newest first.</summary>
-    private static async Task<List<BankSummaryResponse>> SummariesAsync(IQueryable<Bank> banks)
+    private async Task<List<BankSummaryResponse>> SummariesAsync(IQueryable<Bank> banks)
     {
+        var finished = db.Attempts.OwnedBy(User.GetUserId()).Where(a => a.FinishedAt != null);
         var rows = await banks
             .OrderByDescending(b => b.CreatedAt)
             .ThenByDescending(b => b.Id)
@@ -103,12 +104,13 @@ public class BanksController(AppDbContext db, TimeProvider clock) : ControllerBa
                 Drafts = b.Questions.Count(q => q.Status == QuestionStatus.Draft),
                 b.CopiedFromOwnerName,
                 b.CreatedAt,
+                Best = finished.Where(a => a.BankId == b.Id).Max(a => a.Percent),
             })
             .ToListAsync();
 
-        // The best score arrives with tests (Milestone 8), and sharing in Milestone 10.
+        // Sharing arrives in Milestone 10.
         return rows.Select(b => new BankSummaryResponse(
-            b.Id, b.Name, b.Hue, b.Ready, b.Drafts, BestPercent: null, IsShared: false,
+            b.Id, b.Name, b.Hue, b.Ready, b.Drafts, b.Best, IsShared: false,
             b.CopiedFromOwnerName is null ? null : new CopiedFromResponse(b.CopiedFromOwnerName),
             b.CreatedAt.UtcDateTime)).ToList();
     }
