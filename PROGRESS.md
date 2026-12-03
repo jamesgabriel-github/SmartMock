@@ -228,7 +228,7 @@ Plan approved by Gab (2026-12-03), in three steps, stopping after each. No migra
 - **Tests:** more in `SharedPage.test.tsx` and `AuthPage.test.tsx`. At the end: 287 generator, 552 API and 923 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
 - Checked in headless Edge on a temporary database with the published app: the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915, the bottom bar hiding, a code opened by tapping, Log in to save a copy, Back to the start page, signing up and coming back, a code opened after logging out, and no sideways scrolling, clipping or tap targets under 44px on phones on the start page, the preview, a bank with no Ready questions, and both failure pages at 360, 375, 390, 412, 721, 820 and 1280px, in both languages, light and dark. Screenshots looked at for some of these, not all. Not tried on a real phone.
 - **Fixed during the check:** in Tagalog at 360px, a long **Open test** button left the code field too narrow for a whole code. It now reads "Buksan".
-- Seen, not fixed: on the phone start page, tapping the code field hides the bottom bar and the cards grow into its space, so the field moves 76px down (at 360 × 640). The prototype hides the bar the same way.
+- **Changed after the check:** removing the bottom bar, as the prototype does, moved the code field 76px down as it was tapped (at 360 × 640). The bar now turns invisible and keeps its space. Checked again at 360 × 640, 375 × 667, 390 × 664 and 412 × 915 in both languages, with the React build alone: the field stays put, and a tapped **Open test** opens the code.
 
 #### Step 3: React, the guest's test
 
@@ -242,6 +242,8 @@ Gab, 2026-12-03, approved with the step 2 plan (for `docs/05` in step 3):
 
 - On phones the guest header has the logo, pill and button on one line, and the language switch on a second.
 - Test setup for a shared bank stays behind log in until guest setup is built in step 3.
+
+Gab, 2026-12-03, after the step 2 browser check (written into `docs/05`): the phone start page's hidden bottom bar keeps its space, so the share-code field doesn't move.
 
 Added during step 2 (not yet seen by Gab):
 

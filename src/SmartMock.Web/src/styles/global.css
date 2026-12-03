@@ -175,9 +175,10 @@
 }
 
 /* The start page's bottom bar goes while a share code is being typed or is in the field, so it never covers the
-   field or Open test. (Safari doesn't focus a tapped button, so focus alone isn't enough.) */
+   field or Open test. (Safari doesn't focus a tapped button, so focus alone isn't enough.) It keeps its space,
+   so the field doesn't move as it's tapped (Gab, 2026-12-03). */
 .landing:has(.guest-box :focus, .guest-box input:not(:placeholder-shown)) .landing-bar {
-  display: none;
+  visibility: hidden;
 }
 
 /* On phones a toast sits above the tab bar. Outside the layers, so it beats the toast's own bottom utility. */
