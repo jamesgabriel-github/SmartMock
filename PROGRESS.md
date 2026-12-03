@@ -7,7 +7,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 ## Where we are
 
 - **Last finished:** Milestone 8 (2026-12-03).
-- **Next:** Milestone 9.
+- **Next:** Milestone 9, step 2 (step 1, the API, is done).
 
 ## Milestones
 
@@ -21,7 +21,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 6 | Generate drafts from text, a web page or a file | Done |
 | 7 | Review drafts | Done |
 | 8 | Taking tests and results | Done |
-| 9 | Home, streak, 7-day chart and "in a row" | |
+| 9 | Home, streak, 7-day chart and "in a row" | Step 1 of 2 done |
 | 10 | Share a bank by code | |
 | 11 | Guests take a test from a share code | |
 | 12 | Voice | |
@@ -160,7 +160,33 @@ Seen on that article, not fixed:
 - **Tests:** `HistoryTests.cs`, `CleanUpTests.cs`, one more in `HangfireTests.cs`, `ResultsPage.test.tsx` and `src/test/results.ts` (`aRow`, `aPage`). At the end: 287 generator, 437 API and 652 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
 - Checked in headless Edge on a temporary database: the milestone's check list (the 5-minute timer by moving the page's clock forward), Results newest first, Start a test, Show more with 25 tests, the clean-up triggered from the Hangfire dashboard, and no sideways scrolling, clipping or tap targets under 44px on Results at 360, 390, 412, 721 and 1280px in both languages, light and dark. Screenshots looked at for some of these, not all. Not tried on a real phone.
 
+### Milestone 9
+
+#### Step 1: API (done)
+
+- **API:** `GET /api/me/progress` (`Controllers/ProgressController`, worked out by `Progress/ProgressBuilder`). `AppCalendar.DayOf` gives the Manila day of a moment. No migration.
+- **In a row:** `TestTaking/AnswerRuns` walks the checked answers in the order checked (the position settles a tie). Check and `Test` now send the real `inARow` and `bestRun`, and submit saves `best_run` (Practice only; 0 with nothing checked).
+- **Tests:** `ProgressTests.cs`, `InARowTests.cs` and `Support/SetClock.cs`, a clock a test can set to a Manila time. Moving it more than 14 days past a log in ends the login. At the end: 287 generator and 460 API tests, all passing; .NET build with no warnings. React wasn't changed.
+
+#### Step 2: Home, counter and results chip (not started)
+
+- Home from `docs/05` section 5.2, replacing the placeholder (`pages/Home/`, remove `home.placeholder`). The pretend API in `src/test/app.tsx` needs `GET /api/me/progress`.
+- The "in a row" counter in `pages/TakeTest/Runner.tsx` (`TakeTestPage`'s `already_checked` path should take the fresh `inARow`), and the "best run" chip in `pages/Result/ScoreHead.tsx`.
+- Vitest tests, `npm run lint` and `build`, a headless Edge check of the milestone's list and of 360, 390, 412, 721 and 1280px in both languages, light and dark, then `docs/05` and this file.
+
 ## Decisions made while building
+
+### Milestone 9
+
+Gab, 2026-12-03, approved with the plan (write them into `docs/05` in step 2):
+
+- Home's greeting and date follow Philippine time. The date comes from `today` in the progress.
+- With tests taken but the last one's bank gone or without Ready questions, the card shows the newest bank with Ready questions under "Start here", with "{n} questions ready." (as in the prototype).
+- With no banks, **Your banks** keeps its heading and **Manage banks**, with no cards.
+- Counts of 1 get singular wording: "question answered in the last 7 days", "average of your last test", "draft waiting for review →", "1 question ready."
+- Tests finished before this milestone keep an empty `best_run`.
+
+Added during step 1 (not yet seen by Gab): in a `Test`, each checked item's `check` holds `inARow` and `bestRun` as they stood right after that check.
 
 ### Milestone 8
 

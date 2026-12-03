@@ -48,6 +48,8 @@ public static class TestMarking
         }
 
         (attempt.Score, attempt.Percent) = Grader.Totals(attempt.Answers);
+        // Exam marks nothing until now, so it has no run.
+        attempt.BestRun = attempt.Mode == TestMode.Practice ? AnswerRuns.Latest(attempt.Answers).Best : null;
         attempt.FinishedAt = now;
         attempt.TimedOut = attempt.DeadlineAt is not null && (input.TimedOut || PastDeadline(attempt, now, grace));
     }

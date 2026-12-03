@@ -74,7 +74,7 @@ public class RunTestTests(DatabaseFixture app)
         Assert.Equal("Emilio Aguinaldo", Of(check, "correctAnswer").GetString());
         Assert.Equal("He was sworn in at Malolos.", Of(check, "explanation").GetString());
         Assert.Equal(JsonValueKind.Null, Of(check, "matchedBy").ValueKind);
-        Assert.Equal(0, Of(check, "inARow").GetInt32());
+        Assert.Equal(1, Of(check, "inARow").GetInt32());
         Assert.Equal(right, Of(Of(check, "response"), "choice").GetInt32());
 
         var row = (await app.AttemptRowAsync(id))!;

@@ -51,7 +51,8 @@ public class Attempt
 
     public int? Percent { get; set; }
 
-    /// <summary>Practice only. Filled from Milestone 9.</summary>
+    /// <summary>Practice only: the longest run of fully right checks, filled by submit. Null for Exam, and for
+    /// tests finished before the counter was built.</summary>
     public int? BestRun { get; set; }
 
     public List<AttemptAnswer> Answers { get; set; } = [];

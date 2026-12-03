@@ -78,7 +78,8 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Data/                         Entities, AppDbContext, OwnedBy (a user's own rows) and Migrations/
   Questions/                    Rules for questions: validation, answer comparison, check_explanation
   Sources/                      Generating drafts: the Hangfire job, its queue and the stored result; Web/ downloads pages safely, Reading/ gets the text out of pages and files
-  TestTaking/                   Tests: checking the settings, picking and copying the questions, and grading; works on objects only, so guest tests can use it
+  TestTaking/                   Tests: checking the settings, picking and copying the questions, grading and the "in a row" count; works on objects only, so guest tests can use it
+  Progress/                     The day streak, 7-day chart and recent average, worked out from finished tests
   Jobs/                         Jobs Hangfire runs by the clock: the daily clean-up, at 03:00 Manila
   Auth/, Config/, Errors/       Sign-in helpers, options classes and rate limits, and error codes with problem details
 src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator) and text cleaning; pure C#, no web or database code

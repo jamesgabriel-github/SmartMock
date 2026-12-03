@@ -71,7 +71,8 @@ public sealed record CheckResponse(
     GivenAnswerResponse Response)
 {
     /// <summary>A graded answer.</summary>
-    public static CheckResponse From(AttemptAnswer answer) => new(
+    /// <param name="run">The "in a row" counter right after this answer was checked.</param>
+    public static CheckResponse From(AttemptAnswer answer, Run run) => new(
         answer.Position,
         answer.Score ?? 0,
         answer.Hit,
@@ -81,9 +82,8 @@ public sealed record CheckResponse(
         answer.RunAs == Data.RunAs.Enumeration ? answer.Items : null,
         answer.Explanation,
         answer.SourceExcerpt,
-        // The "in a row" counter arrives in Milestone 9.
-        InARow: 0,
-        BestRun: 0,
+        run.Current,
+        run.Best,
         new GivenAnswerResponse(answer.ResponseChoice, answer.ResponseText, answer.ResponseItems));
 }
 
@@ -98,14 +98,15 @@ public sealed record TestItemResponse(
     string? Language,
     CheckResponse? Check)
 {
-    public static TestItemResponse From(AttemptAnswer answer) => new(
+    /// <param name="run">The "in a row" counter right after this answer was checked; null if it wasn't.</param>
+    public static TestItemResponse From(AttemptAnswer answer, Run? run) => new(
         answer.Position,
         EnumText.Of(answer.RunAs),
         answer.Prompt,
         answer.RunAs == Data.RunAs.MultipleChoice ? answer.Choices : null,
         answer.RunAs == Data.RunAs.Enumeration ? answer.Items.Count : null,
         answer.Language,
-        answer.CheckedAt is null ? null : CheckResponse.From(answer));
+        run is { } after ? CheckResponse.From(answer, after) : null);
 }
 
 public sealed record TestResponse(
@@ -125,20 +126,27 @@ public sealed record TestResponse(
     /// <summary>The attempt with its answers loaded. The seconds left are counted by the server's clock, so a
     /// device with a wrong clock still gets the right countdown.</summary>
     /// <param name="bankId">The bank to go back to: null if it's gone or isn't the user's own.</param>
-    public static TestResponse From(Attempt attempt, long? bankId, DateTimeOffset now) => new(
-        attempt.Id,
-        bankId,
-        attempt.BankName,
-        attempt.Hue,
-        EnumText.Of(attempt.Style),
-        EnumText.Of(attempt.Mode),
-        EnumText.Of(attempt.Delivery),
-        attempt.StartedAt.UtcDateTime,
-        attempt.DeadlineAt?.UtcDateTime,
-        attempt.DeadlineAt is { } deadline ? (int)Math.Max(0, Math.Ceiling((deadline - now).TotalSeconds)) : null,
-        attempt.Answers.OrderBy(a => a.Position).Select(TestItemResponse.From).ToList(),
-        // The "in a row" counter arrives in Milestone 9.
-        InARow: 0);
+    public static TestResponse From(Attempt attempt, long? bankId, DateTimeOffset now)
+    {
+        var runs = AnswerRuns.Walk(attempt.Answers).ToDictionary(step => step.Answer.Position, step => step.Run);
+
+        return new(
+            attempt.Id,
+            bankId,
+            attempt.BankName,
+            attempt.Hue,
+            EnumText.Of(attempt.Style),
+            EnumText.Of(attempt.Mode),
+            EnumText.Of(attempt.Delivery),
+            attempt.StartedAt.UtcDateTime,
+            attempt.DeadlineAt?.UtcDateTime,
+            attempt.DeadlineAt is { } deadline ? (int)Math.Max(0, Math.Ceiling((deadline - now).TotalSeconds)) : null,
+            attempt.Answers
+                .OrderBy(a => a.Position)
+                .Select(a => TestItemResponse.From(a, runs.TryGetValue(a.Position, out var run) ? run : null))
+                .ToList(),
+            AnswerRuns.Latest(attempt.Answers).Current);
+    }
 }
 
 /// <summary>One finished test in the history (docs/06 section 5.4).</summary>

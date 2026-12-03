@@ -157,7 +157,8 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return CheckResponse.From(answer!);
+        // The answer just checked is the latest one.
+        return CheckResponse.From(answer!, AnswerRuns.Latest(attempt.Answers));
     }
 
     /// <summary>Grades what's left and finishes the test.</summary>
