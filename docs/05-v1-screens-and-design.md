@@ -123,7 +123,7 @@ Charts are plain elements, not a chart library: the 7-day bars are `div`s, the s
 | `/s/:code/result` | A guest's result (kept in React state) | Guests |
 | `*` | Not found | Anyone |
 
-A signed-in user who starts a test from `/s/:code/test/new` gets a normal attempt and goes to `/test/:attemptId`, then `/results/:attemptId`. A guest who refreshes `/s/:code/test` or `/s/:code/result` goes back to the preview, since nothing is saved.
+A signed-in user who starts a test from `/s/:code/test/new` gets a normal attempt and goes to `/test/:attemptId`, then `/results/:attemptId`. A guest who refreshes `/s/:code/test` or `/s/:code/result` goes back to the preview, since nothing is saved. Their test and result are otherwise kept while the page stays loaded, so going to log in and back with the browser's Back button shows the result again. Signing in forgets both (Gab, 3 December 2026).
 
 ### Desktop header (wider than 720px)
 
@@ -165,6 +165,10 @@ While taking a test, the main navigation and the tab bar are hidden, and the log
 ### Guest shell
 
 A guest sees a header with the logo, a "Guest" pill and a "Log in or sign up" button (it opens `/login`), and nothing else. No navigation, no tab bar, no account menu.
+
+- The header also has the language switch (5.1). The logo isn't a link, and the word "SmartMock" beside it hides on phones, as in the prototype (Gab, 3 December 2026).
+- On phones the logo, pill and button are on one line, and the language switch is on a second (Gab, 3 December 2026).
+- During a guest's test, "Log in or sign up" is hidden, so the test's own Leave button is the way out. On phones the language switch then moves up to the first line (Gab, 3 December 2026).
 
 ## 5. Screens
 
@@ -423,7 +427,7 @@ API: `POST /api/banks/{id}/share`, `POST /api/banks/{id}/share/renew`, `POST /ap
 - **Buttons:**
   - **Take a test** goes to `/s/:code/test/new`.
   - Signed-in users also get **Save a copy to my banks**. It reads **Save another copy** if they already have one, and then **Open my copy** also shows. Saving shows "Saved {n} questions to your banks" and opens the copy.
-  - Guests get **Log in to save a copy** instead.
+  - Guests get **Log in to save a copy** instead. With no Ready questions it's disabled too (Gab, 3 December 2026).
 - **A note under the buttons:**
   - Guests: "You're a guest, so you can take this test without an account. Your score won't be saved, and voice answers need an account."
   - Signed-in users: "A saved copy is yours to edit. {first name} won't see your answers or scores."
@@ -431,6 +435,9 @@ API: `POST /api/banks/{id}/share`, `POST /api/banks/{id}/share/renew`, `POST /ap
 - **A shared bank with no Ready questions** (the owner put them all back to draft): Take a test and Save a copy are disabled, with "This bank has no Ready questions yet." (Gab, 3 December 2026).
 - **The questions:** a numbered list of prompts with their format pill, each with "Answers stay hidden until you take the test."
 - **A code that doesn't work** (unknown, turned off, replaced or ended): "**This code doesn't work.** Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one." Guests also get "Back to the start page".
+  - A typed address such as `/s/k7qx-4m2p` is rewritten to the plain 8 characters. One that can't be a code shows this page without asking the server (Gab, 3 December 2026).
+  - A start or a save that finds the code dead or blocked changes the page to the matching one, with no toast (Gab, 3 December 2026).
+- **A count of 1** gets singular wording: on the preview, in the "Saved …" toast and in "Wait 1 minute" (Gab, 3 December 2026).
 - **Too many wrong codes** (429 `share_tries_used`, Gab, 2 December 2026): "**Too many codes didn't work.** Wait {n} minutes before trying another code. Check the code with the person who shared it." {n} comes from the `Retry-After` header, rounded up. Same layout and buttons as the code that doesn't work.
 
 API: `GET /api/shared/{code}`, `POST /api/shared/{code}/copy`.
@@ -458,6 +465,9 @@ Narrow column.
   - If the browser has no `SpeechRecognition`, the hint is instead "This browser can read questions aloud but can't take spoken answers here, so you'll type them. Voice answers work in Chrome and Edge."
   - Guests see only Text, with "Voice answers need an account. As a guest you answer by typing or tapping."
 - **Start:** "Start practice · {n} questions" or "Start exam · {n} questions" (primary, big, full width on phones).
+
+- **A shared bank with no Ready questions,** when setup is opened directly: the band and "This bank has no Ready questions yet." (Gab, 3 December 2026).
+- **If the session changed somewhere else:** a signed-in page whose start finds nobody signed in goes to log in and comes back. A guest page whose start finds someone signed in opens their ordinary test (Gab, 3 December 2026).
 
 API: `POST /api/attempts`, or `POST /api/shared/{code}/tests`.
 
@@ -521,6 +531,14 @@ The page uses the bank's hue.
   - For multiple choice, "B", "letter B" or the option's text picks it.
   - For true or false, "true", "tama" or "totoo" means True, and "false" or "mali" means False.
   - For enumeration, the transcript splits on commas, semicolons and "and" into the item fields.
+
+**A guest's test** (Gab, 3 December 2026):
+
+- **Leave** calls nothing: the browser forgets the test and goes to the shared preview.
+- A check or submit that finds the code no longer working changes the page to "**This test has ended.** Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one." with **Back to the start page**.
+- When only the test is gone, such as after its 2 hours: "**This test has ended.** Start it again with the share code." with **Back to shared bank**.
+- If it's gone and too many wrong codes have been tried, the "Too many codes didn't work" page (5.8) shows.
+- Any other failure shows a toast, and the test stays.
 
 API (signed in): `GET /api/attempts/{id}/test`, `POST /api/attempts/{id}/check`, `POST /api/attempts/{id}/submit`, `DELETE /api/attempts/{id}`. Guests use the matching `/api/shared/{code}/guest-tests/{id}/...` calls.
 

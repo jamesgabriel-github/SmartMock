@@ -6,9 +6,11 @@ import { BanksPage } from '../pages/Banks/BanksPage'
 import { HomePage } from '../pages/Home/HomePage'
 import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
 import { PreferencesPage } from '../pages/Preferences/PreferencesPage'
+import { GuestResultPage } from '../pages/Result/GuestResultPage'
 import { ResultPage } from '../pages/Result/ResultPage'
 import { ResultsPage } from '../pages/Results/ResultsPage'
 import { SharedPage } from '../pages/Shared/SharedPage'
+import { GuestTestPage } from '../pages/TakeTest/GuestTestPage'
 import { TakeTestPage } from '../pages/TakeTest/TakeTestPage'
 import { SharedSetupPage } from '../pages/TestSetup/SharedSetupPage'
 import { TestSetupPage } from '../pages/TestSetup/TestSetupPage'
@@ -29,8 +31,6 @@ export const routes: RouteObject[] = [
           { path: '/results', element: <ResultsPage /> },
           { path: '/results/:attemptId', element: <ResultPage /> },
           { path: '/preferences', element: <PreferencesPage /> },
-          // Guests get their own setup in Milestone 11, step 3.
-          { path: '/s/:code/test/new', element: <SharedSetupPage /> },
         ],
       },
       // Taking a test hides the navigation.
@@ -42,7 +42,15 @@ export const routes: RouteObject[] = [
   },
   {
     element: <SignedInOrGuest />,
-    children: [{ path: '/s/:code', element: <SharedPage /> }],
+    children: [
+      { path: '/s/:code', element: <SharedPage /> },
+      { path: '/s/:code/test/new', element: <SharedSetupPage /> },
+      { path: '/s/:code/result', element: <GuestResultPage /> },
+    ],
+  },
+  {
+    element: <SignedInOrGuest focus />,
+    children: [{ path: '/s/:code/test', element: <GuestTestPage /> }],
   },
   {
     element: <RequireSignedOut />,

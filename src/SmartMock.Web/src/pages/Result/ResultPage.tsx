@@ -1,5 +1,5 @@
 /* A finished test (docs/05 section 5.11). Everything on it comes from the test's own copy of the questions. */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, useParams } from 'react-router'
 import { forgetJustFinished, useResult, wasJustFinished, type TestResult } from '../../api/attempts'
@@ -29,7 +29,7 @@ function Loaded({ attemptId }: { attemptId: number }) {
   const [fresh] = useState(() => wasJustFinished(client, attemptId))
   useEffect(() => forgetJustFinished(client), [client])
 
-  if (result.data) return <Result result={result.data} fresh={fresh} />
+  if (result.data) return <ResultView result={result.data} fresh={fresh} />
 
   const { error } = result
   if (error instanceof ApiError && error.status === 404) return <NotFound signedIn />
@@ -42,8 +42,15 @@ function Loaded({ attemptId }: { attemptId: number }) {
   ) : null
 }
 
-/** @param fresh The student has only just finished this test. */
-function Result({ result, fresh }: { result: TestResult; fresh: boolean }) {
+type ResultViewProps = {
+  result: TestResult
+  /** The student has only just finished this test. */
+  fresh: boolean
+  /** Goes under the score. */
+  note?: ReactNode
+}
+
+export function ResultView({ result, fresh, note }: ResultViewProps) {
   return (
     <div className={cx(`hue-${result.hue}`, 'grid grid-cols-[minmax(0,1fr)] gap-[22px]')}>
       {fresh && result.percent >= result.passMark && <Confetti />}
@@ -51,6 +58,7 @@ function Result({ result, fresh }: { result: TestResult; fresh: boolean }) {
         <span className="min-w-0 wrap-anywhere">{result.bankName}</span>
       </Crumb>
       <ScoreHead result={result} />
+      {note}
       <Breakdown types={result.byType} />
       <Answers items={result.items} />
     </div>

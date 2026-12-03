@@ -49,12 +49,14 @@ function retry(failures: number, error: Error) {
   return failures < 1
 }
 
+/** The server no longer sees anyone signed in. Only news if we thought someone was. */
+export function sessionExpired(client: QueryClient) {
+  if (client.getQueryData(meKey)) endSession(client, 'expired')
+}
+
 export function createQueryClient() {
   const client = new QueryClient({ defaultOptions: { queries: { retry } } })
-  setUnauthorizedHandler(() => {
-    // Only news if we thought someone was signed in.
-    if (client.getQueryData(meKey)) endSession(client, 'expired')
-  })
+  setUnauthorizedHandler(() => sessionExpired(client))
   return client
 }
 

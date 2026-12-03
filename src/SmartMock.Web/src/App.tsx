@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router/dom'
 import { createQueryClient } from './api/session'
 import { ToastProvider } from './components/ToastProvider'
 import { LanguageProvider } from './i18n/LanguageProvider'
+import { GuestRunProvider } from './pages/Shared/GuestRunProvider'
 import { routes } from './routing/routes'
 
 const queryClient = createQueryClient()
@@ -19,7 +20,9 @@ export default function App({ client = queryClient, appRouter = router }: AppPro
     <QueryClientProvider client={client}>
       <LanguageProvider>
         <ToastProvider>
-          <RouterProvider router={appRouter} />
+          <GuestRunProvider>
+            <RouterProvider router={appRouter} />
+          </GuestRunProvider>
         </ToastProvider>
       </LanguageProvider>
     </QueryClientProvider>

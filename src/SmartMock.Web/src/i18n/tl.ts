@@ -39,6 +39,8 @@ export const tl: Record<keyof typeof en, string> = {
   'auth.createAccount': 'Gumawa ng account',
 
   'guest.pill': 'Bisita',
+  'guest.endedTitle': 'Natapos na ang pagsusulit na ito.',
+  'guest.endedText': 'Simulan ulit gamit ang share code.',
 
   'guestBox.title': 'May share code ka?',
   'guestBox.text': 'Kumuha ng pagsusulit ng kaklase kahit walang account.',
@@ -340,6 +342,7 @@ export const tl: Record<keyof typeof en, string> = {
   'setup.noTimer': 'Walang timer',
   'setup.minutes': '{n} minuto',
   'setup.shuffle': 'Haluin ang mga tanong',
+  'setup.guestNote': 'Kailangan ng account para sa pagsagot gamit ang boses. Bilang bisita, mag-type o mag-tap para sumagot.',
   'setup.startPractice': 'Simulan ang pagsasanay · {n} tanong',
   'setup.startPracticeOne': 'Simulan ang pagsasanay · {n} tanong',
   'setup.startExam': 'Simulan ang eksamen · {n} tanong',
@@ -422,6 +425,9 @@ export const tl: Record<keyof typeof en, string> = {
   'result.yourAnswer': 'Sagot mo',
   'result.correct': 'Tama',
   'result.blank': '(walang sagot)',
+  'result.guestTitle': 'Kumuha ka ng pagsusulit bilang bisita, kaya hindi mase-save ang resultang ito.',
+  'result.guestText': 'Gumawa ng libreng account para ma-save ang mga iskor mo, makagawa ng sarili mong mga bangko at makasagot gamit ang boses.',
+  'result.guestSignUp': 'Mag-sign up o mag-log in',
 
   'results.title': 'Mga Resulta',
   'results.sub': 'Lahat ng pagsusulit na nakuha mo, pinakabago muna.',

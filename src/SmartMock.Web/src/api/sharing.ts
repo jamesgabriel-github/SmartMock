@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import type { Test, TestSettings } from './attempts'
 import { bankChanged, type BankShare } from './banks'
 import { ApiError, deleteJson, getJson, postJson } from './client'
+import type { GuestStart } from './guestTests'
 import type { Question } from './questions'
 
 /** The server's Sharing:DaysOn is what ends a code; this is only for the words and dates on screen. */
@@ -102,6 +103,11 @@ export function readSharedPreview(client: QueryClient, code: string) {
   return shared?.kind === 'open' ? shared.preview : null
 }
 
+/** Keeps what a call found out about a code, so the pages under it say so without asking again. */
+export function keepRefusal(client: QueryClient, code: string, refusal: Refusal) {
+  client.setQueryData<Shared>(sharedKey(code), refusal)
+}
+
 /* A start or a copy that finds the code dead or blocked changes the page to say so, without asking again.
    Any other refusal usually means the bank has changed, so the preview is read again. */
 function useCodeChange<TBody, TResult>(code: string, change: (body: TBody) => Promise<TResult>) {
@@ -111,14 +117,16 @@ function useCodeChange<TBody, TResult>(code: string, change: (body: TBody) => Pr
     onError: (error) => {
       const refusal = refusalOf(error)
       if (!refusal) return client.invalidateQueries({ queryKey: sharedKey(code) })
-      client.setQueryData<Shared>(sharedKey(code), refusal)
+      keepRefusal(client, code, refusal)
     },
   })
 }
 
-/** For a signed-in user this starts an ordinary test of their own. */
+/** For a signed-in user this starts an ordinary test of their own, and for a guest one that isn't saved. */
 export const useStartSharedTest = (code: string) =>
-  useCodeChange(code, (settings: TestSettings) => postJson<Test>(`${sharedPath(code)}/tests`, settings))
+  useCodeChange(code, (settings: TestSettings) =>
+    postJson<Test | GuestStart>(`${sharedPath(code)}/tests`, settings),
+  )
 
 export function useCopyShared(code: string) {
   const client = useQueryClient()

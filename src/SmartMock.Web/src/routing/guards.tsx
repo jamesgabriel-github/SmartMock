@@ -29,19 +29,21 @@ function SignedOut() {
   return <Navigate to={loginPath(location.pathname + location.search)} replace />
 }
 
-/** Pages anyone can open: signed-in users get their usual shell, anyone else the guest shell. */
-export function SignedInOrGuest() {
+/** Pages anyone can open: signed-in users get their usual shell, anyone else the guest shell.
+    @param focus For taking a test: nothing to navigate with. */
+export function SignedInOrGuest({ focus = false }: { focus?: boolean }) {
   const me = useMe()
   const [wasSignedIn, setWasSignedIn] = useState(false)
   if (me.data && !wasSignedIn) setWasSignedIn(true)
 
-  if (me.data) return <AppShell />
-  if (me.isError) return <LoadFailed onRetry={() => void me.refetch()} />
-  if (me.isPending) return null
+  if (me.data) return <AppShell focus={focus} />
+  // Only while we don't know who this is. A guest stays on the page, with a test perhaps half done, when
+  // asking again fails.
+  if (me.data === undefined) return me.isError ? <LoadFailed onRetry={() => void me.refetch()} /> : null
   // Logging out or an expired session leaves as it does anywhere else. Only if it happens here: how the last
   // session ended is remembered long after, and mustn't turn away someone who then types a share code.
   if (wasSignedIn) return <SignedOut />
-  return <GuestShell />
+  return <GuestShell focus={focus} />
 }
 
 /** Log in and sign up. Someone already signed in goes on to ?next, or Home. */

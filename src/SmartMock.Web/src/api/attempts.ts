@@ -74,7 +74,8 @@ export type Check = {
 
 /** A test while it's running. It holds no answers, apart from those of checked questions. */
 export type Test = {
-  attemptId: number
+  /** Null for a guest's test, which isn't saved. */
+  attemptId: number | null
   /** Null if the bank is gone, or isn't yours. */
   bankId: number | null
   /** The code a test from a shared bank came through. */

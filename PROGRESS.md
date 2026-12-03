@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 11, step 2 of 3 (2026-12-03).
-- **Next:** Milestone 11, step 3.
+- **Last finished:** Milestone 11 (2026-12-03).
+- **Next:** Milestone 12, voice.
 
 ## Milestones
 
@@ -23,7 +23,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 8 | Taking tests and results | Done |
 | 9 | Home, streak, 7-day chart and "in a row" | Done |
 | 10 | Share a bank by code | Done |
-| 11 | Guests take a test from a share code | Step 2 of 3 done |
+| 11 | Guests take a test from a share code | Done |
 | 12 | Voice | |
 | 13 | Filipino and Taglish | |
 | 14 | Ready for launch | |
@@ -230,18 +230,37 @@ Plan approved by Gab (2026-12-03), in three steps, stopping after each. No migra
 - **Fixed during the check:** in Tagalog at 360px, a long **Open test** button left the code field too narrow for a whole code. It now reads "Buksan".
 - **Changed after the check:** removing the bottom bar, as the prototype does, moved the code field 76px down as it was tapped (at 360 × 640). The bar now turns invisible and keeps its space. Checked again at 360 × 640, 375 × 667, 390 × 664 and 412 × 915 in both languages, with the React build alone: the field stays put, and a tapped **Open test** opens the code.
 
-#### Step 3: React, the guest's test
+#### Step 3: React, the guest's test (done)
 
-`/s/:code/test/new` moves under `SignedInOrGuest` (until then a guest who presses **Take a test** is asked to log in). Guest setup (no Delivery control, the line "Voice answers need an account. As a guest you answer by typing or tapping."), `/s/:code/test` and `/s/:code/result` held in React state (a refresh goes back to the preview), the same runner and result page, the guest note with **Sign up or log in**, a signed-in page that gets a guest's answer from a start goes to log in, the browser check of the whole milestone, and the screen decisions below written into `docs/05`.
+- **No migration or new package.** One API fix, below.
+- **React:** guests set up at `/s/:code/test/new`, take the test at `/s/:code/test` and see it at `/s/:code/result`, with the same `SetupForm`, `Runner` and result view (`ResultView`). `GuestShell focus` hides **Log in or sign up** during a test.
+- **A guest's test** is held in React state above the routes (`pages/Shared/guestRun.ts` and `GuestRunProvider`). Each change names the test it's for, so a late reply changes nothing. `TestAdapter.check` may return null: the test is over and the page says so.
+- **Helpers to reuse:** `api/guestTests.ts`, `pages/Shared/CodeNotice` and `BackToStart`, `keepRefusal` in `api/sharing.ts`, `sessionExpired` in `api/session.ts`.
+- **Fixed:** a guest page stays when asking who is signed in fails, instead of turning into the load error. A body over the limit that didn't announce its size got a 500; it now gets the 400 in `docs/06` (`Errors/BodyLimitAttribute`).
+- **Tests:** `GuestTest.test.tsx`, `guestRun.test.ts` and `BodyLimitTests.cs`, which runs on a real server (the test server doesn't count body bytes). At the end: 287 generator, 553 API and 960 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
+- Checked in headless Edge on a temporary database with the published app, with the share rate limits raised: the milestone's check list, a code typed on the start page, Back and Forward mid-test, a refresh, Leave, the timer running out, a new code and an ended code mid-test, a test the server no longer had (restarted), a block on codes, both changed-session cases, no attempt rows for guests, oversized chunked bodies, and no sideways scrolling, clipping or tap targets under 44px on phones on guest setup, the test, the result and the ended pages at 360, 375, 390, 412, 721, 820 and 1280px, in both languages, light and dark; no console errors. Screenshots looked at for a few of these. Not tried on a real phone.
+
+Seen, not fixed:
+
+- On a shared bank's setup, if the session has ended, the first **Start** shows "Your session expired. Refresh the page and try again." (the antiforgery token was the signed-in user's). A second press goes to log in; a refresh instead shows guest setup.
 
 ## Decisions made while building
 
 ### Milestone 11
 
-Gab, 2026-12-03, approved with the step 2 plan (for `docs/05` in step 3):
+Gab, 2026-12-03, approved with the step 3 plan (written into `docs/05`):
+
+- A guest's result survives a trip to **Sign up or log in** and back with the browser's Back button. A refresh or signing in forgets it.
+- During a test on phones, with the log in button gone, the guest header's language switch moves up to the first line.
+- A block on codes that reaches a guest test already gone shows the "Too many codes didn't work" page.
+- A signed-in page whose start finds nobody signed in goes to log in and back. A guest page whose start finds someone signed in opens their ordinary test.
+
+Added during step 3 (not yet seen by Gab): the guest setup line, ended pages and result note have new Tagalog drafts.
+
+Gab, 2026-12-03, approved with the step 2 plan (written into `docs/05` in step 3):
 
 - On phones the guest header has the logo, pill and button on one line, and the language switch on a second.
-- Test setup for a shared bank stays behind log in until guest setup is built in step 3.
+- Test setup for a shared bank stayed behind log in until step 3.
 
 Gab, 2026-12-03, after the step 2 browser check (written into `docs/05`): the phone start page's hidden bottom bar keeps its space, so the share-code field doesn't move.
 
@@ -251,7 +270,7 @@ Added during step 2 (not yet seen by Gab):
 - A guest preview that fails to load shows the error and **Try again**, with no crumb.
 - The guest preview, failure pages, Guest pill and share-code box have new Tagalog drafts.
 
-Gab, 2026-12-03, approved with the plan (the API ones are written into `docs/06`; the screen ones go into `docs/05` as they're built):
+Gab, 2026-12-03, approved with the plan (the API ones are written into `docs/06`, the screen ones into `docs/05`):
 
 - The guest header has the language switch.
 - Sharing turned off mid-test: a page titled "This test has ended." with "Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one." and **Back to the start page**. When only the 2 hours ran out (`guest_test_not_found`): "This test has ended. Start it again with the share code." with **Back to shared bank**.
@@ -270,7 +289,7 @@ Added during step 1 (not yet seen by Gab; written into `docs/06`):
 
 ### Milestone 10
 
-Gab, 2026-12-03, approved with the step 3 plan (not yet written into `docs/05`):
+Gab, 2026-12-03, approved with the step 3 plan (written into `docs/05` in Milestone 11):
 
 - Counts of 1 get singular wording on the preview, in the "Saved …" toast and in "Wait 1 minute".
 - A start or a save that finds the code dead or blocked changes the page to the matching failure page, with no toast.
@@ -497,9 +516,8 @@ Approved with the Milestone 2 plan:
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **React bundle size:** the main script is now 531 kB (160 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
+- **React bundle size:** the main script is now 536 kB (161 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
 - **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure.
-- **Milestone 11, React:** a guest's start returns `{ guestTestId, test }`, and `useBeginSharedTest` still expects a signed-in user's `Test`.
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
 - **Milestone 14:** check that Hangfire starts with the limited database login (`docs/06` section 11). Rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
 - **Added beyond `docs/05`:** a `danger` button variant (from the prototype), a `--flame` color token, a `--backdrop` token, and buttons at least 44px tall on phones.

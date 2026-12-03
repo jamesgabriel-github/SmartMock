@@ -5,17 +5,22 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace SmartMock.Api.Tests.Support;
 
 /// <summary>A browser stand-in: keeps cookies, and sends the antiforgery header the way the React app does.</summary>
-public sealed class ApiClient(WebApplicationFactory<Program> factory) : IDisposable
+public sealed class ApiClient(HttpClient http) : IDisposable
 {
     public const string Password = "correct horse battery";
 
     private string? _token;
 
-    public HttpClient Http { get; } = factory.CreateClient(new WebApplicationFactoryClientOptions
+    public ApiClient(WebApplicationFactory<Program> factory)
+        : this(factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+        }))
     {
-        BaseAddress = new Uri("https://localhost"),
-        AllowAutoRedirect = false,
-    });
+    }
+
+    public HttpClient Http { get; } = http;
 
     /// <summary>The token is tied to the user, so call this again after logging in or out.</summary>
     public async Task<HttpResponseMessage> RefreshTokenAsync()

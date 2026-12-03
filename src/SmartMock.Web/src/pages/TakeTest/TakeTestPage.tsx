@@ -36,20 +36,23 @@ function TakeTest({ attemptId }: { attemptId: number }) {
       </div>
     ) : null
   }
-  return <Running test={test.data} loadedAt={test.dataUpdatedAt} reload={() => void test.refetch()} />
+  return (
+    <Running attemptId={attemptId} test={test.data} loadedAt={test.dataUpdatedAt} reload={() => void test.refetch()} />
+  )
 }
 
 type RunningProps = {
+  attemptId: number
   test: Test
   loadedAt: number
   /** Asks the server about the test again, which shows what happened to it. */
   reload: () => void
 }
 
-function Running({ test, loadedAt, reload }: RunningProps) {
+function Running({ attemptId, test, loadedAt, reload }: RunningProps) {
   const navigate = useNavigate()
   const client = useQueryClient()
-  const { attemptId, bankId, shareCode } = test
+  const { bankId, shareCode } = test
   /** Where Leave goes: the shared bank it was started from, or else your bank. */
   const from = shareCode !== null ? `/s/${shareCode}` : bankId !== null ? `/banks/${bankId}` : '/banks'
 

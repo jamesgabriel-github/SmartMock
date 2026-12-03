@@ -37,6 +37,8 @@ export const en = {
   'auth.createAccount': 'Create account',
 
   'guest.pill': 'Guest',
+  'guest.endedTitle': 'This test has ended.',
+  'guest.endedText': 'Start it again with the share code.',
 
   // The share-code box on the log in page and the phone start page.
   'guestBox.title': 'Got a share code?',
@@ -342,6 +344,7 @@ export const en = {
   'setup.noTimer': 'No timer',
   'setup.minutes': '{n} minutes',
   'setup.shuffle': 'Shuffle questions',
+  'setup.guestNote': 'Voice answers need an account. As a guest you answer by typing or tapping.',
   'setup.startPractice': 'Start practice · {n} questions',
   'setup.startPracticeOne': 'Start practice · {n} question',
   'setup.startExam': 'Start exam · {n} questions',
@@ -425,6 +428,9 @@ export const en = {
   'result.yourAnswer': 'Your answer',
   'result.correct': 'Correct',
   'result.blank': '(blank)',
+  'result.guestTitle': 'You took this test as a guest, so this result isn’t saved.',
+  'result.guestText': 'Make a free account to keep your scores, build your own banks and answer by voice.',
+  'result.guestSignUp': 'Sign up or log in',
 
   'results.title': 'Results',
   'results.sub': 'Every test you’ve taken, newest first.',

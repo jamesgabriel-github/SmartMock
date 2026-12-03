@@ -4,8 +4,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { useStartTest, type TestSettings } from '../../api/attempts'
 import { banksKey, type BankSummary } from '../../api/banks'
+import { isGuestStart } from '../../api/guestTests'
+import { meKey, sessionExpired, useMe } from '../../api/session'
 import { readSharedPreview, refusalOf, useStartSharedTest } from '../../api/sharing'
 import { useErrorToast } from '../../api/useErrorToast'
+import { startedRun, useGuestRun } from '../Shared/guestRun'
 
 /** The fields a refusal can be about. */
 const fields = ['count', 'timerMinutes', 'style', 'mode', 'delivery']
@@ -31,12 +34,14 @@ export function useBeginTest() {
   return { begin, starting: start.isPending }
 }
 
-/** The same from a shared bank, for a signed-in user. */
+/** The same from a shared bank, signed in or not. */
 export function useBeginSharedTest(code: string) {
   const navigate = useNavigate()
   const client = useQueryClient()
   const showError = useErrorToast()
   const start = useStartSharedTest(code)
+  const guest = !useMe().data
+  const [, setRun] = useGuestRun()
   /** Up to date at once, unlike start.isPending, so a double tap can't start two tests. */
   const sending = useRef(false)
 
@@ -44,8 +49,17 @@ export function useBeginSharedTest(code: string) {
     if (sending.current) return
     sending.current = true
     try {
-      const test = await start.mutateAsync(settings)
-      await navigate(`/test/${test.attemptId}`)
+      const answer = await start.mutateAsync(settings)
+      if (isGuestStart(answer)) {
+        // The server saw nobody signed in, so the session has ended: log in and come back.
+        if (!guest) return sessionExpired(client)
+        setRun(startedRun(code, answer))
+        await navigate(`/s/${code}/test`)
+      } else {
+        // The other way round: logged in somewhere else since this page last asked.
+        if (guest) await client.refetchQueries({ queryKey: meKey })
+        await navigate(`/test/${answer.attemptId}`)
+      }
     } catch (error) {
       // A code found dead or blocked has changed the page, which says it.
       if (refusalOf(error)) return

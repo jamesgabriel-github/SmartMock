@@ -1,5 +1,5 @@
-/* Taking a test (docs/05 section 5.10). It talks to the server only through its adapter, so a guest's test can
-   use it too (Milestone 11). The answers typed but not yet checked or submitted live here and nowhere else.
+/* Taking a test (docs/05 section 5.10). It talks to the server only through its adapter, so a guest's test
+   uses it too. The answers typed but not yet checked or submitted live here and nowhere else.
    The voice bar arrives in Milestone 12. */
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { AnswerInput, Check, Test, TestItem } from '../../api/attempts'
@@ -20,8 +20,8 @@ import { clockText, useSecondsLeft } from './useSecondsLeft'
 import { verdictOf, type Verdict } from './verdict'
 
 export type TestAdapter = {
-  /** Practice: grades one answer. */
-  check: (answer: AnswerInput) => Promise<Check>
+  /** Practice: grades one answer. Null when the test turns out to be over, and its page now says so. */
+  check: (answer: AnswerInput) => Promise<Check | null>
   /** Finishes the test and moves on to the result. */
   submit: (answers: AnswerInput[], timedOut: boolean) => Promise<void>
   /** Throws the test away and moves back to where it came from. */
@@ -110,6 +110,7 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
     claim('check')
     try {
       const result = await adapter.check(answer)
+      if (!result) return
       setChecks((all) => replaced(all, at, result))
       setDrafts((all) => replaced(all, at, draftFor({ ...test.items[at], check: result })))
       setJustChecked(at)

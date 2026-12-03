@@ -18,11 +18,13 @@ type SetupFormProps = {
   max: number
   /** Those that can't run as multiple choice, for want of 3 wrong options. */
   idOnly: number
+  /** Said where Delivery goes: a guest can only type or tap. */
+  note?: string
   starting: boolean
   onStart: (settings: TestSettings) => void
 }
 
-export function SetupForm({ bankField, max, idOnly, starting, onStart }: SetupFormProps) {
+export function SetupForm({ bankField, max, idOnly, note, starting, onStart }: SetupFormProps) {
   const t = useT()
   const [style, setStyle] = useState<TestStyle>('multipleChoice')
   const [mode, setMode] = useState<TestMode>('practice')
@@ -126,6 +128,8 @@ export function SetupForm({ bankField, max, idOnly, starting, onStart }: SetupFo
         <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
         {t('setup.shuffle')}
       </label>
+
+      {note && <p className="text-[0.84rem] text-muted">{note}</p>}
 
       <div className="pt-1.5">
         <Button type="submit" variant="primary" size="big" disabled={starting} className="phone:w-full">
