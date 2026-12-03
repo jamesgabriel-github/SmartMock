@@ -7,6 +7,7 @@ import App from '../App'
 import { createQueryClient, type Me } from '../api/session'
 import { routes } from '../routing/routes'
 import { bankReply, type BankStore } from './banks'
+import { aProgress } from './progress'
 import { aPage } from './results'
 
 export const ana: Me = {
@@ -17,6 +18,9 @@ export const ana: Me = {
   age: 18,
   language: 'en',
 }
+
+/** Home's heading, which changes with the time of day. */
+export const homeHeading = /^Magandang (umaga|hapon|gabi), Ana\.$/
 
 type Reply = { status: number; body?: unknown }
 
@@ -66,6 +70,8 @@ export function fakeApi({
       } else if (key === 'PUT /api/me/preferences' && api.signedIn) {
         api.language = (body as { language: Me['language'] }).language
         reply = { status: 200, body: { language: api.language } }
+      } else if (key === 'GET /api/me/progress' && api.signedIn) {
+        reply = { status: 200, body: aProgress() }
       } else if (key === 'GET /api/attempts' && api.signedIn) {
         // No tests taken yet.
         reply = aPage([])

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { fakeApi, problem, renderApp } from '../../test/app'
+import { fakeApi, homeHeading, problem, renderApp } from '../../test/app'
 import { PHONE_WIDTH, setScreenWidth } from '../../test/screen'
 
 const header = () => screen.getByRole('banner')
@@ -16,7 +16,7 @@ describe('Preferences', () => {
   it('opens from the account menu, which shows the current language', async () => {
     fakeApi({ signedIn: true })
     const { user, router } = renderApp('/')
-    await screen.findByRole('heading', { name: 'Home' })
+    await screen.findByRole('heading', { name: homeHeading })
 
     await user.click(screen.getByRole('button', { name: 'Account menu' }))
     await user.click(screen.getByRole('link', { name: /Preferences\s*English/ }))

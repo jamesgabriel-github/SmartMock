@@ -1,15 +1,15 @@
-/* The band at the top of a result: the score counting up, the verdict and what to do next. The "best run" chip
-   arrives in Milestone 9. */
+/* The band at the top of a result: the score counting up, the verdict and what to do next. */
 import { useNavigate } from 'react-router'
 import type { ResultVerdict, TestResult } from '../../api/attempts'
 import { Button } from '../../components/Button'
 import { cx } from '../../components/cx'
+import { Figures } from '../../components/Figures'
+import { FlameIcon } from '../../components/icons'
 import { Ring } from '../../components/Ring'
 import { agoText } from '../../i18n/dates'
 import { useLanguage } from '../../i18n/languageContext'
 import type { MessageKey } from '../../i18n/t'
 import { clockText } from '../TakeTest/useSecondsLeft'
-import { Figures } from './Figures'
 import { scoreText } from './numbers'
 import { useCountUp } from './useCountUp'
 
@@ -69,6 +69,14 @@ export function ScoreHead({ result }: { result: TestResult }) {
               <Figures text={t('result.taken')} values={{ time: clockText(result.durationSeconds) }} />
             </span>
           </li>
+          {result.bestRun !== null && result.bestRun >= 2 && (
+            <li className={cx(quietChip, 'gap-[5px]')}>
+              <FlameIcon lit className="size-[15px]" />
+              <span>
+                <Figures text={t('result.bestRun')} values={{ n: result.bestRun }} />
+              </span>
+            </li>
+          )}
         </ul>
         <div className="flex flex-wrap items-center gap-2.5 pt-1">
           {result.bankExists && bankId !== null ? (

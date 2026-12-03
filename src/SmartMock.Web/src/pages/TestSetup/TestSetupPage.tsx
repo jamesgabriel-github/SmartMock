@@ -1,12 +1,10 @@
 /* Test setup (docs/05 section 5.9), for your own banks. Delivery joins with voice (Milestone 12), and shared
    banks with sharing (Milestones 10 and 11). */
 import { useState, type FormEvent } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useSearchParams } from 'react-router'
-import { useStartTest, type TestMode, type TestStyle } from '../../api/attempts'
-import { banksKey, useBanks, type BankSummary } from '../../api/banks'
+import { useSearchParams } from 'react-router'
+import type { TestMode, TestStyle } from '../../api/attempts'
+import { useBanks, type BankSummary } from '../../api/banks'
 import { useQuestions } from '../../api/questions'
-import { useErrorToast } from '../../api/useErrorToast'
 import { Button } from '../../components/Button'
 import { ChoiceCards } from '../../components/ChoiceCards'
 import { Count } from '../../components/Count'
@@ -16,13 +14,12 @@ import { EmptyState } from '../../components/EmptyState'
 import { Field } from '../../components/Field'
 import { LoadError } from '../../components/LoadError'
 import { useT } from '../../i18n/languageContext'
+import { useBeginTest } from './useBeginTest'
 
 /** The number of questions a test starts with, when the bank has that many. */
 const DEFAULT_COUNT = 10
 
 const TIMERS = [5, 10, 15, 30, 60]
-
-const fields = ['count', 'timerMinutes', 'style', 'mode', 'delivery']
 
 export function TestSetupPage() {
   const banks = useBanks()
@@ -91,10 +88,7 @@ type SetupFormProps = {
 
 function SetupForm({ banks, bank, onPick }: SetupFormProps) {
   const t = useT()
-  const navigate = useNavigate()
-  const client = useQueryClient()
-  const showError = useErrorToast()
-  const start = useStartTest()
+  const { begin, starting } = useBeginTest()
   const [style, setStyle] = useState<TestStyle>('multipleChoice')
   const [mode, setMode] = useState<TestMode>('practice')
   /** What's in the number field: null until it's changed, '' while it's being retyped. */
@@ -123,25 +117,9 @@ function SetupForm({ banks, bank, onPick }: SetupFormProps) {
     setTyped(Number.isNaN(number) ? '' : String(Math.max(1, Math.min(number, max))))
   }
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault()
-    if (start.isPending) return
-    try {
-      const test = await start.mutateAsync({
-        bankId: bank.id,
-        style,
-        mode,
-        count,
-        shuffle,
-        timerMinutes: timer,
-        delivery: 'text',
-      })
-      await navigate(`/test/${test.attemptId}`)
-    } catch (error) {
-      // The banks have been read again by now, so this is the number the bank really has.
-      const now = client.getQueryData<BankSummary[]>(banksKey)?.find((b) => b.id === bank.id)
-      showError(error, fields, { max: now?.readyCount ?? max })
-    }
+    void begin(bank, { style, mode, count, shuffle, timerMinutes: timer, delivery: 'text' })
   }
 
   const startText =
@@ -151,7 +129,7 @@ function SetupForm({ banks, bank, onPick }: SetupFormProps) {
 
   return (
     <form
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       noValidate
       className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 rounded-[20px] border border-line bg-surface p-[22px] shadow-raised phone:p-4"
     >
@@ -228,7 +206,7 @@ function SetupForm({ banks, bank, onPick }: SetupFormProps) {
       </label>
 
       <div className="pt-1.5">
-        <Button type="submit" variant="primary" size="big" disabled={start.isPending} className="phone:w-full">
+        <Button type="submit" variant="primary" size="big" disabled={starting} className="phone:w-full">
           {t(startText, { n: count })}
         </Button>
       </div>

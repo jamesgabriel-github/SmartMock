@@ -1,7 +1,7 @@
 /* The app language across the whole app. */
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { fakeApi, renderApp } from '../test/app'
+import { fakeApi, homeHeading, renderApp } from '../test/app'
 import { PHONE_WIDTH, setScreenWidth } from '../test/screen'
 
 const filipinoBrowser = () => vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fil-PH', 'en'])
@@ -71,7 +71,7 @@ describe('after logging in', () => {
     await user.type(screen.getByLabelText('Password'), 'password1')
     await user.click(screen.getByRole('button', { name: 'Mag-log in' }))
 
-    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: homeHeading })).toBeInTheDocument()
     expect(navLinks()).toEqual(['Home', 'Banks', 'Results'])
     expect(document.documentElement.lang).toBe('en')
 
@@ -85,7 +85,7 @@ describe('after logging in', () => {
     fakeApi({ signedIn: true, language: 'tl' })
     renderApp('/')
 
-    expect(await screen.findByRole('heading', { name: 'Simula' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: homeHeading })).toBeInTheDocument()
     await waitFor(() => expect(document.documentElement.lang).toBe('fil'))
     expect(navLinks()).toEqual(['Simula', 'Mga Bangko', 'Mga Resulta'])
     expect(screen.queryByRole('group', { name: 'Wika ng app' })).not.toBeInTheDocument()

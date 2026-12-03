@@ -445,6 +445,8 @@ Show the Hangfire dashboard only in Development.
 }
 ```
 
+`inARow` and `bestRun` are the run as it stood right after that check, also in the `check` of an item inside a `Test`. The `Test`'s own `inARow` is the current run, which the screen's counter shows (Gab, 3 December 2026).
+
 `Result`:
 
 ```json

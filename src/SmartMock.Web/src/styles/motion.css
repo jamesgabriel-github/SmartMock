@@ -144,6 +144,27 @@
   }
 }
 
+/* The bars of Home's 7-day chart. */
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* The play icon on Home's Start a test, until you've studied today. */
+@keyframes cta-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--on-accent) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--on-accent) 0%, transparent);
+  }
+}
+
 @layer components {
   .check-draw path {
     stroke-dasharray: 24;

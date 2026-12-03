@@ -1,12 +1,14 @@
 /* Taking a test (docs/05 section 5.10). It talks to the server only through its adapter, so a guest's test can
    use it too (Milestone 11). The answers typed but not yet checked or submitted live here and nowhere else.
-   The "in a row" counter arrives in Milestone 9, and the voice bar in Milestone 12. */
+   The voice bar arrives in Milestone 12. */
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { AnswerInput, Check, Test, TestItem } from '../../api/attempts'
 import { ApiError } from '../../api/client'
 import { useErrorToast } from '../../api/useErrorToast'
 import { Button } from '../../components/Button'
 import { cx } from '../../components/cx'
+import { Figures } from '../../components/Figures'
+import { FlameIcon } from '../../components/icons'
 import { InlineConfirm } from '../../components/InlineConfirm'
 import { useT } from '../../i18n/languageContext'
 import type { MessageKey } from '../../i18n/t'
@@ -57,6 +59,8 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
     return open < 0 ? total - 1 : open
   })
   const [justChecked, setJustChecked] = useState<number | null>(null)
+  /** Practice: how many questions in a row are fully right, as of the latest check. */
+  const [inARow, setInARow] = useState(test.inARow)
   const [confirm, setConfirm] = useState<'leave' | 'finish' | null>(null)
   const [busy, setBusy] = useState<Work>(null)
   /** The same as busy, but up to date at once, so a double tap or the timer can't send twice. */
@@ -109,6 +113,7 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
       setChecks((all) => replaced(all, at, result))
       setDrafts((all) => replaced(all, at, draftFor({ ...test.items[at], check: result })))
       setJustChecked(at)
+      setInARow(result.inARow)
     } catch (error) {
       // The timer or Leave has taken over, and what it says counts.
       if (work.current !== 'check') return
@@ -242,7 +247,8 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
   return (
     <div className={cx(`hue-${test.hue}`, 'mx-auto grid w-full max-w-[780px] grid-cols-[minmax(0,1fr)] gap-4')}>
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+        {/* Wraps within its own space, so the counter doesn't push Leave onto a line of its own. */}
+        <div className="flex min-w-0 flex-[1_1_200px] flex-wrap items-center gap-2.5">
           <h1 className="on-highlight min-w-0 rounded-lg px-2.5 py-1 text-[0.9rem] wrap-anywhere phone:text-[0.9rem]">
             {test.bankName}
           </h1>
@@ -250,6 +256,19 @@ export function Runner({ test, loadedAt, adapter }: RunnerProps) {
             {t(practice ? 'mode.practice' : 'mode.exam')}
             {test.delivery === 'voice' && ` · ${t('delivery.voice')}`}
           </span>
+          {practice && inARow >= 2 && (
+            // A new one each time the number grows, so it pops again.
+            <span
+              key={inARow}
+              data-testid="in-a-row"
+              className="inline-flex animate-pop items-center gap-1 rounded-full border-[1.5px] border-flame bg-[color-mix(in_srgb,var(--flame)_14%,var(--surface))] py-[3px] pr-3 pl-2 text-[0.85rem] font-extrabold"
+            >
+              <FlameIcon lit className="size-[18px]" />
+              <span>
+                <Figures text={t('test.inARow')} values={{ n: inARow }} />
+              </span>
+            </span>
+          )}
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
           {secondsLeft !== null && (

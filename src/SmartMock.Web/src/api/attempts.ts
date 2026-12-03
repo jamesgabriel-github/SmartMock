@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { bankChanged, banksKey } from './banks'
 import { deleteJson, getJson, postJson } from './client'
+import { progressKey } from './progress'
 
 export type TestStyle = 'multipleChoice' | 'identification'
 export type TestMode = 'practice' | 'exam'
@@ -160,7 +161,7 @@ export type TestResult = {
   passMark: number
   verdict: ResultVerdict
   fullyCorrect: number
-  /** Practice only, from Milestone 9. */
+  /** Practice only: the longest run of fully right answers. */
   bestRun: number | null
   isNewBest: boolean
   /** Only the ways of running that were in the test. */
@@ -233,7 +234,7 @@ export const forgetJustFinished = (client: QueryClient) => void justFinished.del
 
 /** A finished test changes the banks' best scores, the history and the progress on Home. */
 export function testFinished(client: QueryClient) {
-  for (const queryKey of [banksKey, ['bank'], historyKey, ['progress']]) void client.invalidateQueries({ queryKey })
+  for (const queryKey of [banksKey, ['bank'], historyKey, progressKey]) void client.invalidateQueries({ queryKey })
 }
 
 export function useStartTest() {

@@ -307,6 +307,60 @@ describe('Taking a test', () => {
     expect(sent(api, CHECK)).toHaveLength(1)
   })
 
+  it('counts answers in a row from 2, and starts again after a miss', async () => {
+    const items = [1, 2, 3, 4].map((position) => item(position, {}))
+    const { api, user } = open(aTest({ items }))
+    await prompt('Question 1?')
+    const counter = () => screen.queryByTestId('in-a-row')
+
+    /** Types an answer, checks it against this grade and waits for it. */
+    async function answer(position: number, score: number, inARow: number) {
+      api.replies[CHECK] = ok(aCheck(position, { score, inARow, response: { choice: null, text: 'x', items: null } }))
+      await user.type(screen.getByRole('textbox'), 'x{Enter}')
+      await waitFor(() => expect(button(position === 4 ? 'See results' : 'Next question')).toHaveFocus())
+    }
+
+    await answer(1, 1, 1)
+    expect(counter()).not.toBeInTheDocument()
+    await user.keyboard('{Enter}')
+    await answer(2, 1, 2)
+    expect(counter()).toHaveTextContent('2 in a row')
+    await user.keyboard('{Enter}')
+    // It stays while the next question is being answered.
+    expect(counter()).toHaveTextContent('2 in a row')
+    await answer(3, 1, 3)
+    expect(counter()).toHaveTextContent('3 in a row')
+    await user.keyboard('{Enter}')
+    await answer(4, 0, 0)
+    expect(counter()).not.toBeInTheDocument()
+  })
+
+  it('keeps the count after a refresh, in Tagalog too', async () => {
+    open(aTest({ inARow: 4 }), {}, 'tl')
+    await prompt(choice.prompt)
+
+    await waitFor(() => expect(main()).toHaveTextContent('4 sunod-sunod'))
+  })
+
+  it('has no count in an exam', async () => {
+    open(aTest({ mode: 'exam', inARow: 4 }))
+    await prompt(choice.prompt)
+
+    expect(main()).not.toHaveTextContent('in a row')
+  })
+
+  it('takes the current count when the answer was already checked', async () => {
+    const { api, user } = open(aTest(), { [CHECK]: problem(409, 'already_checked') })
+    await prompt(choice.prompt)
+    // Checked before another answer, so the count it stored is behind.
+    const checked = aCheck(1, { inARow: 1, response: { choice: 1, text: null, items: null } })
+    api.replies[TEST] = ok(aTest({ items: [{ ...choice, check: checked }, typed], inARow: 2 }))
+
+    await user.keyboard('b{Enter}')
+
+    await waitFor(() => expect(main()).toHaveTextContent('2 in a row'))
+  })
+
   it('carries on after a refresh at the first unchecked question', async () => {
     const checked = { ...choice, check: aCheck(1, { response: { choice: 1, text: null, items: null } }) }
     const { user } = open(aTest({ items: [checked, typed] }))

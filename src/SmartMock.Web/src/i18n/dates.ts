@@ -8,6 +8,23 @@ export function manilaDate(at: Date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(at)
 }
 
+/** The hour of the day in Manila, 0 to 23. */
+export function manilaHour(at: Date) {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', hourCycle: 'h23' }).format(at))
+}
+
+/** A yyyy-MM-dd day, which is formatted in UTC so that no time zone can move it. */
+function formatDay(language: Language, day: string, options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat(`${htmlLang[language]}-PH`, { ...options, timeZone: 'UTC' }).format(Date.parse(day))
+}
+
+/** A day in full, such as "Tuesday, December 1". */
+export const dayText = (language: Language, day: string) =>
+  formatDay(language, day, { weekday: 'long', month: 'long', day: 'numeric' })
+
+/** The short name of a day's weekday, such as "Tue". */
+export const weekdayText = (language: Language, day: string) => formatDay(language, day, { weekday: 'short' })
+
 /** The time of day in Manila, such as "3:42 PM". */
 export function timeText(language: Language, at: Date) {
   return new Intl.DateTimeFormat(`${htmlLang[language]}-PH`, {

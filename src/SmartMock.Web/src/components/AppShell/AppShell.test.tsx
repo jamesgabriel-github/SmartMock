@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { getJson } from '../../api/client'
-import { fakeApi, problem, renderApp } from '../../test/app'
+import { fakeApi, homeHeading, problem, renderApp } from '../../test/app'
 import { PHONE_WIDTH, setScreenWidth } from '../../test/screen'
 
 const mainNav = () => screen.getByRole('navigation', { name: 'Main' })
@@ -11,7 +11,7 @@ describe('the app shell', () => {
   it('has Home, Banks and Results, with the current page marked', async () => {
     fakeApi({ signedIn: true })
     const { user } = renderApp('/')
-    await screen.findByRole('heading', { name: 'Home' })
+    await screen.findByRole('heading', { name: homeHeading })
 
     expect(within(mainNav()).getAllByRole('link').map((l) => l.textContent)).toEqual(['Home', 'Banks', 'Results'])
     expect(within(mainNav()).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
@@ -38,7 +38,7 @@ describe('the app shell', () => {
   it('shows who is signed in, and closes on Escape or a click outside', async () => {
     fakeApi({ signedIn: true })
     const { user } = renderApp('/')
-    await screen.findByRole('heading', { name: 'Home' })
+    await screen.findByRole('heading', { name: homeHeading })
 
     await user.click(accountButton())
     expect(screen.getByText('Ana Reyes')).toBeInTheDocument()
@@ -50,7 +50,7 @@ describe('the app shell', () => {
     expect(accountButton()).toHaveFocus()
 
     await user.click(accountButton())
-    await user.click(screen.getByRole('heading', { name: 'Home' }))
+    await user.click(screen.getByRole('heading', { name: homeHeading }))
     expect(screen.queryByText('ana@example.com')).not.toBeInTheDocument()
   })
 
@@ -84,13 +84,13 @@ describe('the app shell', () => {
   it('stays signed in and says so when logging out fails', async () => {
     fakeApi({ signedIn: true, replies: { 'POST /api/auth/logout': problem(500, 'server_error') } })
     const { user } = renderApp('/')
-    await screen.findByRole('heading', { name: 'Home' })
+    await screen.findByRole('heading', { name: homeHeading })
 
     await user.click(accountButton())
     await user.click(screen.getByRole('button', { name: 'Log out' }))
 
     expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: homeHeading })).toBeInTheDocument()
   })
 
   it('sends a session that ran out to log in, and back afterwards', async () => {
@@ -128,6 +128,6 @@ describe('the app shell', () => {
     delete api.replies['GET /api/me']
     await user.click(retry)
 
-    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: homeHeading })).toBeInTheDocument()
   })
 })

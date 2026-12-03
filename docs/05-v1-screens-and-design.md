@@ -236,22 +236,22 @@ API: `POST /api/auth/register`, `POST /api/auth/login`.
 
 ### 5.2 Home (`/`)
 
-From top to bottom:
+From top to bottom. The page appears once the progress and the banks are in; if either won't load, it shows the message with **Try again**.
 
 1. **Hello row.**
-   - Eyebrow: today's date in full, such as "Tuesday, December 1", in the app language.
-   - Heading: a Filipino greeting by the time of day, plus the first name: "Magandang umaga, Ana." before 12:00, "Magandang hapon" before 18:00, "Magandang gabi" after. It stays in Filipino in both app languages.
+   - Eyebrow: today's date in full, such as "Tuesday, December 1", in the app language. It's the progress's `today`, so it follows Philippine time (Gab, 3 December 2026).
+   - Heading: a Filipino greeting by the time of day, plus the first name: "Magandang umaga, Ana." before 12:00, "Magandang hapon" before 18:00, "Magandang gabi" after, by the time in the Philippines (Gab, 3 December 2026). It stays in Filipino in both app languages.
    - One line about the streak: "You've studied today. Keep the streak alive tomorrow." / "Take one test today to make it a {n}-day streak." / "Take a quick test to start a streak."
    - **The big "Start a test" button** on the right (full width on phones): an accent card with a round play icon, "Start a test" in the display font, and "Pick a bank, Practice or Exam, and how many questions". When the user hasn't studied today, the play icon pulses gently to nudge them.
-2. **Four tiles** (four across, two across at 820px and narrower):
+2. **Four tiles** (four across, two across at 820px and narrower). A count of 1 gets singular wording: "question answered in the last 7 days", "average of your last test", "draft waiting for review →" (Gab, 3 December 2026):
    - Day streak, with a flame that is lit when they've studied today
    - Questions answered in the last 7 days
    - Average of the last 5 tests (a dash with no tests)
    - Drafts waiting for review. A button that opens the first bank with drafts, filtered to Drafts. Disabled at 0, where it reads "drafts to review".
 3. **Two cards side by side** (stacked at 820px and narrower):
-   - **Pick up where you left off.** A card in the hue of the last tested bank, with eyebrow "Pick up where you left off", the bank name, and "Last test {ago}: {p}%. Best so far: {b}%.". Buttons: **Quick practice · up to 10** (starts right away with multiple choice, Practice, shuffle on, no timer, text, and up to 10 questions) and **Choose settings** (opens setup for that bank). With no tests yet, the eyebrow is "Start here" and the text is "{n} questions ready." With no Ready questions anywhere, the card is "Make your first bank" with "Write a few questions or paste your notes, and SmartMock drafts them for you." and a "Go to banks" button.
-   - **Last 7 days.** A bar chart with one column per day, oldest on the left. The last column is labelled "Today" and highlighted. Other columns show the short weekday name in the app language. The count shows above a bar, and nothing shows for 0. Bar height is the day's count divided by the larger of 10 and the busiest day. The header shows "{n} answered".
-4. **Your banks.** Small cards in each bank's hue with the name, "{n} ready" and a 44px best-score ring. Show up to 6, newest first, with a "Manage banks" button that goes to Banks.
+   - **Pick up where you left off.** A card in the hue of the last tested bank, with eyebrow "Pick up where you left off", the bank name, and "Last test {ago}: {p}%. Best so far: {b}%.". Buttons: **Quick practice · up to 10** (starts right away with multiple choice, Practice, shuffle on, no timer, text, and up to 10 questions) and **Choose settings** (opens setup for that bank). With no tests yet, or when that bank is gone or has no Ready questions (Gab, 3 December 2026), it shows the newest bank with Ready questions under the eyebrow "Start here", with "{n} questions ready." ("1 question ready."). With no Ready questions anywhere, the card is "Make your first bank" with "Write a few questions or paste your notes, and SmartMock drafts them for you." and a "Go to banks" button.
+   - **Last 7 days.** A bar chart with one column per day, oldest on the left. The last column is labelled "Today" and highlighted. Other columns show the short weekday name in the app language. The count shows above a bar, and nothing shows for 0. Bar height is the day's count divided by the larger of 10 and the busiest day. The header shows "{n} answered". Screen readers hear each day as "{day}: {n} answered", also when it's 0.
+4. **Your banks.** Small cards in each bank's hue with the name, "{n} ready" and a 44px best-score ring. Show up to 6, newest first, with a "Manage banks" button that goes to Banks. With no banks, the heading and the button stay, with no cards (Gab, 3 December 2026).
 
 API: `GET /api/me/progress` and `GET /api/banks`.
 
@@ -544,7 +544,7 @@ API (signed in): `GET /api/attempts/{id}/test`, `POST /api/attempts/{id}/check`,
     - "New best for this bank", which pops in late.
     - "{n} fully correct".
     - "{mm:ss} taken". With a timer it never reads more than the timer, even when a test left closed is only sent when it's opened again (Gab, 3 December 2026).
-    - "best run {n} in a row" with a flame, when 2 or more.
+    - "best run {n} in a row" with a flame, when 2 or more. Tests finished before the counter was added have no best run (Gab, 3 December 2026).
   - **Buttons:** **Take another test** (setup for the same bank or shared bank) and **Back to bank** or **Back to shared bank**. If the bank was deleted, one **Results** button, which goes to Results, takes the place of both (Gab, 3 December 2026).
 - **Guest note**, for guests only, in an accent-soft box: "**You took this test as a guest, so this result isn't saved.** Make a free account to keep your scores, build your own banks and answer by voice." with **Sign up or log in**.
 - **Breakdown by type:** a bar per type that ran (Multiple choice, Identification, Enumeration, True or false) with "{got}/{of}".

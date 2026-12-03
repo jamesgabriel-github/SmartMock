@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fakeApi, problem, renderApp } from '../../test/app'
+import { fakeApi, homeHeading, problem, renderApp } from '../../test/app'
 import { DESKTOP, PHONE_WIDTH, setScreenWidth } from '../../test/screen'
 
 const alertText = () => screen.getByRole('alert').textContent
@@ -54,7 +54,7 @@ describe('log in and sign up on desktop', () => {
     fireEvent.change(screen.getByLabelText('Birthdate'), { target: { value: '2008-06-12' } })
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
-    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: homeHeading })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
     expect(api.calls.find((c) => c.path === '/api/auth/register')?.body).toEqual({
       displayName: 'Ana Reyes',

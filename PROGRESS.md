@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 8 (2026-12-03).
-- **Next:** Milestone 9, step 2 (step 1, the API, is done).
+- **Last finished:** Milestone 9 (2026-12-03).
+- **Next:** Milestone 10.
 
 ## Milestones
 
@@ -21,7 +21,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 6 | Generate drafts from text, a web page or a file | Done |
 | 7 | Review drafts | Done |
 | 8 | Taking tests and results | Done |
-| 9 | Home, streak, 7-day chart and "in a row" | Step 1 of 2 done |
+| 9 | Home, streak, 7-day chart and "in a row" | Done |
 | 10 | Share a bank by code | |
 | 11 | Guests take a test from a share code | |
 | 12 | Voice | |
@@ -168,17 +168,19 @@ Seen on that article, not fixed:
 - **In a row:** `TestTaking/AnswerRuns` walks the checked answers in the order checked (the position settles a tie). Check and `Test` now send the real `inARow` and `bestRun`, and submit saves `best_run` (Practice only; 0 with nothing checked).
 - **Tests:** `ProgressTests.cs`, `InARowTests.cs` and `Support/SetClock.cs`, a clock a test can set to a Manila time. Moving it more than 14 days past a log in ends the login. At the end: 287 generator and 460 API tests, all passing; .NET build with no warnings. React wasn't changed.
 
-#### Step 2: Home, counter and results chip (not started)
+#### Step 2: Home, counter and results chip (done)
 
-- Home from `docs/05` section 5.2, replacing the placeholder (`pages/Home/`, remove `home.placeholder`). The pretend API in `src/test/app.tsx` needs `GET /api/me/progress`.
-- The "in a row" counter in `pages/TakeTest/Runner.tsx` (`TakeTestPage`'s `already_checked` path should take the fresh `inARow`), and the "best run" chip in `pages/Result/ScoreHead.tsx`.
-- Vitest tests, `npm run lint` and `build`, a headless Edge check of the milestone's list and of 360, 390, 412, 721 and 1280px in both languages, light and dark, then `docs/05` and this file.
+- **No API or database change.**
+- **React:** `pages/Home/` (Hello, Tiles, ContinueCard, WeekChart, YourBanks), `api/progress.ts`, `pages/TestSetup/useBeginTest.ts` (starts a test and opens it, for setup and Quick practice), the "in a row" counter in the runner and the "best run" chip on a result. `Figures` moved to `components/`. `i18n/dates.ts` has `manilaHour`, `dayText` and `weekdayText`.
+- **Tests:** `HomePage.test.tsx`, `src/test/progress.ts`, and more in the runner, result and date tests. `homeHeading` in `src/test/app.tsx` finds Home. At the end: 287 generator, 460 API and 731 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with a chunk size warning (see the notes below).
+- Checked in headless Edge on a temporary database: the milestone's check list (Quick practice from 12 Ready questions, three in a row then a wrong one, a refresh in the middle, the streak and today's bar after the test), the result's chip, Start a test and the drafts tile, and no sideways scrolling or clipping on Home, the runner and a result at 360, 390, 412, 721 and 1280px, light and dark (Home and the result in both languages, the runner mostly in English), with tap targets of at least 44px on phones and no console errors. Screenshots looked at for some of these, not all. Not tried on a real phone.
+- **Fixed during the check:** at 360px the counter pushed **Leave** onto a line of its own, and "Ngayon", wider than its chart column, pushed that day's bar aside. It now spills evenly on both sides.
 
 ## Decisions made while building
 
 ### Milestone 9
 
-Gab, 2026-12-03, approved with the plan (write them into `docs/05` in step 2):
+Gab, 2026-12-03, approved with the plan (written into `docs/05`):
 
 - Home's greeting and date follow Philippine time. The date comes from `today` in the progress.
 - With tests taken but the last one's bank gone or without Ready questions, the card shows the newest bank with Ready questions under "Start here", with "{n} questions ready." (as in the prototype).
@@ -186,7 +188,15 @@ Gab, 2026-12-03, approved with the plan (write them into `docs/05` in step 2):
 - Counts of 1 get singular wording: "question answered in the last 7 days", "average of your last test", "draft waiting for review →", "1 question ready."
 - Tests finished before this milestone keep an empty `best_run`.
 
-Added during step 1 (not yet seen by Gab): in a `Test`, each checked item's `check` holds `inARow` and `bestRun` as they stood right after that check.
+Added during step 1 and approved by Gab with the step 2 plan (written into `docs/06`): in a `Test`, each checked item's `check` holds `inARow` and `bestRun` as they stood right after that check. The counter uses the `Test`'s own `inARow`.
+
+Added during step 2 (not yet seen by Gab; the first two are written into `docs/05`):
+
+- Home appears once the progress and the banks are both in, with **Try again** if either won't load.
+- Screen readers hear each day of the chart as "{day}: {n} answered", also when it's 0.
+- With no bank to test, the Start a test icon doesn't pulse.
+- As in the prototype, the streak tile's flame is faded orange until there's a test today.
+- The singular wordings and the "{day}: {n} answered" line are new Tagalog drafts.
 
 ### Milestone 8
 
@@ -363,7 +373,7 @@ Approved with the Milestone 2 plan:
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Milestone 13:** `spellingSwapsNote` in both copies of `basic-mode-rules.json` still says to remove punctuation before the swaps. Grading keeps it now (`AnswerNormalizer`).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **Milestone 9:** Home's big button uses `useStartATest`. `i18n/dates.ts` has no helper yet for the full date or short weekday names. The Home drafts tile opens a bank with `?filter=draft`.
+- **React bundle size:** since Milestone 9 the main script is 502 kB (152 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
 - **Milestone 10:** `Jobs/CleanUpJob` still needs the step that turns off ended shares (`docs/06` section 5.3).
 - **Milestone 10:** the share-code box beside the New bank form, Share on the bank band, and the "Shared by code" and "Copy of" pills.
 - **Milestone 11:** ask Gab about the guest header. `CLAUDE.md` gives guest pages the language switch; the guest shell in `docs/05` section 4 lists the logo, pill and button, "and nothing else".

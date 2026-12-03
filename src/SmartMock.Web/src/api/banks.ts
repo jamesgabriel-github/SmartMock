@@ -1,6 +1,7 @@
 /* Banks (docs/06 section 5.2). The list is under ["banks"], one bank under ["bank", id]. */
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { deleteJson, getJson, patchJson, postJson } from './client'
+import { progressKey } from './progress'
 
 export type BankSummary = {
   id: number
@@ -22,7 +23,6 @@ export type BankDetail = BankSummary & { share: BankShare | null }
 export const banksKey = ['banks'] as const
 export const bankKey = (id: number) => ['bank', id] as const
 export const questionsKey = (bankId: number) => ['questions', bankId] as const
-const progressKey = ['progress'] as const
 
 /** Reloads whatever shows a bank's name or counts, after a change to it. */
 export function bankChanged(client: QueryClient, id?: number) {

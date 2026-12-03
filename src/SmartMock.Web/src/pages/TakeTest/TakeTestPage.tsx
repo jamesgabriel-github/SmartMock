@@ -64,9 +64,10 @@ function Running({ test, loadedAt, reload }: RunningProps) {
       } catch (error) {
         // Checked already, such as when the first reply got lost: show that grade.
         if (hasCode(error, 'already_checked')) {
-          const items = (await readTest(attemptId)).items
-          const checked = items.find((item) => item.position === answer.position)?.check
-          if (checked) return checked
+          const now = await readTest(attemptId)
+          const checked = now.items.find((item) => item.position === answer.position)?.check
+          // The stored grade counts the run as it stood then; the test's own count is the current one.
+          if (checked) return { ...checked, inARow: now.inARow }
         }
         if (hasCode(error, 'already_finished')) await showResult()
         if (isGone(error)) reload()

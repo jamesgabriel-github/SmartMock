@@ -124,6 +124,26 @@ describe('A result', () => {
   })
 
   it.each([
+    [5, true],
+    [2, true],
+    [1, false],
+    [0, false],
+    [null, false],
+  ])('shows a best run of %s: %s', async (bestRun, shown) => {
+    open(aResult({ bestRun }))
+    await verdict('Excellent!')
+
+    expect(main().textContent?.includes(`best run ${bestRun} in a row`)).toBe(shown)
+    if (!shown) expect(main()).not.toHaveTextContent('best run')
+  })
+
+  it('shows the best run in Tagalog', async () => {
+    open(aResult({ bestRun: 3 }), 'tl')
+
+    await waitFor(() => expect(main()).toHaveTextContent('pinakamahaba: 3 sunod-sunod'))
+  })
+
+  it.each([
     ['excellent', 'Excellent!'],
     ['passed', 'Passed!'],
     ['almost', 'Almost there'],
