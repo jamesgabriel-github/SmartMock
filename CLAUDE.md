@@ -1,6 +1,6 @@
 # SmartMock
 
-SmartMock is a web app for students and reviewers in the Philippines. A user builds a question bank by writing questions by hand or by generating drafts from pasted text, a web page or an uploaded file, edits everything, then takes a mock test from the bank by text or by voice.
+SmartMock is a web app for students and reviewers in the Philippines. A user builds a question bank by writing questions by hand or by generating drafts from pasted text, a web page or an uploaded file, or by importing a test paper they already have, edits everything, then takes a mock test from the bank by text or by voice.
 
 We are building **version 1**. The owner is Gab. Plan with Gab before big changes.
 
@@ -14,6 +14,7 @@ Read the doc for the area you're working on before you plan. Don't load all of t
 - `docs/04-build-guide-claude-code.md`: Gab's milestones, each with the prompt Gab pastes. Work on one milestone at a time, and don't start the next one's work unless Gab asks.
 - `docs/prototypes/v1-ui/`: the clickable prototype Gab chose (`smartmock-v1-play.html`, with its source `app.jsx` and `style.css`). It shows how screens look and behave. Don't copy its code: it keeps data in the browser and grades on the client.
 - `docs/01-smartmock-plan.md`: question sources, test modes, voice, stack and the long-term plan. Its Data model section is older than `06`.
+- `docs/07-import-a-test.md`: Import a test: the test paper parser (questions, choices, answer key), flags, and reading photos in the browser
 - `docs/02-basic-mode-question-generator.md`: the rule-based generator (pipeline, rules, wrong options, scoring, Filipino and Taglish)
 - `docs/03-smart-mock-question-generator.md`: the AI generators. **Versions 2 and 3 only. Don't build any of it now.**
 - `docs/data/basic-mode/basic-mode-rules.json`: every word list, pattern, weight and limit for basic mode
@@ -29,6 +30,7 @@ If the docs disagree, this file wins, then `05` and `06`, then `docs/README.md`,
 - Banks: create, rename, delete.
 - Questions by hand: create, edit, delete.
 - Basic mode generation (rules, no AI) from pasted text, a URL, or a .txt, .md, .pdf or .docx upload. Generated questions are saved as drafts that the user reviews.
+- Import a test (Gab, 2026-12-04): copy the numbered questions, choices and answer key of an existing test paper from pasted text, a .txt, .md, .pdf or .docx file, photos or a scanned PDF, as drafts. Rules only, no AI. Photos and scanned PDFs are read in the browser. See Importing a test under Product rules.
 - Question formats: `objective` (runs as multiple choice or identification), `enumeration`, `trueFalse`.
 - Tests: pick a bank, multiple choice or identification, Practice or Exam, the number of questions, shuffle, and an optional timer. Delivery is text or voice.
 - A results page with the score and a verdict against a 75% pass mark, each answer marked right or wrong, the correct answer, the explanation (if there is one) and the source excerpt. A Results page lists every finished test.
@@ -45,7 +47,7 @@ If the docs disagree, this file wins, then `05` and `06`, then `docs/README.md`,
 - any AI or LLM call (Smart Mock Lite is v2, Smart Mock is v3)
 - payments or subscriptions
 - essay questions (v4)
-- mixed-mode tests, cloud speech, OCR, spaced repetition, export
+- mixed-mode tests, cloud speech, server-side OCR or AI reading of photos, spaced repetition, export
 - shared editing of one bank, sharing with specific users by email or username, public search or a directory of shared banks
 - anything else for guests: guest accounts, guest history, keeping a guest result after sign-up, or voice for guests
 - badges, points, leaderboards, or streak reminders and notifications
@@ -62,6 +64,7 @@ If the docs disagree, this file wins, then `05` and `06`, then `docs/README.md`,
 - **Frontend:** React and TypeScript with Vite, plus React Router, TanStack Query and Tailwind CSS.
 - **Look:** the design tokens from `docs/05` as CSS variables in `src/SmartMock.Web/src/styles/tokens.css`, mapped into Tailwind. Fonts (Unbounded, Plus Jakarta Sans, JetBrains Mono) are self-hosted `.woff2` files in `src/SmartMock.Web/public/fonts/`, never loaded from Google's CDN. Icons are inline SVG components. Charts, score rings and confetti are plain elements, SVG and canvas. No icon, chart, animation, confetti or font packages.
 - **UI text:** our own typed dictionaries, `src/SmartMock.Web/src/i18n/en.ts` and `tl.ts`, with a small `t()` helper. No i18n package. Dates and numbers use `Intl` with `en-PH` or `fil-PH`.
+- **Photo reading (Import a test only):** `tesseract.js` with the `eng` and `tgl` fast language data, and `pdfjs-dist` for scanned PDFs (Gab, 2026-12-04). Self-host the worker, the WebAssembly core and the language data under `src/SmartMock.Web/public/ocr/`, never a CDN, and load them only on the Import a test tab.
 - **Voice:** the browser's Web Speech API (`speechSynthesis`, `SpeechRecognition`). No server-side speech.
 - **Tests:** xUnit for .NET. Vitest and React Testing Library for React.
 - **Adding packages:** ask before adding a NuGet or npm package that isn't listed here.
@@ -71,7 +74,8 @@ If the docs disagree, this file wins, then `05` and `06`, then `docs/README.md`,
 ```
 README.md                       What SmartMock is and how to run it (Gab, 2026-12-02)
 CLAUDE.md
-PROGRESS.md                     Where the build stands, for starting a new session
+PROGRESS.md                     What's still to be built, for starting a new session
+HISTORY.md                      The record of finished milestones; searched only when needed
 SmartMock.slnx                  Solution file
 src/SmartMock.Api/              ASP.NET Core API; serves the built React app in production
   Controllers/, Contracts/      Endpoints, and one input class per request body
@@ -83,7 +87,7 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Sharing/                      Share codes, finding a bank by its code, the wrong-code limit, saving copies and guests' tests (in memory)
   Jobs/                         Jobs Hangfire runs by the clock: the daily clean-up, at 03:00 Manila
   Auth/, Config/, Errors/       Sign-in helpers, options classes and rate limits, and error codes with problem details
-src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator) and text cleaning; pure C#, no web or database code
+src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator), the test paper parser (Import/) and text cleaning; pure C#, no web or database code
   Rules/                        basic-mode-rules.json (keep it the same as the copy in docs/data) and its class
   Text/                         Cleaning, sentence splitting, language detection, filters and pointing-back repairs
   Terms/                        Names, dates, numbers, acronyms and key terms across the text
@@ -131,7 +135,7 @@ dotnet ef database update --project src/SmartMock.Api
 
 - **One answer, three wrong options.** Each question stores one correct answer, up to 3 wrong options, and accepted alternate answers. Whether it runs as multiple choice or identification is decided when the test starts, not when the question is written. Without 3 wrong options, a question runs as identification even in a multiple-choice test. Enumeration and true-or-false questions always run in their own format.
 - **Generated questions are drafts.** They have status `draft` until the user accepts them (`ready`), and only `ready` questions appear in tests. Users can edit everything, including generated questions. Generation only writes the first draft.
-- **Origin.** `manual` or `basic` in version 1 (`smart` comes later). Keep the source sentence, the rule name and the score with each generated question.
+- **Origin.** `manual`, `basic` or `imported` in version 1 (`smart` comes later). Keep the source sentence, the rule name and the score with each generated question.
 - **Explanations.** The explanation is optional and editable. If the answer changes on a question that has an explanation, set a flag that shows "Check this explanation" until the user saves the explanation again.
 - **Status.** Hand-written questions start as `ready`. Editing keeps the status. Users can mark a draft ready, put a ready question back to draft, or mark all drafts in a bank ready at once.
 
@@ -141,6 +145,15 @@ dotnet ef database update --project src/SmartMock.Api
 - **Rules come from data.** Basic mode reads its word lists, patterns, weights and limits from `basic-mode-rules.json`, bound to an options class at startup. Don't hard-code them. Use `[GeneratedRegex]` for patterns that are fixed in code.
 - **Skipped sentences.** Return them in `skipped` with a reason, and show them to the user.
 - **Preview, then save.** A generation run is a Hangfire job that stores its result on the `sources` row. The screen replays which sentences became questions, lists the questions with a tick box each (all ticked), and saves only the ticked ones as drafts. Each run asks for up to `Generation:QuestionsPerRun` questions (default 30). Details are in `docs/06` section 5.3.
+
+### Importing a test
+
+- **One text box** (Gab, 2026-12-04). The tab is a text box the user types or pastes into, or fills from a file or photos. Files go to `POST /api/imports/file-text`, which returns their text (Word numbering rebuilt, bold, underlined or highlighted choices marked with `*` before the letter) and stores nothing. The user checks the text in the box, then Find questions sends only the text. Both calls run in the request; imports have no Hangfire job.
+- **Rules, not AI.** `TestPaperParser` in `SmartMock.Generation/Import/` finds numbered questions, lettered choices, parts and the answer key, following `docs/07`. Its word lists come from `import-rules.json`, in English and Filipino. It returns an `ImportResult`, stored on a `sources` row with `purpose = import`, and the user saves the ticked questions as drafts, as with Generate drafts.
+- **Missing answers.** A question with no answer is still imported, as a draft with an empty answer and the `noAnswer` flag. It can't be marked Ready until it has an answer; mark-all-ready skips it.
+- **Flags.** Problems the user should check are stored in `import_flags` and shown as pills until the question is saved in the editor.
+- **Photos stay on the device.** Photos and scanned PDF pages are read in the browser, the user checks the text, and only the text is sent. Never upload the images.
+- **See it in the prototype.** The Import a test tab works in the prototype: `Importer` (the tab), `UploadDialog` (the upload popup) and `parseTestPaper` (the rules in JavaScript) in `docs/prototypes/v1-ui/app.jsx`. `docs/05` section 5.6a lists which parts and styles to take, and section 10 what the prototype fakes.
 
 ### Tests and grading
 
@@ -248,9 +261,9 @@ dotnet ef database update --project src/SmartMock.Api
   - Resolve DNS and refuse loopback, private, link-local and other internal addresses. Check again on every redirect.
   - Allow at most 5 redirects and a 10-second timeout, and download at most 5 MB.
 - **Uploads.**
-  - Accept only .txt, .md, .pdf and .docx, checked by content as well as by extension.
+  - Accept only .txt, .md, .pdf and .docx, checked by content as well as by extension, for Generate drafts and Import a test alike. Photos are never uploaded.
   - Allow up to 10 MB per file.
-  - Extract the text, save it to the `sources` row, and don't keep the file in `wwwroot`.
+  - Extract the text, save it to the `sources` row, and don't keep the file in `wwwroot`. A file sent to Import a test is read in memory only and never written to disk.
 - **Logging.** Log a source's id and a hash of its text, never the full text.
 - **Personal data.** Store the birthdate of people who sign up. Store nothing about guests; rate limiting and the wrong-code limit keep IP addresses in memory only, and logs never include them. Don't send personal data to any outside service.
 
@@ -262,5 +275,6 @@ dotnet ef database update --project src/SmartMock.Api
 - **Tests come with every change.** Run `dotnet test`, and `npm test` when React changed, before saying a task is done. If something fails, say so and show the failure.
 - **Small steps.** Keep each change small enough to review. Commit only when Gab asks. Never force-push, never commit secrets, and never edit a migration that has already been applied.
 - **Keep this file correct.** Update it when a command, package or convention changes, and update `README.md` when the setup steps or the stack change.
-- **Progress file.** Gab starts a new conversation for each milestone. Read `PROGRESS.md` at the start, and update it when a milestone is finished. Never put secrets in it.
-- **Commit message for each milestone.** When a milestone (or a numbered step of one) is finished, its tests pass and `PROGRESS.md` is updated, write a commit message for it and show it to Gab. Don't commit: Gab commits and pushes. The first line names the change and ends with the milestone, such as `Add banks and the question editor (Milestone 4)`. After a blank line, list what changed in short bullets, wrapped at about 72 characters, like the earlier commits in `git log`. Base it on `git status` and `git diff`, and say if anything shouldn't be committed.
+- **Progress file.** Gab starts a new conversation for each milestone. Read `PROGRESS.md` at the start. It holds only what's still to be done.
+- **History file** (Gab, 2026-12-04). `HISTORY.md` is the record of finished milestones: what exists, helpers to reuse, checks, known problems and decisions. Don't read it at the start or load it whole. Search it when you're changing something an earlier milestone built, looking for a helper to reuse, or checking why a decision was made. When a milestone or step is finished, add its details to `HISTORY.md` and remove the finished work from `PROGRESS.md`. Never put secrets in either file.
+- **Commit message for each milestone.** When a milestone (or a numbered step of one) is finished, its tests pass and `PROGRESS.md` and `HISTORY.md` are updated, write a commit message for it and show it to Gab. Don't commit: Gab commits and pushes. The first line names the change and ends with the milestone, such as `Add banks and the question editor (Milestone 4)`. After a blank line, list what changed in short bullets, wrapped at about 72 characters, like the earlier commits in `git log`. Base it on `git status` and `git diff`, and say if anything shouldn't be committed.

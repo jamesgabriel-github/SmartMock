@@ -1,32 +1,66 @@
 # Build progress
 
-Read this at the start of every session. Update it when a milestone is finished, so the next session can start from a clean conversation. Milestones and their prompts are in `docs/04-build-guide-claude-code.md`.
+Read this at the start of every session. It holds only what's still to be done. The record of finished milestones is in `HISTORY.md`: search it when you need it, and don't read it all.
 
 Never put passwords, connection strings or other secrets in this file. It goes to GitHub.
 
 ## Where we are
 
-- **Last finished:** Milestone 13 (2026-12-04).
-- **Next:** Milestone 14 (Ready for launch).
+- **Last finished:** Milestone 13, Filipino and Taglish (2026-12-04).
+- **Next:** Milestone 14, Import a test (added by Gab on 2026-12-04). Then Milestone 15, Ready for launch.
 
-## Milestones
+## To build
 
-| # | Milestone | Status |
-| --- | --- | --- |
-| 1 | Project skeleton and design tokens | Done |
-| 2 | Database, accounts and the app shell | Done |
-| 3 | Preferences and app language | Done |
-| 4 | Banks and the question editor | Done |
-| 5 | Basic mode generator (logic only) | Done |
-| 6 | Generate drafts from text, a web page or a file | Done |
-| 7 | Review drafts | Done |
-| 8 | Taking tests and results | Done |
-| 9 | Home, streak, 7-day chart and "in a row" | Done |
-| 10 | Share a bank by code | Done |
-| 11 | Guests take a test from a share code | Done |
-| 12 | Voice | Done |
-| 13 | Filipino and Taglish | Done |
-| 14 | Ready for launch | |
+The full prompt and check list for each milestone are in `docs/04-build-guide-claude-code.md`.
+
+### Milestone 14: Import a test
+
+Specs: `docs/07-import-a-test.md` (parser, photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns), sample papers in `docs/data/import/`. Plan first, split into steps, and stop after each one.
+
+- [ ] **Parser:** `TestPaperParser` in `SmartMock.Generation/Import/`, with `import-rules.json`. Write its tests first against the sample papers, and don't change an expected file to make a test pass.
+- [ ] **File readers:** new `DocxLines` and `PdfLines`, and `BoxText` (`*` before marked choices). Leave `DocxText` and `PdfText` as they are.
+- [ ] **Database and API:** a migration for `questions.import_flags`, `questions.dropped_options`, origin `imported`, `sources.purpose` and kind `photos`; `imports/file-text` and `banks/{id}/imports`, both run in the request (no Hangfire job).
+- [ ] **Missing answers:** Mark ready refuses an empty answer (409 `answer_needed`), and mark-all-ready skips those and reports `needAnswer`.
+- [ ] **The tab:** one text box, the upload popup, the result list, and import flags on question cards and in the editor. Take layout and styles from `Importer` and `UploadDialog` in the prototype.
+- [ ] **Photos and scanned PDFs:** read in the browser with `tesseract.js` (`eng`, `tgl`) and `pdfjs-dist`, self-hosted under `public/ocr/` and loaded only on this tab. Photos are never uploaded.
+
+### Milestone 15: Ready for launch
+
+- [ ] **Page check:** every page against `docs/05` at 360, 390 and 412px and on desktop, light, dark and reduced motion.
+- [ ] **Text:** every string in `en.ts` and `tl.ts`, and a friendly message for every code in `docs/06` section 8.
+- [ ] **Privacy policy page:** what we store, birthdate, users under 18, and that nothing about guests is stored. In Chrome and Edge, speech recognition generally sends the microphone audio to Google's or Microsoft's servers; SmartMock stores none of it, but the policy should say so.
+- [ ] **Not-found page** (check what's there; one was added in Milestone 2).
+- [ ] **Rate limits:** the remaining ones in `docs/06` section 9, including register and log in.
+- [ ] **Daily clean-up job** (check what `Jobs/CleanUpJob` already covers).
+- [ ] **Production settings** from environment variables. Behind the host's proxy, forwarded headers so requests count as HTTPS. Keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
+- [ ] **Database access** (`docs/06` section 11): `smartmock_app` and `smartmock_owner` logins, a migration bundle in the deploy step, the one-time SQL script, and a check that Hangfire starts with the limited login.
+- [ ] **Hosting:** don't choose a host yet; list what each step needs.
+
+Gab, before launch:
+
+- Review the Tagalog in `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
+- Choose a host, then lock down the database and confirm the app's login can't create or drop a table.
+- Check what the Philippine Data Privacy Act requires for users under 18.
+
+### No milestone chosen yet
+
+- **Suggested accepted answers:** suggest other ways of writing the correct answer, for the user to add to **Also accept**.
+- **Smaller React bundle:** the main script is 545 kB (164 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it. Milestone 15 at the latest; Milestone 14's photo reader must load only on its tab.
+
+## Notes for the work ahead
+
+- **Voice and hand-written questions:** they have no `language`, so they're read and heard as English, also when written in Filipino. They don't get the spelling swaps either.
+- **Voice on real devices:** if recognizers often write a spoken "B" as "be" or "C" as "see", consider taking those as the letters.
+- **`README.md`:** its status line still says Milestones 1 to 6 are done.
+- **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
+- **Versions held back:** TypeScript 6.0 (`typescript-eslint` doesn't support 7), `jsdom` 29 (30 and later need a newer Node), and `Microsoft.AspNetCore.*` packages on 10.0.x (11 targets .NET 11).
+- **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure. It can also mark a page hidden, which stops animations (a result's ring stays near 0%); `Page.bringToFront` fixes that.
+
+## Waiting on Gab
+
+- Milestone 13's check: try real Filipino notes from Araling Panlipunan or Filipino class. Only made-up paragraphs have been used, so expect to tune the patterns.
+- Milestone 12's checks with a real microphone: a whole test by voice in Chrome or Edge, Voice in Firefox (read aloud, then type), and no Voice for a guest. An Android phone too, if there's one to try.
+- Some choices made while building are marked "not yet seen by Gab" under **Decisions made while building** in `HISTORY.md`.
 
 ## This computer
 
@@ -36,619 +70,6 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 - `npm test` fails with "Vitest failed to find the runner" when the path starts with a lowercase `d:`. Use `D:\`. (A `root` setting in `vite.config.ts` didn't fix it.)
 - No Docker and no Python.
 
-## What exists
-
-### Milestone 1
-
-- `SmartMock.slnx` with the API (`GET /api/health`), an empty `SmartMock.Generation` library and two xUnit projects.
-- `dotnet publish` builds React into the API's `wwwroot`. The API falls back to `index.html`, and unknown `/api` paths return 404.
-- React app: `tokens.css`, self-hosted fonts, and `Button`, `Pill`, `Field`, `InlineConfirm`, `Toast`, `Ring` and the icons in `src/components/`. They take their text through props.
-
-### Milestone 2
-
-- **Database:** `Data/AppDbContext` (Identity without roles; tables `users`, `user_claims`, `user_logins`, `user_tokens`), migrations in `Data/Migrations/`.
-- **API:** `GET /api/auth/antiforgery`, `POST /api/auth/register`, `login`, `logout`, `GET /api/me`. Controllers need sign-in unless marked `[AllowAnonymous]`, and a test lists the open ones.
-- **Helpers to reuse:** `User.GetUserId()`, `ApiProblems` and `ErrorCodes` (add codes as endpoints need them), `AppCalendar.Today()` (the day in Manila).
-- **API tests:** `Support/DatabaseFixture` (put database tests in `[Collection(DatabaseCollection.Name)]`) and `Support/ApiClient` (cookies and antiforgery).
-- **React:** log in and sign up (desktop page, phone start page with a bottom panel), the app shell, route guards in `src/routing/`, placeholder Home, Banks and Results, a not-found page. `useToast()` shows a toast from anywhere. `src/test/app.tsx` renders the whole app against a pretend API.
-- The temporary skeleton page is gone.
-- Tests at the end: 51 .NET and 61 Vitest, all passing; lint and build clean. `dotnet test` says "No test is available" for the generator tests until Milestone 5.
-- Checked in headless Edge: sign up, refresh, log out, the phone panel (Escape, ×, tap outside, focus back), the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915, no sideways scrolling, light and dark. Not tried on a real phone.
-
-### Milestone 3
-
-- **API:** `GET` and `PUT /api/me/preferences`. No migration.
-- **Text:** all UI text is in `src/i18n/en.ts` and `tl.ts` (flat keys such as `nav.home`). Components call `useT()`, or `useLanguage()` for the language too. `translate(language, key)` gives one particular language. `LanguageProvider` takes the account's language when signed in, otherwise the switch's choice (`localStorage`) or the browser's, and sets `<html lang>`.
-- **Errors:** `errorCode(error, fields)` and `errorText(t, code)` in `src/api/errorText.ts`. Add each new code to both dictionaries as `errors.<code>`.
-- **React:** the Preferences page, **Preferences** in the account menu, `LanguageSwitch` on log in, sign up and the signed-out not-found page, `putJson`, and `src/api/preferences.ts`.
-- **Fixed:** the phone toast overlapped the tab bar, because the rule in `global.css` lost to a Tailwind utility.
-- Tests at the end: 65 .NET and 154 Vitest, all passing; lint and build clean.
-- Checked in headless Edge on a temporary database: Tagalog header and tab bar without a reload, another browser logging in to Tagalog, the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915 in both languages, the Tagalog header at 721px, no sideways scrolling at 360 to 561px. Not tried on a real phone.
-
-### Milestone 4
-
-- **Database:** tables `banks` (all of `docs/06`, share columns unused until Milestone 10) and `questions` (no `source_id` yet). Enums are stored as their camelCase text through `Data/EnumTextConverter`.
-- **API:** every endpoint in `docs/06` section 5.2, including `?status=`, `PATCH .../status` and `mark-all-ready`. `bestPercent` is null, `isShared` false and `share` null until their milestones.
-- **Helpers to reuse:** `db.Banks.OwnedBy(userId)` and `db.Questions.OwnedBy(userId)` (`Data/Ownership.cs`), `ApiProblems.NotFound`, and the rules in `Questions/` (`QuestionValidator`, `AnswerText`, `ExplanationCheck`, `InputText`).
-- **API tests:** `Support/Banks.cs` signs users up and makes banks and questions.
-- **React:** Question banks (`pages/Banks/`) and the bank page with the question editor (`pages/Bank/`, route `/banks/:bankId`), `api/banks.ts`, `api/questions.ts`, `useErrorToast`, and `Crumb`, `Count`, `Excerpt` and `LoadError`. A 4xx answer isn't retried. `src/test/banks.ts` is the pretend banks API.
-- **Fixed:** a Milestone 2 test checked focus a moment too early and sometimes failed (`AuthPage.test.tsx`).
-- Tests at the end: 125 .NET and 271 Vitest, all passing; lint and build clean.
-- Checked in headless Edge on a temporary database: the milestone's check list, and no sideways scrolling or clipped cards at 360, 390, 412, 721 and 1280px in both languages, light and dark. Not tried on a real phone.
-
-### Milestone 5
-
-- **Generator:** `RuleBasedQuestionGenerator(BasicModeRules, TimeProvider)` in `src/SmartMock.Generation`. It cleans and splits the text, runs the rules (`TextAnalyzer`), adds wrong options and accepted answers (`AnswerCompleter`), picks the best (`QuestionRanker`) and makes true or false (`TrueFalseMaker`). It keeps nothing between runs. It isn't registered in the API yet.
-- **Rules:** new keys in both copies of `basic-mode-rules.json`, such as `limits`, `trueFalse` and `scoring.maxQuestionCount`. A test checks the copies match.
-- **Samples:** all 17 expected questions and the skipped sentences match `sample-output.json`. Only the stats differ: timing, and 15 candidates against 13 (biology) and 17 against 15 (databases), because the C# also finds a key term after a capital "The" or "A".
-- **Fixed:** the question editor split **Also accept** at every comma, so "20,000,000" became "20", "000" and "000". A comma inside a number no longer separates (`pages/Bank/questionForm.ts`, also written into `docs/05`).
-- Tests at the end: 287 generator, 125 API and 280 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
-- A 100,000-character made-up text takes about 2 seconds.
-
-Seen on made-up notes, not fixed:
-
-- Name options mix every kind of name: "What is the largest ocean on the planet?" offers a war, "Earth" and "Random Access Memory".
-- Number options come from unrelated facts ("A leaf has _____ sides" offers 206 and 12). "%" and "percent" count as different units.
-- The singular and plural rule saves the odd wrong alternate ("gas" gives "ga").
-- A list that doesn't start with "The" ("Precipitation includes rain, snow, sleet, and hail.") makes no enumeration.
-- A two-word key term can swallow a verb ("plants need") or cut a longer term ("central processing"). A fuller common-words list would help only a little.
-- "Mount Apo" is taken for a person ("Who is the highest mountain…?"). "Mount" isn't among the words that mark a name as not a person.
-- Both halves of an acronym pair can be wrong options together ("Central Processing Unit" and "CPU").
-
-Gab, 2026-12-02: don't add more generator rules for the last two. Users fix such questions by editing them.
-
-### Milestone 6
-
-- **Database:** table `sources` and `questions.source_id` (migration `Sources`). Hangfire makes its own `hangfire` schema when the app first starts.
-- **API:** the endpoints in `docs/06` section 5.3, and the `generate` rate limit (20 an hour per user, `RateLimits:Generate`).
-- **Reading sources** (`src/SmartMock.Api/Sources/`): `Web/` downloads a page and refuses internal addresses (checked on every redirect and again when connecting). `Reading/` checks files by content and gets the text out of .txt, .md, .pdf, .docx and web pages. `GenerateFromSourceJob` runs it on Hangfire and doesn't retry. A new job error or reader goes here.
-- **Helpers to reuse:** `RateLimitPolicies` for later rate limits, `db.Sources.OwnedBy(userId)`, `postForm`, and `ruleLabel` and `skipLabel` in `pages/Bank/labels.ts`.
-- **Tests:** `Support/FakeWeb.cs` (no test touches the internet), `Support/Documents.cs` (makes PDFs, .docx files and pages), `Support/Runs.cs` (starts and runs generation jobs). The test fixture turns the Hangfire server off, except in `HangfireTests`. In React, `src/test/sources.ts` pretends runs, and `setReducedMotion` is in `src/test/screen.ts`.
-- **React:** the bank page has the Questions and Generate drafts tabs (`?tab=generate`), and `pages/Bank/Generate/` holds the form, the scan and the result.
-- Tests at the end: 287 generator, 273 API and 401 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
-- Checked in headless Edge on a temporary database with the real Hangfire server: a Wikipedia article, a PDF, a .docx, a .md, a PDF with only a picture, a wrong file renamed to .pdf, a file over 10 MB, five internal addresses, saving ticked drafts, and no sideways scrolling at 360, 390, 412, 721 and 1280px in both languages, light and dark. The files were made for the check, not real class notes. Not tried on a real phone.
-- **Fixed during the check:** a web page's "See also", reference, further reading and external link lists were read as article text (about 30,000 of 78,000 characters on Wikipedia's Photosynthesis). They're now left out (`Reading/ArticleText.cs`). On phones, a strip of the list showed above the pinned **Save** bar.
-
-Seen, not fixed:
-
-- Leaving the Generate drafts tab forgets a result that wasn't saved, as the prototype does.
-- A long article lists hundreds of skipped sentences (310 for the Wikipedia article).
-- Generator: "What is Such a combination of proteins called?" comes from a sentence that starts with "Such".
-
-### Milestone 7
-
-- **No API or database change.** The status, mark-all-ready and filter endpoints came with Milestone 4.
-- **React:** the Questions tab is now `pages/Bank/QuestionsTab.tsx`, with the All, Drafts and Ready filter (`?filter=`), Mark all drafts ready, draft cards, Mark ready and Back to draft, and the "Generated · rule · score" pill (`originLabel` in `pages/Bank/labels.ts`). The drafts badge is on Banks in the header and tab bar (`useDraftCount` in `api/banks.ts`, so the shell now loads the bank list). `Tabs` takes `pressed` for a filter, and `Pill` takes `wrap`.
-- Tests at the end: 287 generator, 273 API and 444 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
-- Checked in headless Edge on a temporary database: the milestone's check list on drafts generated from Wikipedia's Photosynthesis, and no sideways scrolling or clipped cards at 360, 390, 412, 721 and 1280px in both languages, light and dark. Not tried on a real phone.
-
-Seen on that article, not fixed:
-
-- "The term photosynthesis usually refers to…" gives the answer "term photosynthesis usually".
-- A sentence starting "Such archaeal photosynthesis…" became a question with the rule Person and the answer "Purple Earth".
-
-### Milestone 8
-
-#### Step 1: setup (done)
-
-- **Database:** tables `attempts` and `attempt_answers` (migration `Attempts`). `share_code` is unused until Milestone 10, and `best_run` until Milestone 9.
-- **API:** `POST /api/attempts` and the `Tests` config section (`TestOptions`, not read yet). The rules are in `src/SmartMock.Api/TestTaking/` (`TestSettings`, `TestBuilder`), which doesn't depend on the bank being the user's own, so shared and guest tests can reuse it. `db.Attempts.OwnedBy(userId)`. `Test` has the new field `secondsLeft`; its items' `check` is always null so far.
-- **React:** `/test/new` (`pages/TestSetup/`), **Take a test** on bank cards and the bank band, `ChoiceCards`, `api/attempts.ts`, and `errorText` and `useErrorToast` take vars (for `{max}`). `/test/:attemptId` is a placeholder (`pages/TakeTest/`, key `test.placeholder`) to be replaced.
-- **Tests:** `StartTestTests.cs`, `Support/Attempts.cs` and `TestSetupPage.test.tsx`. At the end: 287 generator, 296 API and 496 Vitest tests, all passing; .NET build with no warnings; lint and React build clean. Not yet checked in a browser.
-- Without shuffle, questions saved from one generation run (same `created_at`) come in the order of the text.
-
-#### Step 2: runner (done)
-
-- **API:** `GET /api/attempts/{id}/test`, `POST .../check`, `POST .../submit` and `DELETE /api/attempts/{id}`. Check, submit and Leave lock the attempt's row, so they never overlap. No migration. `Test` has the new field `bankId`.
-- **Submit returns only `{ id }` for now** (`SubmitResponse`). Step 3 turns it into `Result`.
-- **Grading** (`TestTaking/`): `AnswerNormalizer`, `Grader` and `TestMarking` (check and submit). They work on `Attempt` and `AttemptAnswer` objects only, so guest tests can use them.
-- **React:** `pages/TakeTest/` (`TakeTestPage` loads the test and gives `Runner` a `TestAdapter` of check, submit and leave, which guests can replace). `AppShell focus` hides the navigation. `/results/:attemptId` is a placeholder (`pages/Result/`, keys `result.*`) to be replaced. Submitting calls `testFinished` and replaces the history entry.
-- **Tests:** `GradingTests.cs`, `RunTestTests.cs` and `TakeTestPage.test.tsx`. At the end: 287 generator, 393 API and 575 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
-- Checked in headless Edge on a temporary database: a Practice test from setup with all four answer types, a refresh in the middle, an Exam in Tagalog, the timer running out (the page's clock moved forward), Leave, and no sideways scrolling at 360, 390, 412, 721 and 1280px with 4 and 50 questions, also with the sheet held at the start of its slide and shake. Screenshots looked at in light and dark, not every screen in both. Not tried on a real phone.
-
-#### Step 3: results page (done)
-
-- **API:** `GET /api/attempts/{id}`, and submit returns the same `ResultResponse` (built from an `Attempt` object, so guest tests can use it). `Grader.VerdictFor`. Banks now send `bestPercent`. No migration.
-- **React:** `pages/Result/`, `components/Confetti.tsx`, `i18n/dates.ts` (`manilaDate`, `daysAgo`, `agoText`) and `useResult`. Submit stores the result with `keepResult`, which also marks it as just finished (in memory), so confetti plays once.
-- **Tests:** `ResultTests.cs`, `ResultPage.test.tsx`, `dates.test.ts` and `src/test/results.ts`. At the end: 287 generator, 414 API and 629 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
-- Checked in headless Edge on a temporary database: confetti after passing and not after a reload, a deleted bank, and no sideways scrolling at 360, 390, 412, 721 and 1280px in both languages, light and dark ("Napakahusay!" stays on one line at 360px). Screenshots looked at for some of these, not all. Not tried on a real phone.
-
-#### Step 4: history and clean-up (done)
-
-- **API:** `GET /api/attempts?before=&limit=`. No migration. `Jobs/CleanUpJob` deletes tests left unfinished for 24 hours and sources unsaved for 7 days; `Jobs/ScheduledJobs` schedules it for 03:00 Manila, only where the job server runs (`RunsJobs()`).
-- **React:** `pages/Results/` (the history with Show more), `pages/TestSetup/useStartATest.ts` (**Start a test**, for Home too), `useHistory` and `readLatestBankId` in `api/attempts.ts`, `banksQuery`, and `timeText` in `i18n/dates.ts`.
-- **Tests:** `HistoryTests.cs`, `CleanUpTests.cs`, one more in `HangfireTests.cs`, `ResultsPage.test.tsx` and `src/test/results.ts` (`aRow`, `aPage`). At the end: 287 generator, 437 API and 652 Vitest tests, all passing; .NET build with no warnings; lint and React build clean.
-- Checked in headless Edge on a temporary database: the milestone's check list (the 5-minute timer by moving the page's clock forward), Results newest first, Start a test, Show more with 25 tests, the clean-up triggered from the Hangfire dashboard, and no sideways scrolling, clipping or tap targets under 44px on Results at 360, 390, 412, 721 and 1280px in both languages, light and dark. Screenshots looked at for some of these, not all. Not tried on a real phone.
-
-### Milestone 9
-
-#### Step 1: API (done)
-
-- **API:** `GET /api/me/progress` (`Controllers/ProgressController`, worked out by `Progress/ProgressBuilder`). `AppCalendar.DayOf` gives the Manila day of a moment. No migration.
-- **In a row:** `TestTaking/AnswerRuns` walks the checked answers in the order checked (the position settles a tie). Check and `Test` now send the real `inARow` and `bestRun`, and submit saves `best_run` (Practice only; 0 with nothing checked).
-- **Tests:** `ProgressTests.cs`, `InARowTests.cs` and `Support/SetClock.cs`, a clock a test can set to a Manila time. Moving it more than 14 days past a log in ends the login. At the end: 287 generator and 460 API tests, all passing; .NET build with no warnings. React wasn't changed.
-
-#### Step 2: Home, counter and results chip (done)
-
-- **No API or database change.**
-- **React:** `pages/Home/` (Hello, Tiles, ContinueCard, WeekChart, YourBanks), `api/progress.ts`, `pages/TestSetup/useBeginTest.ts` (starts a test and opens it, for setup and Quick practice), the "in a row" counter in the runner and the "best run" chip on a result. `Figures` moved to `components/`. `i18n/dates.ts` has `manilaHour`, `dayText` and `weekdayText`.
-- **Tests:** `HomePage.test.tsx`, `src/test/progress.ts`, and more in the runner, result and date tests. `homeHeading` in `src/test/app.tsx` finds Home. At the end: 287 generator, 460 API and 731 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with a chunk size warning (see the notes below).
-- Checked in headless Edge on a temporary database: the milestone's check list (Quick practice from 12 Ready questions, three in a row then a wrong one, a refresh in the middle, the streak and today's bar after the test), the result's chip, Start a test and the drafts tile, and no sideways scrolling or clipping on Home, the runner and a result at 360, 390, 412, 721 and 1280px, light and dark (Home and the result in both languages, the runner mostly in English), with tap targets of at least 44px on phones and no console errors. Screenshots looked at for some of these, not all. Not tried on a real phone.
-- **Fixed during the check:** at 360px the counter pushed **Leave** onto a line of its own, and "Ngayon", wider than its chart column, pushed that day's bar aside. It now spills evenly on both sides.
-
-### Milestone 10
-
-Plan approved by Gab (2026-12-03), in three steps, stopping after each. All share endpoints and `/s/...` pages need sign-in until Milestone 11.
-
-#### Step 1: API (done)
-
-- **No migration or new package.** The share columns and `attempts.share_code` were already there.
-- **API:** the endpoints in `docs/06` section 5.5 except the two guest ones (`Controllers/ShareController` for the owner, `SharedController` for a code). `isShared` and `share` are real on the bank endpoints. `Test` has the new field `shareCode`. The `shared-read`, `shared-start` and `copy` rate limits, the `Sharing` config section, and the clean-up step that turns off ended shares.
-- **Helpers to reuse** (`src/SmartMock.Api/Sharing/`): `SharedBankFinder` (every share endpoint finds its bank through it, with the wrong-code limit), `ShareCode.Read`, `db.Banks.Shared(now)`, `WrongCodeLimit`, `BankCopier`. `Auth/Caller.Of` names who is calling. `TestBuilder.Start` builds an attempt from any bank.
-- **Text:** the five new error codes are in `en.ts` and `tl.ts` (new Tagalog drafts).
-- **Tests:** `SharingTests.cs`, `SharedBankTests.cs`, `ShareLimitTests.cs`, `ShareCodeTests.cs`, one more in `CleanUpTests.cs`, and `Support/Shares.cs`. At the end: 287 generator, 525 API and 736 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
-
-#### Step 2: React, the owner's side (done)
-
-- **No API or database change.**
-- **React:** **Share** on the bank band and the share panel (`pages/Bank/Share/`), **Got a code from a classmate?** beside New bank (`pages/Banks/OpenSharedForm.tsx`), and the "Shared by code" and "Copy of" pills on bank cards. `api/sharing.ts` has the owner's calls and `SHARE_DAYS` (30, for words and dates; the server's `Sharing:DaysOn` decides).
-- **Helpers to reuse:** `components/CodeForm.tsx` (the code field with its button) and `components/shareCode.ts` (`typedCode`, `readCode`, `formatCode`), `components/Filled.tsx` (elements inside a translated sentence), `shortDateText` and `daysUntil` in `i18n/dates.ts`. The pretend API takes `shares` (`aShare` in `src/test/banks.ts`).
-- **Open** on the code field goes to `/s/{code}`, which shows not found until step 3.
-- **Tests:** `SharePanel.test.tsx`, `OpenSharedForm.test.tsx`, `shareCode.test.ts` and one more in `BanksPage.test.tsx`. At the end: 287 generator, 525 API and 836 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
-- Checked in headless Edge on a temporary database: the code field, the panel off, on, ending in 2 days and over (end dates set in the database), Copy code and Copy link (also refused), Keep sharing, a new code, turning off, the pills, and no sideways scrolling, clipping or tap targets under 44px on phones on Question banks and the panel at 360, 390, 412, 721, 820 and 1280px, light and dark (English, and Tagalog for most states). Screenshots looked at for some of these, not all. Not tried on a real phone.
-
-#### Step 3: React, the classmate's side (done)
-
-- **No API or database change, and no new package.**
-- **React:** `pages/Shared/` (the preview at `/s/:code` and the two failure pages), `/s/:code/test/new` (`pages/TestSetup/SharedSetupPage.tsx`), Banks highlighted on the preview, and Leave and the result's crumb and buttons going back to the shared bank when there's a `shareCode` (`pages/Result/places.ts`).
-- **Helpers to reuse:** `SharedCode` (reads the code in the address and shows the preview's page or why not), `useShared`, `useStartSharedTest`, `useCopyShared` and `refusalOf` in `api/sharing.ts`, and `SetupForm` and `SetupFrame`, which both setup pages use. `ApiError` has `retryAfter`.
-- **A dead code is asked about once.** A dead answer is kept as data and never goes stale; a blocked one is asked again only when the page is opened again. Neither re-asks on focus or reconnect.
-- **Tests:** `SharedPage.test.tsx`, `SharedSetupPage.test.tsx`, `src/test/shares.ts` (`aPreview`), and more in the runner and result tests. The pretend API's replies can carry headers. At the end: 287 generator, 525 API and 892 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
-- Checked in headless Edge on a temporary database with the published app: the milestone's whole check list with two accounts (a third for the 20 wrong codes), including ending a share by setting its date in the database, and no sideways scrolling, clipping or tap targets under 44px on phones on the preview, both setup pages, a shared result and the failure pages at 360, 390, 412, 721, 820 and 1280px, in both languages, light and dark; no console errors. Screenshots looked at for some of these, not all. Not tried on a real phone.
-- **Fixed during the check:** the **Timer** and **Bank** lists in setup were 43px tall on phones, and the failure pages' title was in a system font.
-
-### Milestone 11
-
-Plan approved by Gab (2026-12-03), in three steps, stopping after each. No migration or new package.
-
-#### Step 1: API (done)
-
-- **API:** the preview and starting a test work signed out, and `Controllers/GuestTestsController` has the guest `check` and `submit`. A guest's start answers `{ guestTestId, test }`. The `shared-answer` rate limit and the `Guests` config section.
-- **Guest tests** (`Sharing/GuestTestStore`): an `Attempt` object never added to the database, so `TestBuilder`, `TestMarking` and `ResultResponse` are shared. Expiry follows `TimeProvider`.
-- **Helpers to reuse:** `User.FindUserId()` (null for a guest), `Controllers/Refusals`, `SharedBankFinder.StillOpensAsync` and `Errors/BodyLimitAttribute`.
-- **Text:** `errors.voice_needs_account`, `guests_busy` and `guest_test_not_found` (new Tagalog drafts).
-- **Tests:** `GuestTests.cs`. Each runs its own API, since all guests there count as one address. At the end: 287 generator, 552 API and 895 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
-- Not tried against the real server in a browser yet (step 3). The body limit is tested with a stated size only, not a chunked one.
-
-#### Step 2: React, getting in (done)
-
-- **No API or database change, and no new package.**
-- **React:** `/s/:code` is open to anyone (`SignedInOrGuest` in `routing/guards.tsx`), with the new `GuestShell` for guests; the guest preview and failure pages; and the share-code box (`pages/Auth/GuestBox.tsx`) on the log in page and phone start page. The start page's bottom bar is hidden by a rule in `global.css`.
-- **Helpers to reuse:** `components/AppShell/ShellParts.tsx` (`ShellHeader`, `Brand`, `ShellMain`), the `accent-outline` button, and `labelHidden` and `buttonVariant` on `CodeForm`. A page tells a guest by `!useMe().data`.
-- **Tests:** more in `SharedPage.test.tsx` and `AuthPage.test.tsx`. At the end: 287 generator, 552 API and 923 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
-- Checked in headless Edge on a temporary database with the published app: the start page fitting 360 × 640, 375 × 667, 390 × 664 and 412 × 915, the bottom bar hiding, a code opened by tapping, Log in to save a copy, Back to the start page, signing up and coming back, a code opened after logging out, and no sideways scrolling, clipping or tap targets under 44px on phones on the start page, the preview, a bank with no Ready questions, and both failure pages at 360, 375, 390, 412, 721, 820 and 1280px, in both languages, light and dark. Screenshots looked at for some of these, not all. Not tried on a real phone.
-- **Fixed during the check:** in Tagalog at 360px, a long **Open test** button left the code field too narrow for a whole code. It now reads "Buksan".
-- **Changed after the check:** removing the bottom bar, as the prototype does, moved the code field 76px down as it was tapped (at 360 × 640). The bar now turns invisible and keeps its space. Checked again at 360 × 640, 375 × 667, 390 × 664 and 412 × 915 in both languages, with the React build alone: the field stays put, and a tapped **Open test** opens the code.
-
-#### Step 3: React, the guest's test (done)
-
-- **No migration or new package.** One API fix, below.
-- **React:** guests set up at `/s/:code/test/new`, take the test at `/s/:code/test` and see it at `/s/:code/result`, with the same `SetupForm`, `Runner` and result view (`ResultView`). `GuestShell focus` hides **Log in or sign up** during a test.
-- **A guest's test** is held in React state above the routes (`pages/Shared/guestRun.ts` and `GuestRunProvider`). Each change names the test it's for, so a late reply changes nothing. `TestAdapter.check` may return null: the test is over and the page says so.
-- **Helpers to reuse:** `api/guestTests.ts`, `pages/Shared/CodeNotice` and `BackToStart`, `keepRefusal` in `api/sharing.ts`, `sessionExpired` in `api/session.ts`.
-- **Fixed:** a guest page stays when asking who is signed in fails, instead of turning into the load error. A body over the limit that didn't announce its size got a 500; it now gets the 400 in `docs/06` (`Errors/BodyLimitAttribute`).
-- **Tests:** `GuestTest.test.tsx`, `guestRun.test.ts` and `BodyLimitTests.cs`, which runs on a real server (the test server doesn't count body bytes). At the end: 287 generator, 553 API and 960 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
-- Checked in headless Edge on a temporary database with the published app, with the share rate limits raised: the milestone's check list, a code typed on the start page, Back and Forward mid-test, a refresh, Leave, the timer running out, a new code and an ended code mid-test, a test the server no longer had (restarted), a block on codes, both changed-session cases, no attempt rows for guests, oversized chunked bodies, and no sideways scrolling, clipping or tap targets under 44px on phones on guest setup, the test, the result and the ended pages at 360, 375, 390, 412, 721, 820 and 1280px, in both languages, light and dark; no console errors. Screenshots looked at for a few of these. Not tried on a real phone.
-
-Seen, not fixed:
-
-- On a shared bank's setup, if the session has ended, the first **Start** shows "Your session expired. Refresh the page and try again." (the antiforgery token was the signed-in user's). A second press goes to log in; a refresh instead shows guest setup.
-
-### Milestone 12
-
-Plan approved by Gab (2026-12-04), in two steps, stopping after each. No API change, migration or new package.
-
-#### Step 1: choosing Voice and reading aloud (done)
-
-- **React:** **Delivery** in setup (`pages/TestSetup/DeliveryField.tsx`; `SetupForm` now takes `guest` instead of `note`) and the voice bar with **Read aloud** (`pages/TakeTest/VoiceBar.tsx`). `Tabs` takes `describedBy`.
-- **Helpers to reuse** (`pages/TakeTest/speech.ts`): `canSpeak`, `canListen`, `spokenQuestion`, `readAloud` and `stopSpeaking`.
-- **Text:** the words said with a question are `spoken.*` keys, taken in the question’s language with `translate`. A question with no language (every hand-written one) is read as English.
-- **Fixed:** with the session ended, starting a shared test by voice only said "Voice answers need an account". It now goes to log in and back.
-- **Tests:** `speech.test.ts`, `VoiceTest.test.tsx`, `src/test/speech.ts` (a pretend browser voice) and more in the setup and guest tests. At the end: 287 generator, 553 API and 993 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
-- Checked in headless Edge on a temporary database with the published app: Delivery in setup, each kind of question read as it appears, **Read aloud**, speech stopping on a check, the hint without `SpeechRecognition`, guests seeing only Text, and no sideways scrolling, clipping or tap targets under 44px on phones on setup and a voice test at 360, 390, 412, 721 and 1280px in both languages, light and dark; no console errors. Screenshots looked at for a few of these. The sound itself wasn’t heard. Not tried on a real phone.
-
-#### Step 2: speaking answers (done)
-
-- **No API or database change, and no new package.**
-- **React:** **Speak answer**, the "Heard" line, **Use this answer** and **Discard** in the voice bar. `pages/TakeTest/useListening.ts` drives `SpeechRecognition`, and `spokenAnswer.ts` puts the words into the answer (it reuses `ANSWER_SEPARATOR` from the question editor). `Button` has a `listening` variant with the `pulse-ring` animation.
-- **Tests:** `spokenAnswer.test.ts`, more in `VoiceTest.test.tsx`, and a pretend microphone in `src/test/speech.ts`. At the end: 287 generator, 553 API and 1059 Vitest tests, all passing; lint clean; the React build passes with the chunk size warning.
-- Checked in headless Edge on a temporary database with the published app, with a pretend `SpeechRecognition`: a whole voice test of all four answer types, the pulse stopping under reduced motion, the microphone off after moving on, and no sideways scrolling, clipping or tap targets under 44px on phones with the voice bar idle, listening, heard and showing each message at 360, 390, 412, 721 and 1280px, in both languages, light and dark (measured with the sheet's slide finished); no console errors. Edge's own recognizer, which has no microphone there, gave "Microphone access is off". Screenshots looked at for a few of these.
-- **Not tried:** a real microphone, hearing the voice, Firefox, or a real phone.
-
-### Milestone 13
-
-Plan approved by Gab (2026-12-04), in three steps, stopping after each. No migration, new package, API shape change or UI change.
-
-#### Step 1: data, language detection, splitting and filters (done)
-
-- **Rules:** `languages.fil` in both copies of `basic-mode-rules.json` has the keys it lacked, linked units ("milyong"), patterns the code can compile, and spaCy's Tagalog stop words merged with ours (`Rules/spaCy-LICENSE.txt`).
-- **Generator:** `BasicModeRules` binds `grading.spellingSwaps` and `languages.fil` (`EnglishRules` and `FilipinoRules` share `LanguageRules`). `Text/LanguageDetector` is new. `SentenceSplitter` splits with both languages' abbreviations, and `SentenceFilter` and `ReferenceRepairer` can be built for either.
-- Tests at the end: 337 generator and 553 API tests, all passing; .NET build with no warnings. React wasn't changed.
-
-#### Step 2: Filipino rules, answers and the generator (done)
-
-- **No API, database or React change, and no new package.** The app's generation runs now make Filipino questions by themselves (`auto`).
-- **Generator:** `TextAnalyzer` picks an `EnglishReader` or `FilipinoReader` (`Detection/LanguageReader`) for each sentence. The Filipino rules are in `Detection/Filipino/`; the acronym, enumeration, date, number, name and key term rules are shared. `GeneratedQuestion.Language` is the sentence's, `auto` detects, and `en` and `fil` force a language.
-- **Helpers to reuse:** `LanguageCodes`, `Patterns.FromShape` (a sentence shape in the rules file as a pattern) and `FilipinoTerm`.
-- Tests: `FilipinoRuleTests.cs`, `FilipinoGenerationTests.cs` and one more in `SourceDraftTests.cs`. At the end: 384 generator and 554 API tests, all passing; .NET build with no warnings. The English samples still match.
-- A 100,000-character made-up Filipino text takes about 1.3 seconds.
-- Run on four made-up Filipino and Taglish paragraphs. Not run on real notes, and not tried in a browser yet (step 3).
-
-Seen on those paragraphs, not fixed:
-
-- "niya" or "nitong" in the middle of a sentence points back, but the sentence is asked as it is ("Sa anong taon isinulat din niya ang El Filibusterismo?").
-- Verbs can be taken for key terms ("Ang potosintesis ay _____ sa chloroplast", answer "nagaganap").
-- Name options mix places, groups and peoples, as in English ("Pilipinas", "Espanya", "Espanyol" for "Katipunan").
-
-#### Step 3: spelling in grading, docs and check (done)
-
-- **No API shape, database or React change, and no new package.**
-- **Grading:** `TestTaking/SpellingSwaps` (the pairs in `grading.spellingSwaps`, registered in `Program.cs`) applies to `fil` questions, enumeration items included. `Grader.Grade`, `TestMarking.Check` and `TestMarking.Submit` take it.
-- **Docs:** `docs/02` (the Filipino section and the older "English only" lines), `docs/06` (`language` and 4.2) and `CLAUDE.md`.
-- **Tests:** more in `GradingTests.cs`, and `FilipinoGradingTests.cs` (notes to a graded test, signed in and guest). At the end: 384 generator, 579 API and 1059 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
-- Checked in headless Edge on a temporary database with the published app: drafts generated from made-up Filipino, Taglish and English notes, saved and marked Ready; a Practice and an Exam identification test and a guest test typed with the other spellings; an English and a hand-written question graded without swaps; no sideways scrolling at 360px through the guest test and its result; no console errors. Screenshots looked at for a few of these. Not run on real notes, and not tried on a real phone.
-
-Seen, not fixed:
-
-- One `dotnet test` run was cut off: the test host crashed while a Hangfire server in the tests was shutting down and logging to the Windows event log ("Cannot access a disposed object… EventLogInternal"). Two later runs passed.
-
-## Decisions made while building
-
-### Milestone 13
-
-Gab, 2026-12-04, while planning (written into `docs/02` and `06`):
-
-- The spelling swaps apply only to questions basic mode marked `fil`. English and hand-written questions are graded as before.
-- Use spaCy's Tagalog stop-word list now.
-
-Approved with the plan (written into `docs/02`):
-
-- A sentence with no marker words is English. A capitalised marker counts only as the first word ("Na" for sodium doesn't).
-- In Filipino sentences, only a name after si, ni, kay, sina, nina or kina is a person.
-- Names aren't joined across "ng" or "sa", so "Kasunduan sa Paris" reads as two names.
-- No Filipino "this treaty" repair; "ang prosesong ito" is kept with the 0.7 penalty.
-- "It" or "Ito" only takes a term defined by a sentence of the same language.
-- "Ang ibig sabihin ng X ay Y": Y up to 5 words, with wrong options only when X is an acronym.
-- No "Kailan" or "Sa anong taon" from a sentence that contains "ay", starts with a name or a listed word, or has a comma before "noong".
-- "Normalisasyon ang tawag sa…" gives the answer "normalisasyon", unless it's a name.
-- No added singular or plural for terms from Filipino sentences.
-- Wrong options come from the whole text, both languages together.
-- Swaps: a match after them counts as the match it is (answer `exact`, accepted answer `alternate`, one letter apart `typo`). The unswapped comparison stays, and the 6 letters are counted after the swaps.
-
-Added during step 2, and approved by Gab with the step 3 plan (written into `docs/02`):
-
-- An "ay ang" definition with a comma and a later "at" or "o" is read as a list ("ang ugat, tangkay at dahon").
-- Only "Si", not "Sina", opening a sentence makes a "Sino" question or is who a later "Siya" means.
-- When "Ito" stands for a plural, it keeps "mga" ("Ang mga …").
-- A number keeps its linker ("20 milyong", as in "20 milyong dolyar"), and "20 milyon" and the digits are accepted.
-- A wrong date has the answer's form and month language: "Hunyo 12, 1898" isn't offered "June 12, 1896" or an "ika-" date.
-- English months, units, stop words and title words count in Filipino sentences too.
-
-Approved with the step 3 plan:
-
-- The correct answer, as typed or after the swaps, is `exact`; then an accepted answer is `alternate`; then one letter apart, before or after the swaps, is `typo`.
-- The items of a Filipino enumeration get the swaps too.
-
-### Milestone 12
-
-Gab, 2026-12-04, approved with the plan (written into `docs/05` 5.10):
-
-- Each question is read as it appears, and **Read aloud** says it again. (The prototype reads only on the button.) After a refresh the browser may stay silent until the button is pressed.
-- A spoken list splits at commas, semicolons, "and", a pause, and "at" for Filipino questions.
-- Spoken items go into the empty boxes first; if they don’t fit, from box 1.
-- Words that match no choice, or aren’t true or false, say "That didn’t match a choice. Try again, or tap one."
-- A choice that is itself a letter is picked by saying it; "letter B" picks bubble B. Words with both true and false, or "not true", pick nothing.
-- If nothing is heard, the microphone just switches off.
-
-Added during step 1 (not yet seen by Gab):
-
-- A question that’s only passed over isn’t read: reading starts 0.4 s after it appears.
-- Speech also stops as soon as a check, submit or Leave is sent.
-- The Tagalog for **Read aloud** and the Delivery hints starts from the prototype; "patlang", "Tama o mali?" and "Magbigay ng {n} sagot." are new drafts.
-
-Added during step 2 (not yet seen by Gab):
-
-- The microphone stays on through pauses until it's tapped off or the browser stops it.
-- Speaking again replaces what was heard. Moving to another question, checking, submitting or Leave drops words that weren't used.
-- **Read aloud** switches the microphone off and keeps what was heard.
-- Chrome on Android is known to send heard words again, longer each time; the longer one replaces the shorter. Not tried on a phone.
-- The Tagalog for "That didn't match a choice…" is a new draft; the rest of the voice bar's starts from the prototype.
-
-### Milestone 11
-
-Gab, 2026-12-03, approved with the step 3 plan (written into `docs/05`):
-
-- A guest's result survives a trip to **Sign up or log in** and back with the browser's Back button. A refresh or signing in forgets it.
-- During a test on phones, with the log in button gone, the guest header's language switch moves up to the first line.
-- A block on codes that reaches a guest test already gone shows the "Too many codes didn't work" page.
-- A signed-in page whose start finds nobody signed in goes to log in and back. A guest page whose start finds someone signed in opens their ordinary test.
-
-Added during step 3 (not yet seen by Gab): the guest setup line, ended pages and result note have new Tagalog drafts.
-
-Gab, 2026-12-03, approved with the step 2 plan (written into `docs/05` in step 3):
-
-- On phones the guest header has the logo, pill and button on one line, and the language switch on a second.
-- Test setup for a shared bank stayed behind log in until step 3.
-
-Gab, 2026-12-03, after the step 2 browser check (written into `docs/05`): the phone start page's hidden bottom bar keeps its space, so the share-code field doesn't move.
-
-Added during step 2 (not yet seen by Gab):
-
-- Someone who logged out, or whose session ended, on another page can still type a code and open it as a guest. Logging out or an expired session on the preview itself goes to log in as elsewhere.
-- A guest preview that fails to load shows the error and **Try again**, with no crumb.
-- The guest preview, failure pages, Guest pill and share-code box have new Tagalog drafts.
-
-Gab, 2026-12-03, approved with the plan (the API ones are written into `docs/06`, the screen ones into `docs/05`):
-
-- The guest header has the language switch.
-- Sharing turned off mid-test: a page titled "This test has ended." with "Sharing may be off or may have ended, or the owner made a new code. Ask them for the current one." and **Back to the start page**. When only the 2 hours ran out (`guest_test_not_found`): "This test has ended. Start it again with the share code." with **Back to shared bank**.
-- "Log in or sign up" is hidden during a guest's test.
-- A repeated guest check returns the stored grade again.
-- The guest logo isn't a link, and "SmartMock" beside it hides on phones, as in the prototype.
-- Leave on a guest test calls nothing.
-- A guest's `Test.attemptId` is null.
-- With no Ready questions, **Log in to save a copy** is disabled along with **Take a test**.
-
-Added during step 1 (not yet seen by Gab; written into `docs/06`):
-
-- A guest test's start and check take at most 16 KB, and its submit 256 KB.
-- A guest test whose code has stopped working is dropped, and that call counts as a wrong code.
-- A repeated check's `inARow` is the current run.
-
-### Milestone 10
-
-Gab, 2026-12-03, approved with the step 3 plan (written into `docs/05` in Milestone 11):
-
-- Counts of 1 get singular wording on the preview, in the "Saved …" toast and in "Wait 1 minute".
-- A start or a save that finds the code dead or blocked changes the page to the matching failure page, with no toast.
-- Setup opened directly for a shared bank with no Ready questions shows the band and "This bank has no Ready questions yet."
-- A typed address such as `/s/k7qx-4m2p` is rewritten to the plain 8 characters. One that can't be a code shows "This code doesn't work" without asking the server.
-
-Added during step 3 (not yet seen by Gab):
-
-- A test from a shared bank always leads back to the shared bank, also when its owner has since deleted it; the preview then says the code doesn't work.
-- **Open my copy** is an underlined button without an outline.
-- The preview's and failure pages' Tagalog is a new draft; "Back to shared bank" is from the prototype.
-
-Added during step 2 (not yet seen by Gab):
-
-- Counts of 1 get singular wording in the share panel: "Only your 1 Ready question is shared.", "saved as a copy 1 time", "shares 1 Ready question".
-- The open **Share** button has the accent outline from `docs/05`, with the prototype's light tint (the prototype outlines it in the dark ink color).
-- Opening the panel loads the bank again, so the copy count and end date are current.
-- All the share panel's Tagalog is a new draft, except "Share", "Shared", the pills, the code field's label and its error, which start from the prototype.
-
-Gab, 2026-12-03, approved with the plan (written into `docs/05` and `docs/06`):
-
-- `Test` gets `shareCode`, so Leave on a shared test can go back to the preview.
-- Setup for a shared bank shows only "{n} ready questions", with no best score.
-- A shared bank with no Ready questions: Take a test and Save a copy are disabled with "This bank has no Ready questions yet.", and copying answers `no_ready_questions`.
-- In a pasted link, anything from `?` or `#` on is ignored.
-
-Added during step 1 (not yet seen by Gab):
-
-- A copy's questions keep the original's dates, so they list and run in the same order.
-- Turning off sharing that's already off just succeeds.
-
-### Milestone 9
-
-Gab, 2026-12-03, approved with the plan (written into `docs/05`):
-
-- Home's greeting and date follow Philippine time. The date comes from `today` in the progress.
-- With tests taken but the last one's bank gone or without Ready questions, the card shows the newest bank with Ready questions under "Start here", with "{n} questions ready." (as in the prototype).
-- With no banks, **Your banks** keeps its heading and **Manage banks**, with no cards.
-- Counts of 1 get singular wording: "question answered in the last 7 days", "average of your last test", "draft waiting for review →", "1 question ready."
-- Tests finished before this milestone keep an empty `best_run`.
-
-Added during step 1 and approved by Gab with the step 2 plan (written into `docs/06`): in a `Test`, each checked item's `check` holds `inARow` and `bestRun` as they stood right after that check. The counter uses the `Test`'s own `inARow`.
-
-Added during step 2 (not yet seen by Gab; the first two are written into `docs/05`):
-
-- Home appears once the progress and the banks are both in, with **Try again** if either won't load.
-- Screen readers hear each day of the chart as "{day}: {n} answered", also when it's 0.
-- With no bank to test, the Start a test icon doesn't pulse.
-- As in the prototype, the streak tile's flame is faded orange until there's a test today.
-- The singular wordings and the "{day}: {n} answered" line are new Tagalog drafts.
-
-### Milestone 8
-
-Approved by Gab with the step 4 plan (2026-12-03):
-
-- The history is newest first by finish time. `limit` is 20 unless asked, held to 1 to 50, and a `before` that isn't one of your finished tests is a 404.
-- Older history rows read "3 days ago, 3:42 PM", as in the prototype.
-- **Start a test** opens setup with the latest test's bank if it still has Ready questions, so **Back** goes to that bank. Otherwise setup picks the first bank with some.
-- The clean-up also deletes a temporary upload left behind for a source it removes. A test's 24 hours count from its start.
-
-Gab, 2026-12-03, with the step 3 plan (written into `docs/05` and, for the time taken, `docs/06`):
-
-- With the bank deleted, a result's two buttons become one **Results** button.
-- "{mm:ss} taken" is capped at the timer.
-
-Approved with the step 3 plan:
-
-- "New best for this bank" shows whenever `isNewBest` is true, also when a result is reopened (the prototype shows it only right after finishing).
-- The "best run" chip is left for Milestone 9.
-- From the prototype: a blank answer reads "(blank)", the breakdown shows part scores with 1 decimal, and "Show only mistakes" on a perfect test leaves the list empty.
-- Result rows don't repeat "Counted as correct".
-
-Gab, 2026-12-02, in step 2 (written into `docs/04`): "Counted as correct" shows only for an accepted alternate or a 1-letter typo. "jose rizal" for "José Rizal" is an exact match, with no note.
-
-Added during step 2 (not yet seen by Gab; the first two are written into `docs/06`):
-
-- A choice outside 0 to 3, a true-or-false text other than `True` or `False`, or only blank items counts as no answer. Only as many enumeration answers are read as there are items.
-- A test without a timer never times out, whatever the client says.
-- `Test` gets `bankId`, so Leave can go back to the bank after a refresh.
-- Answers typed but not checked in Practice are graded when the test is submitted, as the prototype does. See results asks first while any question is blank, also after checking the last one.
-- A refresh in Practice opens the first unchecked question.
-- If the time runs out and sending fails: "Time’s up, but your answers weren’t sent." with Try again.
-- With more than 20 questions, the phone navigator's rows are shorter than 44px.
-
-Gab, 2026-12-02, approved with the Milestone 8 plan (written into `CLAUDE.md`, `docs/02`, `04`, `05` and `06` in step 2):
-
-- Identification grading ignores one final period, on both the typed and the saved answer.
-- Curly apostrophes and double quotes count as straight ones.
-- The 1-letter typo: the wrong, missing or extra character must be a letter or a space, never a digit or punctuation, and only letters count toward the 6.
-- In Practice, on the last question, **See results** takes the place of the disabled Skip, asking "{n} unanswered. See results anyway?".
-- `Check` gets a `response` field (what the student answered), so a refreshed Practice test can redraw checked questions.
-- `Test` gets `secondsLeft` (built in step 1), so a wrong device clock can't end a test early.
-- The "in a row" counter and `best_run` are Milestone 9's; until then they're 0 and null.
-- Setup leaves out Delivery until Milestone 12. The API accepts `text` and `voice`.
-- A refresh in Exam mode loses the unsubmitted answers (no browser storage).
-
-### Grading and punctuation (after Milestone 7)
-
-Gab, 2026-12-02. Written into `CLAUDE.md` and the docs in Milestone 8, step 2:
-
-- Identification grading doesn't remove punctuation. Other ways of writing an answer go in the list of accepted answers (**Also accept**).
-- SmartMock will suggest accepted answers based on the correct answer, especially one with punctuation. Not being built yet.
-
-### Milestone 7
-
-Gab, 2026-12-02, with the Milestone 7 plan:
-
-- Saving a new question while the Drafts filter is on switches to All (also written into `docs/05`).
-- `rate_limited` now reads "Too many tries. Wait a while and try again." (also in `docs/06`).
-
-Approved with the Milestone 7 plan:
-
-- The card being edited stays on the list if the filter changes.
-- When a card leaves the list (a status change under a filter, or Delete), the focus moves to the next card, or to the filter if there isn't one.
-- One draft marked by Mark all has its own singular wording.
-
-Added during the browser check (not yet seen by Gab): Mark all and Write a question stay together when the toolbar wraps, and the badge on the phone tab bar grows to the right, away from the icon.
-
-Approved by Gab with the step 4 plan of Milestone 5 (2026-12-02, written into `docs/02`):
-
-- A sentence whose best answer is taken gives its next best.
-- Singular and plural, acronym pairs, accents and "20 million" / "20,000,000" count as the same answer. Enumerations are compared as whole lists.
-- A False statement keeps "a" and "an" correct. If no wrong option fits, the question stays a fill-in-the-blank.
-- Basic mode refuses a count below 1 or above 50, mode `smart` and language `fil`. True or false needs `objective` among the formats.
-
-### Basic mode rules (Milestone 5, steps 1 to 3)
-
-These are also written into `docs/02`.
-
-Approved with the plan:
-
-- Settings that exist only in the spec or the PHP prototype (subject up to 5 words, 2 to 6 list items, key term lengths, plural endings to skip, million and billion, true or false) become new keys in **both** copies of `basic-mode-rules.json`. A test checks the copies match. Step 2 added `limits` and a few word lists under `languages.en`, and cut `yearPrepositions` to `in`.
-- "What term refers to…?" only when the subject starts with an article and isn't a name, so "Photosynthesis is the process…" asks "What is the process…?" as in the sample.
-- Key term score: 0.4 plus 0.05 for every use, the first included.
-- "In what year" only for "in {year}".
-- Built although the prototype skips them: no answer elsewhere in the question, whole-word blanks, billion as digits, "This treaty…" repaired before sentences starting with "This" are skipped.
-- A blank line ends a sentence.
-- The short stand-in list of common words, until a full list is chosen.
-
-Added during step 1: an initial doesn't end a sentence ("Manuel L. Quezon"), unless the next word is a number or one that usually opens a sentence.
-
-Added during step 2:
-
-- A sentence about a person isn't asked as a definition ("What was a doctor?"), only with "Who…?".
-- No definition from "There is…", "One … is…" or a subject holding "which", "that" and the like. No "called" answer from "named after…", "called to…".
-- Lists may leave out the comma before "and". They still have to start with "The", as the spec says.
-- A bracket after a term is left out of the answer, an acronym's long form isn't a person, and "consists", "refers", "includes" and "means" end a key term.
-
-Approved by Gab before step 3 (2026-12-02), and written into `docs/02` with the two points added during step 3:
-
-- No wrong option sits inside another, as whole words ("primary" beside "primary key").
-- No wrong option is another way of writing the answer (singular or plural, acronym pair), and two options aren't the singular and plural of each other.
-- "Inside" and "already in the question" mean whole words, so "MySQL" can be a wrong option for "SQL".
-- Made-up years are never in the future.
-- Made-up numbers: whole stays whole, a percentage never passes 100, and 0.75 and 0.25 are spare factors.
-- Date options match the answer's form: full dates, or month and year.
-
-Added during step 3:
-
-- An answer that's already in the future, or over 100%, isn't held to those two limits.
-- A made-up date is never a February 29 that doesn't exist.
-
-Gab, 2026-12-02, with the Milestone 5 plan (written into `docs/02`, and the second also into `docs/05` and `generation.schema.json`):
-
-- A true-or-false question **replaces** the fill-in-the-blank it's made from (every third question), alternating False and True. The history question it replaces was removed from `sample-output.json`, so the PHP prototype no longer matches that file there.
-- A sentence with a good question beyond the question limit is skipped with the reason `overLimit`, "Over the question limit". Its UI text is added in Milestone 6.
-
-### Milestone 6
-
-Approved by Gab with the plan (2026-12-02):
-
-- Common Markdown marks are removed from .md files (headings, bold and italics, list bullets, link addresses); the words stay.
-- The `generate` rate limit is built now, not in Milestone 14.
-- The downloader names itself only `SmartMock`. Web pages lose headings, tables and reference marks such as [1].
-- Files are checked by content. A .docx that unpacks to something huge is refused. Text that isn't UTF-8 is read as Windows-1252.
-- The job doesn't retry, and always deletes the temporary upload. Saving drafts works once, even if sent twice at the same moment.
-- A cut text says "That was long, so SmartMock read only the first 100,000 characters."
-- After saving, the bank shows the Questions tab with the new drafts on top.
-
-Added during the browser check (not yet seen by Gab): the closing lists of a web page are left out.
-
-### Milestones 2 to 4
-
-Gab, 2026-12-02, with the Milestone 4 plan (the last two also written into `docs/05` and `docs/06`):
-
-- No "Take a test" button on bank cards or the bank band until Milestone 8.
-- A question over 1,000 characters is `prompt_too_long`.
-- A wrong option matches the answer only if they're the same apart from capitals, accents and extra spaces. Symbols count.
-
-Approved with the Milestone 4 plan:
-
-- All of section 5.2's endpoints are built now, so Milestone 7 is screen work only.
-- Until Milestone 6, an empty bank reads "No questions yet. Write one."
-- One draft, and deleting a bank with one question, have their own singular wording.
-
-Gab, 2026-12-02 (also written into `docs/05`, `docs/06` and `CLAUDE.md`):
-
-- On phones, a plain signed-out visit to `/`, and Log out, show the start page with the panel closed. `/login`, `/signup`, `?next=` links and an expired session open it.
-- "Keep me logged in" on the Log in tab, unticked by default: 14 days, renewing. Otherwise, and after sign-up, a session cookie.
-- In Development, cookies are Secure only when the request is HTTPS. Everywhere else, always.
-- The light-mode green, orange and red stay as they are, although some small text in them is below WCAG AA (recorded in `docs/05` section 7). Don't change them or raise it again, including in Milestone 14's page check.
-
-Gab, 2026-12-02, with the Milestone 3 plan:
-
-- A new account starts in English, even if the sign-up page was showing Tagalog. Sign-up sends no language; people change it in Preferences.
-
-Approved with the Milestone 3 plan:
-
-- A wrong language is `language_invalid` under `validation_failed`.
-- The phone start page's top bar has the language switch, with a 44px tap area that doesn't make the bar taller.
-- After log out, the signed-out pages go back to the switch's or browser's language.
-- The app changes language once the server has saved. If saving fails, a toast says so and nothing changes.
-- "SmartMock", "Tama! +1" and people's names are the same in both languages.
-
-Approved with the Milestone 2 plan:
-
-- A plain 401 or 403 has no error code, because `docs/06` lists none.
-- Field problems (including `too_young`) are under `validation_failed`; `email_taken`, `login_failed` and `locked_out` are the top-level code.
-- Passwords aren't trimmed. A birthdate in the future or over 120 years ago is `birthdate_invalid`.
-- The minimum age on screen is a React constant (`MIN_AGE` in `src/api/errorText.ts`); the server's `App:MinAge` enforces it.
-
-## Notes for later milestones
-
-- **Voice and hand-written questions:** they have no `language`, so they're read and heard as English, also when written in Filipino. They don't get the spelling swaps either.
-- **`README.md`:** its status line still says Milestones 1 to 6 are done.
-- **Voice on real devices:** if recognizers often write a spoken "B" as "be" or "C" as "see", consider taking those as the letters.
-- **Milestone 14, privacy policy:** in Chrome and Edge, speech recognition generally sends the microphone audio to Google’s or Microsoft’s servers. SmartMock stores none of it, but the policy should say so.
-- **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
-- **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **React bundle size:** the main script is now 545 kB (164 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
-- **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure. It can also mark a page hidden, which stops animations (a result's ring stays near 0%); `Page.bringToFront` fixes that.
-- **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
-- **Milestone 14:** check that Hangfire starts with the limited database login (`docs/06` section 11). Rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
-- **Added beyond `docs/05`:** a `danger` button variant (from the prototype), a `--flame` color token, a `--backdrop` token, and buttons at least 44px tall on phones.
-- **Versions held back:** TypeScript 6.0 (`typescript-eslint` doesn't support 7), `jsdom` 29 (30 and later need a newer Node), and `Microsoft.AspNetCore.*` packages on 10.0.x (11 targets .NET 11).
-
-## Waiting on Gab
-
-- Milestone 13's check: try real Filipino notes from Araling Panlipunan or Filipino class. Only made-up paragraphs have been used, so expect to tune the patterns.
-- Milestone 12's checks with a real microphone: a whole test by voice in Chrome or Edge, Voice in Firefox (read aloud, then type), and no Voice for a guest. An Android phone too, if there's one to try.
-
 ## How to start the next session
 
 Open a new conversation, switch to Plan mode, and send:
@@ -657,4 +78,4 @@ Open a new conversation, switch to Plan mode, and send:
 Read @PROGRESS.md, then do the next milestone using its prompt in @docs/04-build-guide-claude-code.md. Plan first.
 ```
 
-At the end of a milestone: update this file, then commit and push.
+At the end of a milestone or step: add its details to `HISTORY.md`, remove the finished work from this file, then commit and push.
