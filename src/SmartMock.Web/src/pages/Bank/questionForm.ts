@@ -29,7 +29,8 @@ export function draftFrom(question?: Question): QuestionDraft {
     alternates: objective?.acceptedAnswers.join(', ') ?? '',
     wrongOptions: Array.from({ length: MAX_WRONG_OPTIONS }, (_, i) => objective?.wrongOptions[i] ?? ''),
     items: question?.items.length ? question.items : Array<string>(STARTING_ITEMS).fill(''),
-    truth: question?.format === 'trueFalse' ? (question.answer === 'False' ? 'False' : 'True') : '',
+    // An imported draft may have no answer yet, so nothing is picked.
+    truth: question?.format === 'trueFalse' && (question.answer === 'True' || question.answer === 'False') ? question.answer : '',
     explanation: question?.explanation ?? '',
   }
 }

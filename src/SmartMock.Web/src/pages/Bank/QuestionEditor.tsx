@@ -10,6 +10,7 @@ import { Field } from '../../components/Field'
 import { Tabs } from '../../components/Tabs'
 import { useToast } from '../../components/toastContext'
 import { useT } from '../../i18n/languageContext'
+import { importCheckText } from './labels'
 import {
   draftFrom,
   explanationNeedsChecking,
@@ -78,8 +79,24 @@ export function QuestionEditor({ bankId, question, onDone }: QuestionEditorProps
     >
       <h2 id={headingId} ref={heading} tabIndex={-1} className="font-body text-[0.95rem] tracking-normal outline-none">
         {t(question ? 'editor.edit' : 'editor.new')}
-        {question?.origin === 'basic' && <span className="font-normal text-muted"> · {t('editor.generated')}</span>}
+        {question && question.origin !== 'manual' && (
+          <span className="font-normal text-muted">
+            {' '}
+            · {t(question.origin === 'imported' ? 'editor.imported' : 'editor.generated')}
+          </span>
+        )}
       </h2>
+
+      {question && question.importFlags.length > 0 && (
+        <div className="grid gap-1.5 rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.88rem] font-medium text-warn wrap-anywhere">
+          <ul className="grid gap-1.5">
+            {question.importFlags.map((flag) => (
+              <li key={flag}>{importCheckText(t, flag, question)}</li>
+            ))}
+          </ul>
+          <p className="text-[0.8rem]">{t('importCheck.clears')}</p>
+        </div>
+      )}
 
       <div className="grid justify-items-start gap-1.5">
         <span className={groupLabel}>{t('editor.format')}</span>

@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type RefObject } from 'react'
+import { useId, type RefObject } from 'react'
 import { CrossIcon } from '../../components/icons'
+import { useModalDialog } from '../../components/useModalDialog'
 import { useT } from '../../i18n/languageContext'
 import { AuthForm } from './AuthForm'
 import { authTitle, type AuthMode } from './validate'
@@ -14,45 +15,12 @@ type AuthSheetProps = {
 
 /** Phones: the form in a native modal dialog that slides up from the bottom. Mounted only while open. */
 export function AuthSheet({ mode, onModeChange, onClose, returnFocusTo }: AuthSheetProps) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const title = useRef<HTMLHeadingElement>(null)
-  const pressedOutside = useRef(false)
+  const { dialogProps, title } = useModalDialog(onClose, returnFocusTo)
   const titleId = useId()
   const t = useT()
 
-  useEffect(() => {
-    const panel = dialog.current!
-    const opener = returnFocusTo.current
-    const root = document.documentElement
-    const overflow = root.style.overflow
-    root.style.overflow = 'hidden' // the page behind doesn't scroll
-    panel.showModal()
-    // The title, not a field, so the on-screen keyboard doesn't cover the panel as it opens.
-    title.current?.focus()
-    return () => {
-      if (panel.open) panel.close()
-      root.style.overflow = overflow
-      if (opener?.isConnected) opener.focus()
-    }
-  }, [returnFocusTo])
-
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      className="sheet-dialog"
-      // Escape closes the dialog by itself. (A late event from an earlier close is ignored if it's open again.)
-      onClose={() => {
-        if (!dialog.current?.open) onClose()
-      }}
-      // A tap on the dimmed page closes it, but only if the press began there too, so selecting text doesn't.
-      onPointerDown={(e) => {
-        pressedOutside.current = e.target === dialog.current
-      }}
-      onClick={(e) => {
-        if (pressedOutside.current && e.target === dialog.current) onClose()
-      }}
-    >
+    <dialog {...dialogProps} aria-labelledby={titleId} className="sheet-dialog">
       <AuthForm
         mode={mode}
         onModeChange={onModeChange}

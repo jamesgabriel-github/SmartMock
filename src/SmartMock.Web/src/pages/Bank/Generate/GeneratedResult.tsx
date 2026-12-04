@@ -1,17 +1,18 @@
 /* What a run made: the summary with Save, the text it read, the questions with a tick box each, and the
    sentences it skipped (docs/05 section 5.6). */
 import { useId, useState } from 'react'
-import { useSaveDrafts, type GeneratedQuestion, type SkippedSentence, type Source } from '../../../api/sources'
+import { useSaveDrafts, type GeneratedQuestion, type Source } from '../../../api/sources'
 import { useErrorToast } from '../../../api/useErrorToast'
 import { Button } from '../../../components/Button'
 import { Count } from '../../../components/Count'
-import { cx } from '../../../components/cx'
 import { Excerpt } from '../../../components/Excerpt'
 import { Pill } from '../../../components/Pill'
 import { useToast } from '../../../components/toastContext'
 import { useLanguage } from '../../../i18n/languageContext'
 import { htmlLang } from '../../../i18n/t'
 import { answerText, formatLabel, ruleLabel, skipLabel } from '../labels'
+import { pickLabel, usePicked } from '../pick'
+import { PickCard, SkippedList } from '../PickCard'
 import { MAX_TEXT_CHARS } from './checkSource'
 
 type ResultProps = {
@@ -30,18 +31,8 @@ export function GeneratedResult({ bankId, source, onSaved, onEditText }: ResultP
   const questions = source.result?.questions ?? []
   const skipped = source.result?.skipped ?? []
   const sentences = source.sentences?.length ?? 0
-  /** The questions that were unticked. Everything starts ticked. */
-  const [left, setLeft] = useState<Set<number>>(new Set())
-  const picked = questions.map((_, index) => index).filter((index) => !left.has(index))
+  const { picked, isPicked, toggle } = usePicked(questions.length)
   const label = source.kind === 'text' ? t('gen.pastedText') : source.label
-
-  function toggle(index: number) {
-    setLeft((current) => {
-      const next = new Set(current)
-      if (!next.delete(index)) next.add(index)
-      return next
-    })
-  }
 
   async function saveDrafts() {
     if (save.isPending) return
@@ -78,41 +69,23 @@ export function GeneratedResult({ bankId, source, onSaved, onEditText }: ResultP
 
       <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5">
         {questions.map((question, index) => (
-          <PickCard
+          <GeneratedCard
             key={index}
             question={question}
             index={index}
-            picked={!left.has(index)}
+            picked={isPicked(index)}
             onToggle={() => toggle(index)}
           />
         ))}
       </ul>
 
-      {skipped.length > 0 && <Skipped sentences={skipped} />}
+      {skipped.length > 0 && (
+        <SkippedList
+          title={t('gen.skippedTitle')}
+          items={skipped.map((skip) => ({ key: skip.sentenceIndex, reason: skipLabel(t, skip.reason), text: skip.sentence }))}
+        />
+      )}
     </div>
-  )
-}
-
-function Skipped({ sentences }: { sentences: SkippedSentence[] }) {
-  const { t } = useLanguage()
-
-  return (
-    <section className="grid min-w-0 gap-2 rounded-card border-[1.5px] border-dashed border-line px-[18px] py-4">
-      <h3>
-        {t('gen.skippedTitle')} <span className="num text-muted">{sentences.length}</span>
-      </h3>
-      <ul className="grid gap-2">
-        {sentences.map((skip) => (
-          <li
-            key={skip.sentenceIndex}
-            className="grid grid-cols-[220px_minmax(0,1fr)] gap-x-3 text-[0.88rem] phone:grid-cols-1"
-          >
-            <span className="font-bold text-warn">{skipLabel(t, skip.reason)}</span>
-            <span className="wrap-anywhere">{skip.sentence}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }
 
@@ -146,42 +119,32 @@ function TextRead({ text, onEdit }: { text: string; onEdit: (text: string) => vo
   )
 }
 
-type PickCardProps = { question: GeneratedQuestion; index: number; picked: boolean; onToggle: () => void }
+type GeneratedCardProps = { question: GeneratedQuestion; index: number; picked: boolean; onToggle: () => void }
 
-/** One generated question. The whole card ticks and unticks it. */
-function PickCard({ question, index, picked, onToggle }: PickCardProps) {
+function GeneratedCard({ question, ...card }: GeneratedCardProps) {
   const { t } = useLanguage()
-  const prompt = useId()
 
   return (
-    <li className="min-w-0 animate-pop-in" style={{ animationDelay: `${Math.min(index, 10) * 60}ms` }}>
-      <label
-        className={cx(
-          'grid min-w-0 cursor-pointer gap-2 rounded-card border-[1.5px] bg-surface px-[17px] py-[15px] transition-[border-color,opacity] duration-200',
-          picked ? 'border-accent' : 'border-line opacity-50',
-        )}
-      >
-        <span className="flex flex-wrap items-center gap-1.5">
-          <input type="checkbox" checked={picked} onChange={onToggle} aria-labelledby={prompt} className="mr-1" />
+    <PickCard
+      {...card}
+      prompt={question.prompt}
+      pills={
+        <>
           <Pill>{formatLabel(t, question)}</Pill>
           <Pill tone="quiet">
             {t('gen.ruleScore', { rule: ruleLabel(t, question.rule), score: question.score.toFixed(2) })}
           </Pill>
-        </span>
-        <span id={prompt} className="block font-bold wrap-anywhere">
-          {question.prompt}
-        </span>
-        <span className="block text-[0.9rem] wrap-anywhere">
-          <span className="mr-1.5 text-[0.68rem] font-bold tracking-[0.08em] text-muted uppercase">
-            {t('question.answer')}
-          </span>
-          {answerText(t, question)}
-          {question.options.length > 0 && (
-            <span className="text-muted"> · {t('gen.wrong', { options: question.options.join(', ') })}</span>
-          )}
-        </span>
-        <Excerpt as="span" text={question.source.rewritten || question.source.sentence} />
-      </label>
-    </li>
+        </>
+      }
+    >
+      <span className="block text-[0.9rem] wrap-anywhere">
+        <span className={pickLabel}>{t('question.answer')}</span>
+        {answerText(t, question)}
+        {question.options.length > 0 && (
+          <span className="text-muted"> · {t('gen.wrong', { options: question.options.join(', ') })}</span>
+        )}
+      </span>
+      <Excerpt as="span" text={question.source.rewritten || question.source.sentence} />
+    </PickCard>
   )
 }

@@ -35,6 +35,10 @@ export const aQuestion = (id: number, bankId: number, more: Partial<Question> = 
   score: null,
   language: null,
   sourceExcerpt: null,
+  importFlags: [],
+  droppedOptions: [],
+  sourceKind: null,
+  sourceLabel: null,
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
   canBeMultipleChoice: true,
@@ -131,15 +135,19 @@ export function bankReply(store: BankStore, method: string, path: string, body: 
   if (markAll) {
     if (!store.banks.some((b) => b.id === Number(markAll[1]))) return notFound
     const drafts = store.questions.filter((q) => q.bankId === Number(markAll[1]) && q.status === 'draft')
-    store.questions = store.questions.map((q) => (drafts.includes(q) ? { ...q, status: 'ready' } : q))
-    return { status: 200, body: { updated: drafts.length } }
+    // As on the server, a draft without an answer stays one.
+    const answered = drafts.filter((q) => q.answer)
+    store.questions = store.questions.map((q) => (answered.includes(q) ? { ...q, status: 'ready' } : q))
+    return { status: 200, body: { updated: answered.length, needAnswer: drafts.length - answered.length } }
   }
 
   const oneStatus = /^\/api\/questions\/(\d+)\/status$/.exec(path)
   if (oneStatus) {
     const index = store.questions.findIndex((q) => q.id === Number(oneStatus[1]))
     if (index < 0) return notFound
-    store.questions[index] = { ...store.questions[index], status: (body as { status: Question['status'] }).status }
+    const { status } = body as { status: Question['status'] }
+    if (status === 'ready' && !store.questions[index].answer) return { status: 409, body: { status: 409, code: 'answer_needed' } }
+    store.questions[index] = { ...store.questions[index], status }
     return { status: 200, body: store.questions[index] }
   }
 
@@ -151,7 +159,8 @@ export function bankReply(store: BankStore, method: string, path: string, body: 
       store.questions.splice(index, 1)
       return { status: 204 }
     }
-    store.questions[index] = { ...store.questions[index], ...written(body as QuestionInput) }
+    // Saving in the editor settles what an import asked to be checked.
+    store.questions[index] = { ...store.questions[index], ...written(body as QuestionInput), importFlags: [], droppedOptions: [] }
     return { status: 200, body: store.questions[index] }
   }
 

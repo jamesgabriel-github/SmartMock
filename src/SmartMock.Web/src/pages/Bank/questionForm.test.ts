@@ -30,6 +30,14 @@ describe('the question editor’s fields', () => {
     expect(draft.truth).toBe('')
   })
 
+  it('pick neither True nor False for an imported draft with no answer', () => {
+    const draft = draftFrom(aQuestion(1, 1, { format: 'trueFalse', answer: '', origin: 'imported' }))
+
+    expect(draft.truth).toBe('')
+    expect(problem(toInput(draft))).toBe('true_false_required')
+    expect(draftFrom(aQuestion(1, 1, { format: 'trueFalse', answer: 'False' })).truth).toBe('False')
+  })
+
   it('open a saved question as it was, and save it back unchanged', () => {
     const question = aQuestion(1, 1, { wrongOptions: ['A'], acceptedAnswers: ['Miong', 'Aguinaldo'] })
 

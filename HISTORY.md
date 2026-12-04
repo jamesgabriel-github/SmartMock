@@ -25,7 +25,7 @@ Search for the heading `### Milestone N`. Most milestones have two: one under **
 | Guests | 11 |
 | Voice | 12 |
 | Filipino and Taglish, spelling swaps | 13 |
-| Import a test: the test paper parser, file readers for the box, the endpoints | 14 |
+| Import a test: the test paper parser, file readers for the box, the endpoints, the tab, the upload popup | 14 |
 
 ## Milestones finished
 
@@ -44,7 +44,7 @@ Search for the heading `### Milestone N`. Most milestones have two: one under **
 | 11 | Guests take a test from a share code | Done |
 | 12 | Voice | Done |
 | 13 | Filipino and Taglish | Done |
-| 14 | Import a test | Steps 1 and 2 of 4 done |
+| 14 | Import a test | Steps 1 to 3 of 4 done |
 
 ## What exists
 
@@ -340,6 +340,18 @@ Plan approved by Gab (2026-12-04), in four steps, stopping after each: the parse
 - **Known limits:** in a PDF, underlines and highlights aren't seen, and headers, footers and page numbers come through as lines (one may join a choice, and a centred footer on a two-column page may land after the left column). In a .docx, one bold choice among several tabbed on a line gets no `*`, because `docs/07` marks whole lines.
 - **Not tried:** a real test paper or a PDF saved from Word (Gab's check is in step 4), and nothing in a browser, as there's no tab yet.
 
+#### Step 3: the Import a test tab (done, 2026-12-05)
+
+- **React only.** No API change and no new package.
+- **The tab:** `pages/Bank/Import/`: `ImportTab` (the box, its notes and Undo, drop on the box), `UploadDialog` (the popup), `ImportResultList`, and `readDocument.ts`, which reads .txt and .md in the browser with the server's checks (`FileTypes.IsText`, the same encodings, line endings and cut). .docx and PDF go to `file-text`. The API hooks are in `api/imports.ts`.
+- **Helpers to reuse:** `components/useModalDialog` (a modal `<dialog>`: scroll lock, focus, Escape and backdrop; `AuthSheet` uses it too), the `.card-dialog` style in `global.css` (a centred card, a bottom sheet on phones), `pages/Bank/PickCard` (`PickCard`, `SkippedList`) and `pages/Bank/pick.ts` (`usePicked`), shared with Generate drafts. In tests: `test/imports.ts`.
+- **Elsewhere:** three bank tabs with short names below 400px; import flags on question cards and in the editor; "Add the answer first" on **Mark ready**; the mark-all-ready toast counts the ones that need an answer. A true-or-false draft with no answer shows none and preselects none (it would have read as True). `Excerpt` keeps line breaks.
+- **Tests:** at the end 1198 React tests, 532 generator and 628 API tests, all passing; lint clean; the React build passes with the chunk-size warning (577 kB). The .NET ones were run with `-c Release`.
+- **Checked** in headless Edge, on the published app with a throwaway database (since dropped): samples 03 and 07 pasted, the sample .docx (the box matches its expected text), a PDF printed by Edge, a PDF with only a drawing (the scan message), a Windows-1252 .txt with curly quotes (only a real browser decodes those; jsdom doesn't), wrong, oversize and misnamed files, Undo, saving, the cards, the editor and mark-all-ready. At 360, 390, 399, 400, 412, 720, 721 and 1280px (dark at 360, 412 and 1280px): no sideways scrolling. Tagalog at 360 and 412px. No console errors in the desktop and Tagalog runs. The empty tab and popup were compared with the prototype.
+- **Fixed from that check:** the full tab names wrapped at 400 to 412px (tighter padding on phones); **Delete** dropped to the left when a card's buttons wrapped; a long file name made the pinned Save bar tall (one line on phones now).
+- **Known limits:** in Tagalog the full tab names still take two lines from 400px until the screen is wide enough. Reduced motion wasn't checked in the browser, nor a drop of a real file (covered by tests only).
+- **Not tried:** a real test paper, or a real phone.
+
 ## Decisions made while building
 
 ### Milestone 14
@@ -388,6 +400,25 @@ Made while building step 2, not yet seen by Gab:
 - Slanted PDF text (watermarks) is dropped. A number or letter set far before its text stays with it.
 - In a .docx, the older-Word copy of a text box is skipped.
 - `.txt` and `.md` line endings become `\n`. An unknown `from` is `validation_failed`. `text_too_long` is checked before `text_too_short`.
+
+Approved with the step 3 plan:
+
+- Photos wait for step 4: the popup takes only .txt, .md, .pdf and .docx, and the wording says "file", not "file or photos".
+- PDFs show their text in the preview, as a .docx does; page thumbnails come with pdf.js in step 4. A scanned PDF says only "This PDF is a scan, so it has no text to copy."
+- "Answers that were bold, underlined or highlighted start with `*`" shows when the returned text has a line starting with `*` and a letter.
+- A full box says so. Leaving the tab clears the box and the result.
+- In the result list an enumeration shows "Items a · b · from the answer key" in place of the Answer line.
+
+Made while building step 3, not yet seen by Gab:
+
+- The popup's button reads "Choose a file", as it takes one.
+- A full box reads "The box is full at {n} characters. Anything past that was left out."
+- A file the popup turns down leaves the one already chosen in place.
+- The server's errors, rate limit included, show under **Find questions**; `no_questions_found` also clears the older result.
+- The result is "changed since" only while the box differs from the text searched, so undoing an edit clears the warning.
+- "Had {n} choices" doesn't count the answer when the key's answer isn't a choice.
+- Source excerpts keep their line breaks everywhere, results included.
+- The full tab names show from 400px, as `docs/05` says (the prototype switches at 420px).
 
 ### Milestone 13
 

@@ -96,7 +96,7 @@ describe('the question filter', () => {
   it('says a bank with no questions is empty, whatever the filter', async () => {
     await open({ path: '/banks/1?filter=draft', questions: [] })
 
-    expect(screen.getByText('No questions yet. Write one, or open Generate drafts to make them from your notes.')).toBeInTheDocument()
+    expect(screen.getByText('No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have.')).toBeInTheDocument()
     expect(filter('All')).toHaveAccessibleName('All 0')
   })
 

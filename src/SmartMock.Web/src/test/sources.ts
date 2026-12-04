@@ -22,6 +22,7 @@ export const generated = (sentenceIndex: number, more: Partial<GeneratedQuestion
 
 export const aSource = (id: number, more: Partial<Source> = {}): Source => ({
   id,
+  purpose: 'generate',
   kind: 'text',
   label: 'Pasted text',
   status: 'done',

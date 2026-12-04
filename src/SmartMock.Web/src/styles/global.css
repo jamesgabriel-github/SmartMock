@@ -166,11 +166,43 @@
     animation: sheet-in 0.3s var(--ease);
   }
 
-  .sheet-dialog::backdrop {
+  .sheet-dialog::backdrop,
+  .card-dialog::backdrop {
     background: var(--backdrop);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     animation: fade-in 0.2s ease-out;
+  }
+
+  /* A modal <dialog> that's a centered card on desktop and a panel from the bottom on phones: the upload
+     popup of Import a test. */
+  .card-dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    width: min(600px, calc(100% - 32px));
+    max-width: 100%;
+    max-height: min(88dvh, calc(100dvh - 32px));
+    overflow: visible;
+  }
+
+  .card-dialog[open] {
+    display: flex;
+    animation: pop 0.25s var(--ease);
+  }
+
+  @media (width <= 720px) {
+    .card-dialog {
+      margin: auto 0 0;
+      width: 100%;
+      max-height: min(92dvh, calc(100dvh - 24px));
+    }
+
+    .card-dialog[open] {
+      animation: sheet-in 0.3s var(--ease);
+    }
   }
 }
 

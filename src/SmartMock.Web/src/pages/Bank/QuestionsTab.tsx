@@ -97,8 +97,10 @@ export function QuestionsTab({ bankId }: { bankId: number }) {
   async function markAllReady() {
     if (markAll.isPending) return
     try {
-      const { updated } = await markAll.mutateAsync()
-      toast(t(updated === 1 ? 'bank.markedOne' : 'bank.marked', { n: updated }))
+      const { updated, needAnswer } = await markAll.mutateAsync()
+      const marked = t(updated === 1 ? 'bank.markedOne' : 'bank.marked', { n: updated })
+      const need = needAnswer > 0 && t(needAnswer === 1 ? 'bank.needAnswerOne' : 'bank.needAnswer', { n: needAnswer })
+      toast(need ? `${marked}. ${need}` : marked)
       // The button goes once there are no drafts.
       if (focusIsLost() || document.activeElement === markAllButton.current) focusFilter(root.current)
     } catch (error) {

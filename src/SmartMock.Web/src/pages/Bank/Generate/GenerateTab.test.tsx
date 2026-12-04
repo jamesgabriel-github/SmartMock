@@ -49,7 +49,9 @@ describe('the bank page tabs', () => {
     const { user, router } = renderApp('/banks/1')
 
     expect(
-      await screen.findByText('No questions yet. Write one, or open Generate drafts to make them from your notes.'),
+      await screen.findByText(
+        'No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have.',
+      ),
     ).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Questions' })).toHaveAttribute('aria-selected', 'true')
 

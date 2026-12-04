@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 14, step 2: file readers, database and the two endpoints (2026-12-05).
-- **Next:** Milestone 14, step 3: the Import a test tab. Then step 4, and Milestone 15, Ready for launch.
+- **Last finished:** Milestone 14, step 3: the Import a test tab (2026-12-05).
+- **Next:** Milestone 14, step 4: photos and scanned PDFs. Then Milestone 15, Ready for launch.
 
 ## To build
 
@@ -15,17 +15,13 @@ The full prompt and check list for each milestone are in `docs/04-build-guide-cl
 
 ### Milestone 14: Import a test
 
-Specs: `docs/07-import-a-test.md` (photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns). Gab approved a plan in four steps, stopping after each one. Steps 1 (the parser) and 2 (file readers, database, endpoints) are done. Gab's decisions and the approved choices are under Milestone 14 in `HISTORY.md`.
-
-Step 3, the tab:
-
-- [ ] **The tab:** one text box, the upload popup, the result list, and import flags on question cards and in the editor. Take layout and styles from `Importer` and `UploadDialog` in the prototype, using tokens. .txt and .md are read in the browser. No "New" badge.
-- [ ] **The server's new fields:** the React `Question` type needs `importFlags`, `droppedOptions`, `sourceKind`, `sourceLabel` and origin `imported` (`originLabel` in `pages/Bank/labels.ts` and the question editor treat anything not hand-written as generated). `useMarkAllReady` and its mock in `test/banks.ts` need `needAnswer`, with the "{n} still need an answer" toast. The source type needs `purpose`.
-- [ ] **Text:** the box's limit can reuse `MAX_TEXT_CHARS` in `pages/Bank/Generate/checkSource.ts`. A line for `stats.truncated` ("Only the first {n} questions were kept. Import the rest separately."), and warning-colored import flag pills.
+Specs: `docs/07-import-a-test.md` (photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns). Gab approved a plan in four steps, stopping after each one. Steps 1 (the parser), 2 (file readers, database, endpoints) and 3 (the tab) are done. Gab's decisions and the approved choices are under Milestone 14 in `HISTORY.md`.
 
 Step 4, photos and scanned PDFs:
 
-- [ ] **Reading:** in the browser with `tesseract.js` (the fast `eng`, the standard `tgl`) and `pdfjs-dist` (legacy build), self-hosted under `public/ocr/` and loaded only when a PDF or photos are added. A script copies the workers and cores from `node_modules`; the language data is committed with its license. Photos are never uploaded.
+- [ ] **Reading:** in the browser with `tesseract.js` (the fast `eng`, the standard `tgl`) and `pdfjs-dist` (legacy build), self-hosted under `public/ocr/` and loaded only when a PDF or photos are added. A script copies the workers and cores from `node_modules`; the language data is committed with its license. Photos are never uploaded. The limits are in `Me.importLimits`.
+- [ ] **Popup (`pages/Bank/Import/UploadDialog`):** the photo grid; PDF page thumbnails in place of the text preview; a scanned PDF adds "SmartMock can read its pages on this device instead (up to {n} pages)." with **Read {n} pages**; reader errors; it can't be closed while reading.
+- [ ] **Tab and text:** the wording says "file or photos" (step 3 says "file"); the warning-colored fill note for text read from photos; send `from: 'photos'` with the labels "{n} photos" and "{file} (scanned)" (`ImportTab` keeps only a file name now).
 - [ ] **Docs:** `CLAUDE.md` and `README.md` (layout, commands, licenses).
 - [ ] **Gab's check:** a real school test paper as .docx and PDF, a phone photo of a printed one, and a scanned PDF.
 
@@ -50,7 +46,7 @@ Gab, before launch:
 ### No milestone chosen yet
 
 - **Suggested accepted answers:** suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **Smaller React bundle:** the main script is 545 kB (164 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it. Milestone 15 at the latest; Milestone 14's photo reader must load only on its tab.
+- **Smaller React bundle:** the main script is 577 kB (172 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it. Milestone 15 at the latest; Milestone 14's photo reader must load only on its tab.
 
 ## Notes for the work ahead
 

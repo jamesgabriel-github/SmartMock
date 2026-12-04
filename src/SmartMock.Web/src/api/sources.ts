@@ -37,6 +37,8 @@ export type SkippedSentence = { sentenceIndex: number; sentence: string; reason:
 
 export type Source = {
   id: number
+  /** An import's result is another shape (api/imports.ts), and comes back from the call that made it. */
+  purpose: 'generate' | 'import'
   kind: SourceKind
   /** "Pasted text", the page's host name or the file name. */
   label: string

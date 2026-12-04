@@ -1,5 +1,5 @@
-/* The bank page (docs/05 section 5.4): the band with Share and Take a test, then the Questions and Generate
-   drafts tabs. */
+/* The bank page (docs/05 section 5.4): the band with Share and Take a test, then the Questions, Generate
+   drafts and Import a test tabs. */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useBank, type BankDetail } from '../../api/banks'
@@ -13,6 +13,7 @@ import { LoadError } from '../../components/LoadError'
 import { useT } from '../../i18n/languageContext'
 import { NotFound } from '../NotFound/NotFoundPage'
 import { GenerateTab } from './Generate/GenerateTab'
+import { ImportTab } from './Import/ImportTab'
 import { QuestionsTab } from './QuestionsTab'
 import { SharePanel } from './Share/SharePanel'
 
@@ -43,15 +44,23 @@ function Bank({ id }: { id: number }) {
   )
 }
 
-type Tab = 'questions' | 'generate'
+type Tab = 'questions' | 'generate' | 'import'
 
-const tabs: Tab[] = ['questions', 'generate']
+const tabs: Tab[] = ['questions', 'generate', 'import']
 
-/** The two tabs. Generate drafts is ?tab=generate, so it can be linked to and survives a refresh. */
+/* A tab's name, and a shorter one for narrow phones. */
+const tabNames = {
+  questions: ['bank.questions', null],
+  generate: ['bank.generate', 'bank.generateShort'],
+  import: ['bank.import', 'bank.importShort'],
+} as const
+
+/** The three tabs. The last two are ?tab=generate and ?tab=import, so they can be linked to and survive a
+    refresh. */
 function BankTabs({ bankId }: { bankId: number }) {
   const t = useT()
   const [search, setSearch] = useSearchParams()
-  const tab: Tab = search.get('tab') === 'generate' ? 'generate' : 'questions'
+  const tab: Tab = tabs.find((name) => name === search.get('tab')) ?? 'questions'
   const id = useId()
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
   /** Set when drafts are saved: the button that did it is going, so its tab takes the focus. */
@@ -67,8 +76,8 @@ function BankTabs({ bankId }: { bankId: number }) {
   function open(next: Tab) {
     setSearch(
       (current) => {
-        if (next === 'generate') current.set('tab', next)
-        else current.delete('tab')
+        if (next === 'questions') current.delete('tab')
+        else current.set('tab', next)
         return current
       },
       { replace: true },
@@ -92,43 +101,53 @@ function BankTabs({ bankId }: { bankId: number }) {
   function move(event: KeyboardEvent) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
-    const next = tab === 'questions' ? 'generate' : 'questions'
+    const step = event.key === 'ArrowRight' ? 1 : tabs.length - 1
+    const next = tabs[(tabs.indexOf(tab) + step) % tabs.length]
     open(next)
     buttons.current[next]?.focus()
   }
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[18px]">
-      <div role="tablist" aria-label={t('bank.tabs')} className="flex gap-1.5 border-b-2 border-line">
-        {tabs.map((name) => (
-          <button
-            key={name}
-            ref={(button) => {
-              buttons.current[name] = button
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-${name}`}
-            aria-selected={tab === name}
-            aria-controls={tab === name ? `${id}-panel` : undefined}
-            tabIndex={tab === name ? 0 : -1}
-            onClick={() => open(name)}
-            onKeyDown={move}
-            className={cx(
-              '-mb-0.5 cursor-pointer border-b-[3px] px-4 py-2.5 font-bold transition-colors duration-150 hover:text-ink phone:min-h-11',
-              tab === name ? 'border-accent text-ink' : 'border-transparent text-muted',
-            )}
-          >
-            {t(name === 'questions' ? 'bank.questions' : 'bank.generate')}
-          </button>
-        ))}
+      <div role="tablist" aria-label={t('bank.tabs')} className="flex gap-1.5 border-b-2 border-line phone:gap-1">
+        {tabs.map((name) => {
+          const [full, short] = tabNames[name]
+          return (
+            <button
+              key={name}
+              ref={(button) => {
+                buttons.current[name] = button
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-${name}`}
+              aria-selected={tab === name}
+              aria-controls={tab === name ? `${id}-panel` : undefined}
+              aria-label={t(full)}
+              tabIndex={tab === name ? 0 : -1}
+              onClick={() => open(name)}
+              onKeyDown={move}
+              className={cx(
+                '-mb-0.5 cursor-pointer border-b-[3px] px-4 py-2.5 font-bold transition-colors duration-150 hover:text-ink phone:min-h-11 phone:flex-1 phone:px-px',
+                tab === name ? 'border-accent text-ink' : 'border-transparent text-muted',
+              )}
+            >
+              {short ? (
+                <>
+                  <span className="[@media(width<400px)]:hidden">{t(full)}</span>
+                  <span className="hidden [@media(width<400px)]:inline">{t(short)}</span>
+                </>
+              ) : (
+                t(full)
+              )}
+            </button>
+          )
+        })}
       </div>
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="min-w-0">
-        {tab === 'questions' ? (
-          <QuestionsTab bankId={bankId} />
-        ) : (
-          <GenerateTab bankId={bankId} onSaved={showDrafts} />
-        )}
+        {tab === 'questions' && <QuestionsTab bankId={bankId} />}
+        {tab === 'generate' && <GenerateTab bankId={bankId} onSaved={showDrafts} />}
+        {tab === 'import' && <ImportTab bankId={bankId} onSaved={showDrafts} />}
       </div>
     </div>
   )

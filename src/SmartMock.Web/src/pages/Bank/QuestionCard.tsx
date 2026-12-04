@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useDeleteQuestion, useSetQuestionStatus, type Question } from '../../api/questions'
 import { useErrorToast } from '../../api/useErrorToast'
 import { Button } from '../../components/Button'
@@ -8,7 +8,7 @@ import { InlineConfirm } from '../../components/InlineConfirm'
 import { Pill } from '../../components/Pill'
 import { useToast } from '../../components/toastContext'
 import { useT } from '../../i18n/languageContext'
-import { answerText, formatLabel, originLabel } from './labels'
+import { answerText, formatLabel, importFlagLabel, originLabel } from './labels'
 
 type QuestionCardProps = {
   question: Question
@@ -35,6 +35,9 @@ export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: 
   const [confirming, setConfirming] = useState(false)
   const [cancelled, setCancelled] = useState(false)
   const draft = question.status === 'draft'
+  /** An imported draft the paper gave no answer for. It can't be Ready until it has one. */
+  const unanswered = !question.answer
+  const hintId = useId()
 
   function cancel() {
     setConfirming(false)
@@ -81,15 +84,24 @@ export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: 
           {originLabel(t, question)}
         </Pill>
         {question.checkExplanation && <Pill tone="bad">{t('question.checkExplanation')}</Pill>}
+        {question.importFlags.map((flag) => (
+          <Pill key={flag} tone="warn" wrap>
+            {importFlagLabel(t, flag, question)}
+          </Pill>
+        ))}
       </div>
       <p className="font-bold whitespace-pre-line wrap-anywhere">{question.prompt}</p>
-      <p className="text-[0.9rem] wrap-anywhere">
-        <span className={label}>{t('question.answer')}</span>
-        {answerText(t, question)}
-        {question.acceptedAnswers.length > 0 && (
-          <span className="text-muted"> · {t('question.alsoAccepts', { list: question.acceptedAnswers.join(', ') })}</span>
-        )}
-      </p>
+      {unanswered ? (
+        <p className="text-[0.9rem] font-bold text-warn">{t('question.noAnswer')}</p>
+      ) : (
+        <p className="text-[0.9rem] wrap-anywhere">
+          <span className={label}>{t('question.answer')}</span>
+          {answerText(t, question)}
+          {question.acceptedAnswers.length > 0 && (
+            <span className="text-muted"> · {t('question.alsoAccepts', { list: question.acceptedAnswers.join(', ') })}</span>
+          )}
+        </p>
+      )}
       {question.format === 'objective' && question.wrongOptions.length > 0 && (
         <p className="text-[0.9rem] text-muted wrap-anywhere">
           <span className={label}>{t('question.wrongOptions')}</span>
@@ -108,14 +120,24 @@ export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: 
       ) : (
         <div className="flex flex-wrap items-center gap-1 border-t border-dashed border-line pt-2.5">
           {/* One button in both states, so the focus stays on it when the status changes. */}
-          <Button size="sm" variant={draft ? 'primary' : 'ghost'} onClick={() => void changeStatus()}>
+          <Button
+            size="sm"
+            variant={draft ? 'primary' : 'ghost'}
+            disabled={draft && unanswered}
+            aria-describedby={draft && unanswered ? hintId : undefined}
+            onClick={() => void changeStatus()}
+          >
             {t(draft ? 'question.markReady' : 'question.backToDraft')}
           </Button>
+          {draft && unanswered && (
+            <span id={hintId} className="text-[0.8rem] font-bold text-warn">
+              {t('question.addAnswerFirst')}
+            </span>
+          )}
           <Button size="sm" autoFocus={focusEdit} onClick={onEdit}>
             {t('question.edit')}
           </Button>
-          <span className="flex-1" />
-          <Button variant="danger-text" size="sm" autoFocus={cancelled} onClick={() => setConfirming(true)}>
+          <Button className="ml-auto" variant="danger-text" size="sm" autoFocus={cancelled} onClick={() => setConfirming(true)}>
             {t('common.delete')}
           </Button>
         </div>
