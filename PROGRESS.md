@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 13, Filipino and Taglish (2026-12-04).
-- **Next:** Milestone 14, Import a test (added by Gab on 2026-12-04). Then Milestone 15, Ready for launch.
+- **Last finished:** Milestone 14, step 1: the test paper parser (2026-12-04).
+- **Next:** Milestone 14, step 2: file readers, database and the two endpoints. Then steps 3 and 4, and Milestone 15, Ready for launch.
 
 ## To build
 
@@ -15,14 +15,25 @@ The full prompt and check list for each milestone are in `docs/04-build-guide-cl
 
 ### Milestone 14: Import a test
 
-Specs: `docs/07-import-a-test.md` (parser, photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns), sample papers in `docs/data/import/`. Plan first, split into steps, and stop after each one.
+Specs: `docs/07-import-a-test.md` (photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns). Gab approved a plan in four steps, stopping after each one. Step 1 (the parser) is done. Gab's decisions and the approved choices are under Milestone 14 in `HISTORY.md`.
 
-- [ ] **Parser:** `TestPaperParser` in `SmartMock.Generation/Import/`, with `import-rules.json`. Write its tests first against the sample papers, and don't change an expected file to make a test pass.
-- [ ] **File readers:** new `DocxLines` and `PdfLines`, and `BoxText` (`*` before marked choices). Leave `DocxText` and `PdfText` as they are.
-- [ ] **Database and API:** a migration for `questions.import_flags`, `questions.dropped_options`, origin `imported`, `sources.purpose` and kind `photos`; `imports/file-text` and `banks/{id}/imports`, both run in the request (no Hangfire job).
-- [ ] **Missing answers:** Mark ready refuses an empty answer (409 `answer_needed`), and mark-all-ready skips those and reports `needAnswer`.
-- [ ] **The tab:** one text box, the upload popup, the result list, and import flags on question cards and in the editor. Take layout and styles from `Importer` and `UploadDialog` in the prototype.
-- [ ] **Photos and scanned PDFs:** read in the browser with `tesseract.js` (`eng`, `tgl`) and `pdfjs-dist`, self-hosted under `public/ocr/` and loaded only on this tab. Photos are never uploaded.
+Step 2, file readers, database and API:
+
+- [ ] **File readers:** new `Sources/Reading/DocxLines` (`docs/07` 8.4) and `PdfLines` (8.5), written to the box with `BoxText`. Leave `DocxText` and `PdfText` working as now; share their zip-size check.
+- [ ] **Database:** a migration for `questions.import_flags`, `questions.dropped_options`, origin `imported`, `sources.purpose` and kind `photos`, then apply it to the local `smartmock` database.
+- [ ] **Endpoints:** `imports/file-text` (the file kept in memory only, .md returned as written) and `banks/{id}/imports`, both run in the request (no Hangfire job). `SaveDrafts` and the source status branch on `purpose`. Share the bank and upload checks with `SourcesController`.
+- [ ] **Missing answers:** Mark ready refuses an empty answer (409 `answer_needed`), mark-all-ready skips those and reports `needAnswer`, and saving in the editor clears flags and dropped options. A copied bank keeps both.
+- [ ] **The rest:** the `Import` config section, `importLimits` in `Me`, the `import-file` and `import` rate limits (30 an hour), the codes `text_too_long`, `no_questions_found` and `answer_needed` in `en.ts` and `tl.ts`, the new `no_text_found` wording, and the Import tests in `docs/06` section 10.
+
+Step 3, the tab:
+
+- [ ] **The tab:** one text box, the upload popup, the result list, and import flags on question cards and in the editor. Take layout and styles from `Importer` and `UploadDialog` in the prototype, using tokens. .txt and .md are read in the browser. No "New" badge.
+
+Step 4, photos and scanned PDFs:
+
+- [ ] **Reading:** in the browser with `tesseract.js` (the fast `eng`, the standard `tgl`) and `pdfjs-dist` (legacy build), self-hosted under `public/ocr/` and loaded only when a PDF or photos are added. A script copies the workers and cores from `node_modules`; the language data is committed with its license. Photos are never uploaded.
+- [ ] **Docs:** `CLAUDE.md` and `README.md` (layout, commands, licenses).
+- [ ] **Gab's check:** a real school test paper as .docx and PDF, a phone photo of a printed one, and a scanned PDF.
 
 ### Milestone 15: Ready for launch
 

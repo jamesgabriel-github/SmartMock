@@ -50,12 +50,12 @@ const TL = {
   "Delete “{name}” and its {n} questions?": "Burahin ang “{name}” at ang {n} tanong nito?", "Bank deleted": "Nabura ang bangko", "Take a test": "Kumuha ng pagsusulit",
   "Rename": "Palitan ang pangalan", "No banks yet. Name one above to start.": "Wala pang bangko. Pangalanan ang isa sa itaas para magsimula.",
   "Got a code from a classmate?": "May code ka mula sa kaklase?", "Try the demo code": "Subukan ang demo code", "Enter the 8-character code, like {code}.": "Ilagay ang code na may 8 titik at numero, gaya ng {code}.",
-  "All banks": "Lahat ng bangko", "Question bank": "Bangko ng tanong", "Share": "Ibahagi", "Shared": "Naibahagi", "Questions": "Mga tanong", "Generate drafts": "Gumawa ng burador",
+  "All banks": "Lahat ng bangko", "Question bank": "Bangko ng tanong", "Share": "Ibahagi", "Shared": "Naibahagi", "Questions": "Mga tanong", "Generate drafts": "Gumawa ng burador", "Generate": "Gumawa", "Import a test": "Mag-import ng test", "Import": "Mag-import", "Imported": "Na-import", "{n} still need an answer.": "{n} ang wala pang sagot.", "1 still needs an answer.": "1 ang wala pang sagot.",
   "All": "Lahat", "Drafts": "Burador", "Ready": "Handa", "Draft": "Burador", "Mark all drafts ready": "Gawing Handa lahat ng burador", "{n} drafts marked Ready": "{n} burador ang ginawang Handa",
   "Write a question": "Sumulat ng tanong", "Question added": "Naidagdag ang tanong", "Question saved": "Na-save ang tanong", "Generated": "Ginawa ng SmartMock", "Written by hand": "Mano-manong sinulat",
   "Check this explanation": "Suriin ang paliwanag na ito", "Answer": "Sagot", "also accepts": "tinatanggap din ang", "Wrong options": "Maling pagpipilian",
   "Delete this question?": "Burahin ang tanong na ito?", "Question deleted": "Nabura ang tanong", "Mark ready": "Gawing Handa", "Back to draft": "Ibalik sa burador",
-  "Nothing in this filter.": "Walang laman sa filter na ito.", "No questions yet. Write one, or open Generate drafts to make them from your notes.": "Wala pang tanong. Sumulat ng isa, o buksan ang Gumawa ng burador para gawin ang mga ito mula sa notes mo.",
+  "Nothing in this filter.": "Walang laman sa filter na ito.", "No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have.": "Wala pang tanong. Sumulat ng isa, buksan ang Gumawa ng burador para gawin ang mga ito mula sa notes mo, o Mag-import ng test na mayroon ka na.",
   "{n} drafts added. Review them, then mark them Ready.": "{n} burador ang naidagdag. Suriin muna, saka gawing Handa.",
   "Enumeration": "Pag-iisa-isa", "True or false": "Tama o Mali", "Objective · MC or ID": "Obhetibo · Pagpipilian o Pagtukoy", "Objective · ID only": "Obhetibo · Pagtukoy lang",
   "Multiple choice": "Pagpipilian", "Identification": "Pagtukoy", "True": "Tama", "False": "Mali", "(blank)": "(walang sagot)",
@@ -139,6 +139,7 @@ function responseText(item, r) {
   if (item.runAs === "trueFalse" && r) return t(String(r));
   return r && String(r).trim() ? String(r) : t("(blank)");
 }
+const hasAnswer = (q) => (q.format === "enumeration" ? q.items.length >= 2 : !!String(q.answer || "").trim());
 const correctText = (q) => (q.format === "enumeration" ? q.items.join("; ") : q.format === "trueFalse" ? t(q.answer) : q.answer);
 
 /* ---------- simplified basic-mode generator for pasted text that is not a sample ---------- */
@@ -655,10 +656,13 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
       {sharing && <SharePanel bank={bank} ready={ready} update={update} toast={toast} onClose={() => setSharing(false)} />}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === "questions"} className={tab === "questions" ? "on" : ""} onClick={() => setTab("questions")}>{t("Questions")}</button>
-        <button role="tab" aria-selected={tab === "generate"} className={tab === "generate" ? "on" : ""} onClick={() => setTab("generate")}>{t("Generate drafts")}</button>
+        <button role="tab" aria-selected={tab === "generate"} className={tab === "generate" ? "on" : ""} onClick={() => setTab("generate")}><span className="tab-long">{t("Generate drafts")}</span><span className="tab-short">{t("Generate")}</span></button>
+        <button role="tab" aria-selected={tab === "import"} className={tab === "import" ? "on" : ""} onClick={() => setTab("import")}><span className="tab-long">{t("Import a test")}</span><span className="tab-short">{t("Import")}</span><span className="new-dot">New</span></button>
       </div>
-      {tab === "generate" ? (
-        <Generator onSave={(qs) => { setQs((list) => [...qs, ...list]); setTab("questions"); setFilter("draft"); toast(t("{n} drafts added. Review them, then mark them Ready.", { n: qs.length })); }} />
+      {tab === "generate" || tab === "import" ? (
+        tab === "generate"
+          ? <Generator onSave={(qs) => { setQs((list) => [...qs, ...list]); setTab("questions"); setFilter("draft"); toast(t("{n} drafts added. Review them, then mark them Ready.", { n: qs.length })); }} />
+          : <Importer onSave={(qs) => { setQs((list) => [...qs, ...list]); setTab("questions"); setFilter("draft"); toast(t("{n} drafts added. Review them, then mark them Ready.", { n: qs.length })); }} />
       ) : (
         <>
           <div className="toolbar">
@@ -668,7 +672,7 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
               ))}
             </div>
             <span className="spacer" />
-            {drafts > 0 && <button className="btn sm" onClick={() => { setQs((l) => l.map((q) => ({ ...q, status: "ready" }))); toast(t("{n} drafts marked Ready", { n: drafts })); }}>{t("Mark all drafts ready")}</button>}
+            {drafts > 0 && <button className="btn sm" onClick={() => { const need = bank.questions.filter((q) => q.status === "draft" && !hasAnswer(q)).length; setQs((l) => l.map((q) => (hasAnswer(q) ? { ...q, status: "ready" } : q))); toast(t("{n} drafts marked Ready", { n: drafts - need }) + (need ? ". " + t(need === 1 ? "1 still needs an answer." : "{n} still need an answer.", { n: need }) : "")); }}>{t("Mark all drafts ready")}</button>}
             <button className="btn primary sm" onClick={() => setEditing("new")}>{t("Write a question")}</button>
           </div>
           {editing === "new" && <QuestionEditor onCancel={() => setEditing(null)} onSave={(q) => { setQs((l) => [q, ...l]); setEditing(null); toast(t("Question added")); }} />}
@@ -680,18 +684,20 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
                 <div className="qmeta">
                   <Pill tone={q.status === "draft" ? "warn" : "good"}>{t(q.status === "draft" ? "Draft" : "Ready")}</Pill>
                   <Pill>{formatLabel(q)}</Pill>
-                  <Pill tone="quiet">{q.origin === "basic" ? `${t("Generated")} · ${RULE_LABEL[q.rule] || q.rule} · ${q.score != null ? q.score.toFixed(2) : ""}` : t("Written by hand")}</Pill>
+                  <Pill tone="quiet">{q.origin === "basic" ? `${t("Generated")} · ${RULE_LABEL[q.rule] || q.rule} · ${q.score != null ? q.score.toFixed(2) : ""}` : q.origin === "imported" ? `${t("Imported")} · ${q.importLabel || ""}` : t("Written by hand")}</Pill>
                   {q.checkExplanation && <Pill tone="bad">{t("Check this explanation")}</Pill>}
+                  {(q.importFlags || []).map((f) => <Pill key={f} tone={f === "noAnswer" ? "bad" : "warn"}>{IMPORT_FLAG_PILL[f]}</Pill>)}
                 </div>
                 <div className="qprompt">{q.prompt}</div>
-                <div className="qanswer"><span className="lbl">{t("Answer")}</span> {correctText(q)}{q.acceptedAnswers.length > 0 && <span className="muted"> &middot; {t("also accepts")} {q.acceptedAnswers.join(", ")}</span>}</div>
+                <div className="qanswer">{hasAnswer(q) ? <><span className="lbl">{t("Answer")}</span> {correctText(q)}{q.acceptedAnswers.length > 0 && <span className="muted"> &middot; {t("also accepts")} {q.acceptedAnswers.join(", ")}</span>}</> : <span className="warn-strong">No answer yet</span>}</div>
                 {q.format === "objective" && q.wrongOptions.length > 0 && <div className="qwrong"><span className="lbl">{t("Wrong options")}</span> {q.wrongOptions.join(" · ")}</div>}
                 {q.source && <div className="excerpt">{q.source}</div>}
                 {deleting === q.id ? (
                   <Confirm text={t("Delete this question?")} onYes={() => { setQs((l) => l.filter((x) => x.id !== q.id)); setDeleting(null); toast(t("Question deleted")); }} onNo={() => setDeleting(null)} />
                 ) : (
                   <div className="row card-actions">
-                    {q.status === "draft" && <button className="btn sm primary" onClick={() => setQs((l) => l.map((x) => (x.id === q.id ? { ...x, status: "ready" } : x)))}>{t("Mark ready")}</button>}
+                    {q.status === "draft" && <button className="btn sm primary" disabled={!hasAnswer(q)} title={hasAnswer(q) ? undefined : "Add the answer first"} onClick={() => setQs((l) => l.map((x) => (x.id === q.id ? { ...x, status: "ready" } : x)))}>{t("Mark ready")}</button>}
+                    {q.status === "draft" && !hasAnswer(q) && <span className="small warn-strong">Add the answer first</span>}
                     {q.status === "ready" && <button className="btn ghost sm" onClick={() => setQs((l) => l.map((x) => (x.id === q.id ? { ...x, status: "draft" } : x)))}>{t("Back to draft")}</button>}
                     <button className="btn sm" onClick={() => setEditing(q.id)}>{t("Edit")}</button>
                     <span className="spacer" />
@@ -700,7 +706,7 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
                 )}
               </div>
             ))}
-            {!shown.length && <div className="empty">{t(bank.questions.length ? "Nothing in this filter." : "No questions yet. Write one, or open Generate drafts to make them from your notes.")}</div>}
+            {!shown.length && <div className="empty">{t(bank.questions.length ? "Nothing in this filter." : "No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have.")}</div>}
           </div>
         </>
       )}
@@ -730,13 +736,14 @@ function QuestionEditor({ question, onSave, onCancel }) {
     onSave({
       ...(question || manual({})), format: f.format, prompt: f.prompt.trim(), answer, items, wrongOptions: wrong,
       acceptedAnswers: f.format === "objective" ? f.alts.split(",").map((x) => x.trim()).filter(Boolean) : [],
-      explanation: f.explanation.trim(), checkExplanation: !!(flag && f.explanation.trim()),
+      explanation: f.explanation.trim(), checkExplanation: !!(flag && f.explanation.trim()), importFlags: [], droppedOptions: [],
     });
   };
   const wrongCount = f.wrongOptions.filter((x) => x.trim()).length;
   return (
     <form className="editor" onSubmit={save}>
-      <div className="editor-head"><b>{question ? "Edit question" : "New question"}</b>{question && question.origin === "basic" && <span className="muted"> &middot; generated, every field is editable</span>}</div>
+      <div className="editor-head"><b>{question ? "Edit question" : "New question"}</b>{question && question.origin === "basic" && <span className="muted"> &middot; generated, every field is editable</span>}{question && question.origin === "imported" && <span className="muted"> &middot; imported, every field is editable</span>}</div>
+      {question && (question.importFlags || []).length > 0 && <div className="warnbox stack-sm">{question.importFlags.map((fl) => <div key={fl}>{IMPORT_FLAG_TEXT(question, fl)}</div>)}<div className="small">Saving the question clears these.</div></div>}
       <Field label="Format" id={pre + "-fmt"}>
         <div className="seg small" id={pre + "-fmt"}>
           {[["objective", "Objective"], ["enumeration", "Enumeration"], ["trueFalse", "True or false"]].map(([k, l]) => (
@@ -916,6 +923,670 @@ function Generator({ onSave }) {
   );
 }
 
+
+/* ---------- import a test (Gab, 4 December 2026) ----------
+   Copies the numbered questions, choices and answer key of an existing test paper into drafts. Rules only, no AI.
+   The real parser is TestPaperParser in C# (docs/07-import-a-test.md); this is a smaller JavaScript version so the screen can be tried.
+   The text box is the heart of it (Gab, 4 December 2026): the user types or pastes, or fills the box from a file or photos, checks the text, then finds the questions.
+   Photos are read in the browser with Tesseract.js in the real app. Here the reading is simulated and always gives the sample in IMPORT_SAMPLES.photo;
+   .pdf and .docx files are read by the server in the real app, and give IMPORT_SAMPLES.science and IMPORT_SAMPLES.docx here.
+   The pieces, in order: IMPORT_SAMPLES (prototype only), IMPORT_RULES and parseTestPaper (the rules in JavaScript), IMPORT_FLAG_PILL,
+   IMPORT_FLAG_TEXT, IMPORT_SKIP, ANSWER_FROM and IMPORT_LIMITS (wording and limits), UploadDialog (the upload popup) and Importer (the tab).
+   docs/05 section 5.6a says which parts the real app takes, and section 10 what it leaves out. */
+const IMPORT_SAMPLES = {
+  science: { label: "Science quiz with answer key", text: `GRADE 7 SCIENCE - SECOND QUARTER QUIZ
+
+Test I. Multiple Choice
+Directions: Choose the letter of the correct answer.
+
+1. Which part of the cell controls its activities?
+a. Cell wall
+b. Nucleus
+c. Cytoplasm
+d. Vacuole
+
+2. What gas do plants take in during photosynthesis?
+a. Oxygen   b. Nitrogen   c. Carbon dioxide   d. Hydrogen
+
+3. Which organelle is known as the powerhouse of the cell?
+A) Ribosome  B) Mitochondrion  C) Golgi body  D) Lysosome  E) Chloroplast
+
+4. Which of the following are made of cells?
+a. Plants
+b. Animals
+c. Fungi
+d. All of the above
+
+5. Look at the figure below. Which part is labeled X?
+a. Stem   b. Root   c. Leaf   d. Flower
+
+Test II. True or False
+Directions: Write True if the statement is correct and False if it is not.
+
+_____ 1. Plant cells have a cell wall.
+_____ 2. Animal cells have chloroplasts.
+_____ 3. The cell membrane controls what enters and leaves the cell.
+
+Test III. Identification
+Directions: Write the correct term on the blank.
+
+1. The green pigment in leaves that absorbs light is called _____.
+2. The basic unit of life is the _____.
+
+Test IV. Matching Type
+Directions: Match Column A with Column B.
+1. Robert Hooke          a. Cell theory
+2. Anton van Leeuwenhoek b. Named the cell
+
+ANSWER KEY
+Test I
+1. B  2. C  3. B  4. D  5. A
+Test II
+1. True  2. False  3. True
+Test III
+1. chlorophyll
+2. cell
+Test IV
+1. b  2. a` },
+  ap: { label: "Araling Panlipunan (Filipino)", text: `ARALING PANLIPUNAN 5 - MAIKLING PAGSUSULIT
+
+I. MARAMIHANG PAGPIPILIAN
+Panuto: Bilugan ang titik ng tamang sagot.
+
+1. Sino ang sumulat ng Noli Me Tangere?
+a. Andres Bonifacio
+b. Jose Rizal
+c. Emilio Aguinaldo
+d. Apolinario Mabini
+
+2. Saang lungsod idineklara ang kalayaan ng Pilipinas noong 1898?
+a. Maynila   b. Malolos   c. Kawit   d. Cebu
+
+3. Ano ang tawag sa samahang itinatag ni Andres Bonifacio?
+a. Katipunan  b. La Liga Filipina  c. Propaganda  d. Wala sa nabanggit
+
+II. TAMA O MALI
+Panuto: Isulat ang Tama kung wasto ang pahayag at Mali kung hindi.
+
+_____ 1. Si Lapu-Lapu ay isang pinuno sa Mactan.
+_____ 2. Ang Pilipinas ay may 7 rehiyon lamang.
+
+Susi sa Pagwawasto
+1. b  2. c  3. a
+1. Tama  2. Mali` },
+  nokey: { label: "Answers written in, no key", text: `Quiz: Basic Computer Concepts
+
+Test I. Multiple Choice
+1. What does CPU stand for?
+*a. Central Processing Unit
+b. Computer Personal Unit
+c. Central Program Utility
+d. Control Processing Unit
+
+2. Which device is used to type text?
+a. Monitor
+*b. Keyboard
+c. Printer
+d. Speaker
+
+3. Which of these is an output device?
+a. Mouse   b. Scanner   *c. Printer   d. Microphone
+
+Test II. True or False
+True 1. A computer needs software to work.
+False 2. RAM keeps its data when the computer is turned off.
+
+Test III. Identification
+antivirus 1. A program that finds and removes viruses is called _____.
+Wi-Fi / WiFi 2. The wireless way to connect to a network is called _____.` },
+  docx: { label: "health-quiz.docx", text: `HEALTH 7 - QUIZ
+Test I. Multiple Choice
+Directions: Choose the letter of the correct answer.
+1. Which nutrient is the body's main source of energy?
+a. Protein
+*b. Carbohydrates
+c. Vitamins
+d. Water
+2. How many hours of sleep do teenagers need each night?
+a. 4 to 5
+b. 6 to 7
+*c. 8 to 10
+d. 12 to 14
+3. Which of these is a communicable disease?
+a. Diabetes
+b. Asthma
+*c. Influenza
+d. Cancer
+4. Which food group should fill half your plate?
+*a. Fruits and vegetables
+*b. Rice and bread
+c. Meat
+d. Sweets
+Test II. Identification
+Directions: Write the correct term on the blank.
+1. The organ that pumps blood through the body is the _____.
+Answer: heart
+2. Washing your hands removes _____ that cause disease.
+Answer: germs` },
+  photo: { label: "2 photos", text: `MATHEMATICS 6 - QUIZ NO. 3
+Directions: Choose the letter of the correct answer.
+
+l. What is 3/4 written as a decimal?
+a. 0.34   b. 0.75   c. 0.43   d. 7.5
+
+2. What is the place value of 5 in 2.153?
+a. tenths   b. hundredths   c. thousandths   d. 0nes
+
+3. How many sides does a hexagon have?
+a. 5   b. 6   c. 7   d. 8
+
+4. Which is the largest?
+a. 0.6   b. 0.06   c. 0.66   d. 0.606
+
+ANSWER KEY
+1. b   2. b   3. b   4. c` },
+};
+
+const IMPORT_RULES = {
+  keyHead: /^\s*(answer\s*key|answers|key\s+to\s+correction|key|susi\s+sa\s+pagwawasto|mga\s+sagot|sagot)\s*[:.\-]?\s*(.*)$/i,
+  partHead: /^\s*(test|part|pagsusulit|bahagi|section)\s+([IVX]{1,4}|\d{1,2}|[A-H])\b\s*[.:\-]?\s*(.*)$/i,
+  romanHead: /^\s*([IVX]{1,4})\.\s+([A-Z][A-Z ,\-]{3,})\s*$/,
+  directions: /^\s*(directions|instructions?|panuto|direksyon)\s*[:.\-]/i,
+  question: /^\s*(?:_{2,}\s*)?(?:Q\s*)?\(?(\d{1,3})\s*[.)]\s*(.*)$/i,
+  ocrOne: /^\s*(?:_{2,}\s*)?[lI|]\s*[.)]\s+(.*)$/,
+  // The answer written where the blank would be, before the number: "True 1.", "__cell__ 2.", "(B) 3.", "Manila / Maynila 4."
+  // A heading such as "Quiz No. 1. Computers" isn't an answer: these words never end one.
+  notAnswerBefore: /\b(no|number|#|quiz|test|exam|lesson|chapter|unit|module|week|grade|part|set|item|page|blg|bilang|aralin|yunit|linggo|baitang|pagsusulit|bahagi)\.?$/i,
+  answerFirst: /^\s*[_(\[]*\s*([^\s_()\[\]][^_()\[\]]{0,58}?)\s*[_)\]]*\s+(?:Q\s*)?(\d{1,3})\s*[.)]\s+(\S.*)$/i,
+  inlineAnswer: /^\s*(correct\s+answer|answer|ans|sagot)\s*[:\-]\s*(.+)$/i,
+  refersToChoices: /\b(all of the above|none of the above|both a and b|a and b only|lahat ng nabanggit|wala sa nabanggit)\b/i,
+  picture: /\b(figure|picture|diagram|graph|map|table|illustration|larawan)\b/i,
+  types: [
+    ["matching", ["matching", "match column", "column a", "column b", "pagtambalin", "hanay a", "hanay b"]],
+    ["essay", ["essay", "explain", "discuss", "in your own words", "sanaysay", "ipaliwanag"]],
+    ["trueFalse", ["true or false", "true if", "false if", "tama o mali", "tama kung", "mali kung"]],
+    ["enumeration", ["enumerate", "enumeration", "list down", "isa-isahin"]],
+    ["identification", ["identification", "identify", "fill in the blank", "write the correct term", "tukuyin", "punan"]],
+    ["multipleChoice", ["multiple choice", "choose", "letter of the correct", "encircle", "shade", "piliin", "bilugan", "titik ng tamang", "maramihang pagpipilian"]],
+  ],
+};
+const TF_VALUE = (s) => { const v = normalize(s).replace(/[.\s]/g, ""); return ["t", "true", "tama", "✓"].includes(v) ? "True" : ["f", "false", "mali", "✗", "x"].includes(v) ? "False" : null; };
+const partTypeOf = (text) => { const s = text.toLowerCase(); const hit = IMPORT_RULES.types.find(([, words]) => words.some((w) => s.includes(w))); return hit ? hit[0] : null; };
+const guessLanguage = (s) => ((s.toLowerCase().match(/\b(ang|ng|sa|mga|ay|si|na|ni|kung|ano|sino|saan)\b/g) || []).length >= 2 ? "fil" : "en");
+
+/* Splits "a. Luzon   b. Visayas" into choices, letters in order from `from`. Returns null when the text doesn't start with that letter. */
+function splitChoices(text, from) {
+  const upper = from === from.toUpperCase();
+  const out = [];
+  let rest = text, code = from.charCodeAt(0);
+  // A "*" just before the letter ("*b. Jupiter") marks that choice as the answer.
+  const at = (s, ch, start) => { const m = new RegExp("(^|\\s)(\\*\\s*)?\\(?" + ch + "[.)]\\s+").exec(s.slice(start)); return m ? { i: start + m.index + m[1].length, len: m[0].length - m[1].length, star: !!m[2] } : null; };
+  const first = at(rest, String.fromCharCode(code), 0);
+  if (!first || rest.slice(0, first.i).trim()) return null;
+  let cur = first;
+  while (cur) {
+    const nextCh = String.fromCharCode(code + 1);
+    const nxt = code + 1 <= (upper ? 72 : 104) ? at(rest, nextCh, cur.i + cur.len) : null;
+    out.push((cur.star ? "* " : "") + rest.slice(cur.i + cur.len, nxt ? nxt.i : undefined).trim());
+    cur = nxt; code++;
+  }
+  return out;
+}
+
+/* The answer key: everything after the last key heading, or a run of short "1. B" lines at the end. Numbering restarts start a new group. */
+function readKey(lines) {
+  let start = -1, firstRest = "";
+  lines.forEach((l, i) => { const m = l.match(IMPORT_RULES.keyHead); if (m && (!m[2] || /^\d/.test(m[2].trim()))) { start = i; firstRest = m[2] || ""; } });
+  const keyish = (l) => { const es = entriesOf(l); return es.length > 0 && es.every((e) => e.value.split(/\s+/).length <= 3 && !/[?_]/.test(e.value)) && !l.replace(/(?:^|\s)\d{1,3}\s*[.)\-:]\s*\S+(?:\s\S+){0,2}/g, "").trim(); };
+  if (start < 0) {
+    let i = lines.length - 1;
+    while (i >= 0 && (!lines[i].trim() || keyish(lines[i]) || IMPORT_RULES.partHead.test(lines[i]))) i--;
+    const run = lines.slice(i + 1).filter((l) => l.trim());
+    const count = run.reduce((n, l) => n + entriesOf(l).length, 0);
+    if (count < 3 || !run.some(keyish)) return { body: lines, groups: [], found: false };
+    start = i + 1; firstRest = null;
+  }
+  const keyLines = firstRest === null ? lines.slice(start) : [firstRest, ...lines.slice(start + 1)];
+  const groups = []; let cur = null, last = Infinity;
+  keyLines.forEach((l) => {
+    const ph = l.match(IMPORT_RULES.partHead) || l.match(/^\s*([IVX]{1,4})\s*[.:\-]?\s*$/);
+    if (ph) { cur = null; last = Infinity; l = ph[3] || ""; }
+    entriesOf(l).forEach((e) => { if (!cur || e.n <= last) { cur = {}; groups.push(cur); } cur[e.n] = e.value; last = e.n; });
+  });
+  return { body: lines.slice(0, start), groups, found: groups.length > 0 };
+}
+function entriesOf(line) {
+  const re = /(?:^|\s)(\d{1,3})\s*[.)\-:]\s*/g, hits = [];
+  let m; while ((m = re.exec(line))) hits.push({ n: +m[1], from: m.index, to: re.lastIndex });
+  return hits.map((h, k) => ({ n: h.n, value: line.slice(h.to, k + 1 < hits.length ? hits[k + 1].from : undefined).trim() })).filter((e) => e.value);
+}
+
+function parseTestPaper(raw, { fromPhoto = false, max = 200 } = {}) {
+  const lines = raw.replace(/\r/g, "").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").split("\n").map((l) => l.replace(/\t/g, "  ").replace(/\s+$/, ""));
+  const key = readKey(lines);
+  const parts = [{ name: "", type: null }];
+  const items = [];
+  let q = null, expected = 1, lastBlank = false;
+  const newPart = (name, type) => { parts.push({ name, type }); q = null; expected = 1; };
+  for (const line of key.body) {
+    const s = line.trim();
+    if (!s) { lastBlank = true; continue; }
+    const ph = s.match(IMPORT_RULES.partHead), rh = s.match(IMPORT_RULES.romanHead);
+    if ((ph && !/^\d/.test(ph[3] || "")) || rh) { newPart(s, partTypeOf(s)); lastBlank = false; continue; }
+    if (IMPORT_RULES.directions.test(s)) { const p = parts[parts.length - 1]; p.type = p.type || partTypeOf(s); if (!items.length && !p.name) p.type = partTypeOf(s); q = null; lastBlank = false; continue; }
+    let qm = s.match(IMPORT_RULES.question), before = null;
+    if (!qm && expected === 1 && IMPORT_RULES.ocrOne.test(s)) qm = [s, "1", s.match(IMPORT_RULES.ocrOne)[1]];
+    if (!qm) { const am = s.match(IMPORT_RULES.answerFirst); if (am && am[1].trim().split(/\s+/).length <= 6 && !IMPORT_RULES.notAnswerBefore.test(am[1].trim())) { qm = [s, am[2], am[3]]; before = am[1].trim(); } }
+    if (qm && (+qm[1] === expected || (+qm[1] === 1 && items.length))) {
+      if (+qm[1] === 1 && expected !== 1) newPart("", parts[parts.length - 1].type);
+      const part = parts[parts.length - 1];
+      q = { number: +qm[1], partIndex: parts.length - 1, prompt: "", choices: [], from: null, inline: before, marked: null, lines: [s] };
+      items.push(q); expected = q.number + 1;
+      let rest = qm[2];
+      const inlineAt = rest.search(/\s{2,}\*?\s*\(?a[.)]\s|\s\*?\(?a[.)]\s.*\s\*?\(?b[.)]\s/);
+      if (inlineAt > 0 && !part.type?.match(/matching/)) { const cs = splitChoices(rest.slice(inlineAt).trim(), rest.slice(inlineAt).trim().match(/[aA]/)[0]); if (cs && cs.length >= 2) { q.choices = cs; rest = rest.slice(0, inlineAt); } }
+      q.prompt = rest.trim(); lastBlank = false; continue;
+    }
+    if (!q) { lastBlank = false; continue; }
+    q.lines.push(s);
+    const ia = s.match(IMPORT_RULES.inlineAnswer);
+    if (ia) { q.inline = ia[2].trim(); lastBlank = false; continue; }
+    const nextLetter = q.choices.length ? String.fromCharCode((q.firstUpper ? 65 : 97) + q.choices.length) : null;
+    const cs = q.choices.length ? splitChoices(s, nextLetter) : splitChoices(s, "a") || splitChoices(s, "A");
+    if (cs) { if (!q.choices.length) q.firstUpper = /^\(?[A-H]/.test(s); q.choices.push(...cs); lastBlank = false; continue; }
+    if (q.choices.length && !lastBlank) q.choices[q.choices.length - 1] += " " + s;
+    else if (!q.choices.length) q.prompt += " " + s;
+    lastBlank = false;
+  }
+
+  // Match key groups to numbering groups (a restart at 1 starts a new group).
+  const groupOf = []; let g = -1;
+  items.forEach((it, i) => { if (i === 0 || it.number === 1) g++; groupOf.push(g); });
+  const perGroup = key.groups.length > 1 && key.groups.length === g + 1;
+  const flat = {}; key.groups.forEach((kg) => Object.entries(kg).forEach(([n, v]) => { if (!(n in flat)) flat[n] = v; }));
+  const used = key.groups.map(() => new Set());
+
+  const questions = [], skipped = [];
+  items.forEach((it, i) => {
+    const part = parts[it.partIndex], type = part.type;
+    const excerpt = it.lines.join("\n");
+    const base = { number: it.number, part: part.name, excerpt };
+    if (type === "matching" || type === "essay") return skipped.push({ ...base, reason: type });
+    // Marked choices: "*" at either end, "(correct)" or a check mark. Only a single marked choice counts.
+    it.choices = it.choices.map((c, k) => { if (/^\*|\*$|\(correct\)\s*$|✓\s*$/i.test(c)) { it.marked = it.marked == null ? k : -1; return c.replace(/^\*\s*|\s*\*$|\s*\(correct\)\s*$|\s*✓\s*$/gi, "").trim(); } return c; });
+    if (it.marked === -1) it.marked = null;
+    const prompt = it.prompt.replace(/_{2,}/g, "_____").replace(/\s+/g, " ").trim();
+    if (!prompt) return skipped.push({ ...base, reason: "noPrompt" });
+    if (prompt.length > 1000) return skipped.push({ ...base, reason: "tooLong" });
+    let keyVal = perGroup ? key.groups[groupOf[i]][it.number] : flat[it.number];
+    if (keyVal != null) (perGroup ? used[groupOf[i]] : used[0])?.add(it.number);
+    const flags = [];
+    const pick = (v) => {
+      if (v == null) return null;
+      const letter = v.trim().match(/^\(?([a-hA-H])\)?\.?$/);
+      if (letter && it.choices.length) { const k = letter[1].toLowerCase().charCodeAt(0) - 97; return k < it.choices.length ? { choice: k } : { missing: v }; }
+      if (it.choices.length) { const k = it.choices.findIndex((c) => normalize(c) === normalize(v)); return k >= 0 ? { choice: k } : { text: v, notChoice: true }; }
+      return { text: v };
+    };
+    const fromKey = pick(keyVal), fromInline = pick(it.inline), fromMark = it.marked != null ? { choice: it.marked } : null;
+    let ans = fromKey || fromInline || fromMark, answerFrom = fromKey ? "key" : fromInline ? "inline" : fromMark ? "marked" : null;
+    const other = fromKey && (fromInline || fromMark);
+    if (other && JSON.stringify(other) !== JSON.stringify(fromKey)) flags.push("keyConflict");
+    let format, answer = "", wrong = [], dropped = [], items2 = [], accepted = [];
+    const tfChoices = it.choices.length === 2 && it.choices.every((c) => TF_VALUE(c));
+    if (it.choices.length >= 2 && !tfChoices) {
+      format = "objective";
+      if (ans && ans.choice != null) { answer = it.choices[ans.choice]; wrong = it.choices.filter((_, k) => k !== ans.choice); }
+      else if (ans && ans.text) { answer = ans.text; wrong = it.choices.slice(); flags.push("answerNotInChoices"); }
+      else { wrong = it.choices.slice(); if (ans && ans.missing) flags.push("answerNotInChoices"); }
+      if (wrong.length > 3) { dropped = wrong.slice(3); wrong = wrong.slice(0, 3); if (answer) flags.push("extraWrongOptions"); }
+      if (it.choices.some((c) => IMPORT_RULES.refersToChoices.test(c))) flags.push("refersToChoices");
+    } else if (tfChoices || type === "trueFalse" || (ans && ans.text && TF_VALUE(ans.text) && type !== "identification")) {
+      format = "trueFalse";
+      const v = ans ? TF_VALUE(ans.text || (ans.choice != null ? it.choices[ans.choice] : "")) : null;
+      answer = v || "";
+    } else if (type === "enumeration") {
+      items2 = ans && ans.text ? ans.text.split(/\s*[,;]\s*|\n/).filter(Boolean) : [];
+      if (ans && items2.length < 2) return skipped.push({ ...base, reason: "enumerationTooFew" });
+      format = "enumeration"; answer = items2.join("; ");
+    } else {
+      format = "objective";
+      if (ans && ans.text) { const alts = ans.text.split(/\s*\/\s*|\s+or\s+/i); answer = alts[0]; accepted = alts.slice(1); }
+    }
+    if (!answer) { flags.unshift("noAnswer"); answerFrom = null; }
+    if (IMPORT_RULES.picture.test(prompt)) flags.push("mentionsPicture");
+    if (fromPhoto) flags.push("fromPhoto");
+    questions.push({ ...base, format, prompt, answer, acceptedAnswers: accepted, wrongOptions: wrong, droppedOptions: dropped, items: items2, language: guessLanguage(prompt), answerFrom, flags: [...new Set(flags)] });
+  });
+  const keyNumbers = key.groups.flatMap((kg, gi) => Object.keys(kg).map(Number).filter((n) => !(perGroup ? used[gi] : used[0])?.has(n) && !(perGroup ? false : questions.some((q) => q.number === n) || skipped.some((s) => s.number === n))));
+  const truncated = questions.length > max;
+  return {
+    mode: "import", questions: questions.slice(0, max), skipped,
+    stats: { found: questions.length, withAnswers: questions.filter((x) => x.answer).length, keyFound: key.found, keyEntries: key.groups.reduce((n, kg) => n + Object.keys(kg).length, 0), keyUnmatched: perGroup ? key.groups.flatMap((kg, gi) => Object.keys(kg).map(Number).filter((n) => !used[gi].has(n) && !skipped.some((s) => s.number === n))) : keyNumbers, parts: parts.filter((p) => p.name).length, truncated },
+  };
+}
+
+const IMPORT_FLAG_PILL = {
+  noAnswer: "Add the answer", answerNotInChoices: "The key's answer isn't a choice", keyConflict: "Key and marked answer differ",
+  extraWrongOptions: "Had more than 3 wrong options, kept 3", refersToChoices: "Choices get shuffled; check this one", mentionsPicture: "Mentions a picture", fromPhoto: "Read from a photo; check the spelling",
+};
+const IMPORT_FLAG_TEXT = (q, f) => ({
+  noAnswer: q.format === "objective" && q.wrongOptions.length ? `No answer was found. The choices were ${[...q.wrongOptions, ...(q.droppedOptions || [])].join(" · ")}. Put the right one in Correct answer and take it out of Wrong options.` : "No answer was found. Add the correct answer.",
+  answerNotInChoices: "The answer key gave an answer that isn't one of the choices. Check the answer and the wrong options.",
+  keyConflict: "The answer key and the answer marked in the paper were different. SmartMock used the key.",
+  extraWrongOptions: `Had ${q.wrongOptions.length + (q.droppedOptions || []).length + 1} choices. Kept 3 wrong options; the others were ${(q.droppedOptions || []).join(" · ")}.`,
+  refersToChoices: "A choice like \"All of the above\" stops making sense when the choices are shuffled. Rewrite it, or make this an identification question.",
+  mentionsPicture: "The question mentions a picture, and pictures aren't copied. Rewrite it so it works without one.",
+  fromPhoto: "This was read from a photo. Check the spelling.",
+}[f]);
+const IMPORT_SKIP = { matching: "Matching type isn't supported yet", essay: "Essay questions aren't supported yet", tooLong: "Too long (over 1,000 characters)", noPrompt: "No question text", enumerationTooFew: "Enumeration with fewer than 2 items" };
+const ANSWER_FROM = { key: "from the answer key", inline: "written with the question", marked: "marked with * in the text" };
+const IMPORT_LIMITS = { maxPhotos: 10, maxPhotoMb: 10, maxOcrPages: 10 };
+/* A drawn page so the photo flow can be tried on a computer without a camera. */
+const SAMPLE_PHOTO = (n) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="#f4efe3"/><g transform="rotate(${n % 2 ? 2 : -1.5} 150 200)"><rect x="22" y="20" width="256" height="360" fill="#fff" stroke="#ddd"/>${Array.from({ length: 16 }, (_, i) => `<rect x="${i % 5 === 0 ? 40 : 52}" y="${48 + i * 20}" width="${i % 5 === 0 ? 200 : 120 + ((i * 37) % 90)}" height="7" rx="3" fill="${i % 5 === 0 ? "#555" : "#999"}"/>`).join("")}<text x="150" y="40" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#444">QUIZ — page ${n}</text></g></svg>`);
+
+const UploadIco = () => <svg viewBox="0 0 24 24" className="ico" aria-hidden="true"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const DOC_KIND = { ".txt": "Text file", ".md": "Markdown file", ".pdf": "PDF", ".docx": "Word document" };
+const fmtSize = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+/* A drawn PDF page for the preview. The real app renders the real pages with pdf.js. */
+const SAMPLE_PAGE = (n, scanned) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="${scanned ? "#efeadf" : "#fff"}"/>${scanned ? `<g transform="rotate(-1 150 200)">` : "<g>"}${Array.from({ length: 15 }, (_, i) => `<rect x="${i % 5 === 0 ? 28 : 40}" y="${50 + i * 21}" width="${i % 5 === 0 ? 190 : 110 + ((i * 41 + n * 13) % 120)}" height="7" rx="2" fill="${i % 5 === 0 ? "#444" : "#9a9a9a"}" opacity="${scanned ? 0.8 : 1}"/>`).join("")}<text x="150" y="34" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">Page ${n}</text></g></svg>`);
+const isDocName = (name) => Object.keys(DOC_KIND).includes((name.match(/\.[^.]+$/) || [""])[0].toLowerCase());
+const isPhotoFile = (fl) => /^image\//.test(fl.type || "") || /\.(jpe?g|png|webp|heic)$/i.test(fl.name);
+
+/* The upload popup: drop or choose one file or up to 10 photos, see a preview, then add the text to the box. */
+function UploadDialog({ start, onAdd, onClose }) {
+  const ref = useRef(null), downOnBackdrop = useRef(false), input = useRef(null), timers = useRef([]);
+  const [doc, setDoc] = useState(null);
+  const [photos, setPhotos] = useState([]);
+  const [err, setErr] = useState("");
+  const [over, setOver] = useState(false);
+  const [progress, setProgress] = useState(null);
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+  useEffect(() => {
+    const d = ref.current, back = document.activeElement, html = document.documentElement, overflow = html.style.overflow;
+    html.style.overflow = "hidden";
+    d.showModal(); d.querySelector(".dlg-title").focus();
+    if (start && start.files) take(start.files);
+    if (start && start.sample) sample(start.sample);
+    return () => { stop(); if (d.open) d.close(); html.style.overflow = overflow; if (back && back.isConnected) back.focus(); };
+  }, []);
+
+  // A document is read as soon as it's added, so its preview shows what will go in the box.
+  const readDoc = (name, size, ext, text, extra = {}) => {
+    setPhotos([]); setErr("");
+    if (ext === ".txt" || ext === ".md") return setDoc({ name, size, ext, status: "ready", text, ...extra });
+    setDoc({ name, size, ext, status: "reading", text: "", ...extra });
+    later(() => setDoc((d) => d && d.name === name ? { ...d, status: extra.scanned ? "scan" : "ready", text: extra.scanned ? "" : text } : d), 900);
+  };
+  const sample = (k) => {
+    if (k === "docx") readDoc("health-quiz.docx", 48213, ".docx", IMPORT_SAMPLES.docx.text, { marked: true, simulated: true });
+    if (k === "scan") readDoc("grade6-math-quiz-scan.pdf", 2311000, ".pdf", "", { pages: 2, scanned: true, simulated: true });
+    if (k === "photos") { setDoc(null); setErr(""); setPhotos([1, 2].map((n) => ({ id: uid("ph"), name: `IMG_20261204_0${n}.jpg`, url: SAMPLE_PHOTO(n), rot: 0 }))); }
+  };
+  const take = (list) => {
+    list = Array.from(list || []); if (!list.length) return;
+    setErr("");
+    const docs = list.filter((f) => isDocName(f.name)), pics = list.filter((f) => !isDocName(f.name) && isPhotoFile(f)), other = list.filter((f) => !isDocName(f.name) && !isPhotoFile(f));
+    if (other.length) return setErr(`SmartMock reads ${CONFIG.uploadTypes.join(", ")} files and JPG, PNG or WebP photos. ${other[0].name} isn't one of them.`);
+    if (docs.length && pics.length) return setErr("Add one file, or photos, not both at once.");
+    if (docs.length > 1) return setErr("Add one file at a time.");
+    if (docs.length) {
+      const fl = docs[0], ext = fl.name.match(/\.[^.]+$/)[0].toLowerCase();
+      if (fl.size > CONFIG.maxUploadMb * 1048576) return setErr(`${fl.name} is ${fmtSize(fl.size)}. The limit is ${CONFIG.maxUploadMb} MB.`);
+      if (ext === ".txt" || ext === ".md") { const r = new FileReader(); r.onload = () => readDoc(fl.name, fl.size, ext, String(r.result)); r.readAsText(fl); return; }
+      if (ext === ".docx") return readDoc(fl.name, fl.size, ext, IMPORT_SAMPLES.docx.text, { marked: true, simulated: true });
+      return readDoc(fl.name, fl.size, ext, IMPORT_SAMPLES.science.text, { pages: 2, simulated: true });
+    }
+    for (const fl of pics) {
+      if (!/^image\/(jpeg|png|webp)$/.test(fl.type)) return setErr(`${fl.name} isn't a JPG, PNG or WebP picture.`);
+      if (fl.size > IMPORT_LIMITS.maxPhotoMb * 1048576) return setErr(`${fl.name} is ${fmtSize(fl.size)}. The limit is ${IMPORT_LIMITS.maxPhotoMb} MB per photo.`);
+    }
+    const kept = doc ? [] : photos;
+    if (kept.length + pics.length > IMPORT_LIMITS.maxPhotos) return setErr(`Use up to ${IMPORT_LIMITS.maxPhotos} photos at a time.`);
+    setDoc(null);
+    setPhotos([...kept, ...pics.map((fl) => ({ id: uid("ph"), name: fl.name, url: URL.createObjectURL(fl), rot: 0 }))]);
+  };
+  const movePhoto = (i, d) => setPhotos((p) => { const a = p.slice(); [a[i], a[i + d]] = [a[i + d], a[i]]; return a; });
+  const ocr = (count, label) => {
+    setErr(""); setProgress({ n: 0, total: count, label, ready: false });
+    later(() => setProgress({ n: 0, total: count, label, ready: true }), 800);
+    for (let k = 1; k <= count; k++) later(() => setProgress({ n: k, total: count, label, ready: true }), 800 + k * 900);
+    later(() => onAdd(IMPORT_SAMPLES.photo.text, { kind: "photos", label }, { tone: "warn", text: `Read from ${label}. Photos can be misread: check the question numbers, the letters of the choices and the answer key. (In this prototype any photo or scanned page gives this sample, with two misreads to fix: "l." for 1. and "0nes".)` }), 800 + count * 900 + 300);
+  };
+  const add = () => {
+    if (photos.length) return ocr(photos.length, photos.length === 1 ? "1 photo" : photos.length + " photos");
+    if (doc && doc.status === "scan") return ocr(doc.pages, doc.name + " (scanned)");
+    if (doc && doc.status === "ready") onAdd(doc.text, { kind: "file", label: doc.name }, { tone: "info", text: doc.marked ? `Copied from ${doc.name}. Answers that were bold, underlined or highlighted start with *. Check the text, then find the questions.` : `Copied from ${doc.name}. Check the text, then find the questions.` });
+  };
+  const reading = !!progress;
+  const empty = !doc && !photos.length;
+  const primary = photos.length ? `Read ${photos.length === 1 ? "1 photo" : photos.length + " photos"}` : doc && doc.status === "scan" ? `Read ${doc.pages} pages` : "Add to the box";
+  const dropProps = {
+    onDragOver: (e) => { e.preventDefault(); if (!reading) setOver(true); },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); },
+    onDrop: (e) => { e.preventDefault(); setOver(false); if (!reading) take(e.dataTransfer.files); },
+  };
+  return (
+    <dialog ref={ref} className="up-dialog" aria-labelledby="up-title" onClose={() => { stop(); onClose(); }}
+      onPointerDown={(e) => { downOnBackdrop.current = e.target === ref.current; }}
+      onClick={(e) => { if (downOnBackdrop.current && e.target === ref.current && !reading) onClose(); }}>
+      <div className={"up-card" + (over ? " over" : "")} {...dropProps}>
+        <div className="dlg-grab" aria-hidden="true" />
+        <div className="dlg-head">
+          <h2 id="up-title" className="dlg-title" tabIndex={-1}>Upload a file or photos</h2>
+          <button type="button" className="dlg-x" onClick={onClose} aria-label="Close"><Cross /></button>
+        </div>
+        <input ref={input} type="file" className="sr" tabIndex={-1} aria-hidden="true" multiple accept={[...CONFIG.uploadTypes, "image/jpeg", "image/png", "image/webp"].join(",")} onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
+
+        {empty && (
+          <div className={"drop-zone" + (over ? " over" : "")} onClick={() => input.current && input.current.click()} role="button" tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.current && input.current.click(); } }}>
+            <span className="drop-ico"><UploadIco /></span>
+            <b>{over ? "Drop to add" : "Drag a file or photos here"}</b>
+            <span className="muted small">or</span>
+            <span className="btn sm">Choose files</span>
+            <span className="small muted drop-hint">One .txt, .md, .pdf or .docx file up to {CONFIG.maxUploadMb} MB, or up to {IMPORT_LIMITS.maxPhotos} photos of printed pages (JPG, PNG, WebP).</span>
+          </div>
+        )}
+
+        {doc && (
+          <div className="up-preview stack-sm">
+            <div className="file-row">
+              <span className={"file-badge " + doc.ext.slice(1)}>{doc.ext.slice(1).toUpperCase()}</span>
+              <div className="file-meta"><b className="file-name">{doc.name}</b><span className="small muted">{DOC_KIND[doc.ext]} &middot; {fmtSize(doc.size)}{doc.pages ? ` · ${doc.pages} pages` : ""}</span></div>
+              {!reading && <button className="btn ghost xs" onClick={() => input.current && input.current.click()}>Change</button>}
+              {!reading && <button className="btn ghost xs danger-text" onClick={() => setDoc(null)}>Remove</button>}
+            </div>
+            {doc.status === "reading" && <div className="small muted" aria-live="polite">Reading {doc.name}…</div>}
+            {doc.ext === ".pdf" && doc.status !== "reading" && (
+              <ol className="page-strip" aria-label="Pages">
+                {Array.from({ length: doc.pages }, (_, i) => <li key={i}><img src={SAMPLE_PAGE(i + 1, doc.scanned)} alt={"Page " + (i + 1)} /><span className="photo-num num">{i + 1}</span></li>)}
+              </ol>
+            )}
+            {doc.status === "scan" && <div className="warnbox small">This PDF is a scan, so it has no text to copy. SmartMock can read its pages on this device instead (up to {IMPORT_LIMITS.maxOcrPages} pages).</div>}
+            {doc.status === "ready" && doc.ext !== ".pdf" && <pre className="doc-page" aria-label="Preview">{doc.text.split("\n").slice(0, 40).join("\n")}{doc.text.split("\n").length > 40 ? "\n…" : ""}</pre>}
+            {doc.status === "ready" && doc.ext === ".pdf" && <p className="small muted">The text of these pages goes into the box, where you can check it.</p>}
+            {doc.simulated && doc.status !== "reading" && <p className="small muted proto-line">Prototype: a sample {doc.ext === ".docx" ? "Word quiz" : "PDF"} stands in for your file.</p>}
+          </div>
+        )}
+
+        {photos.length > 0 && (
+          <div className="up-preview stack-sm">
+            <ol className="photo-grid">
+              {photos.map((p, i) => (
+                <li key={p.id} className="photo-card">
+                  <div className="photo-frame"><img src={p.url} alt={"Photo " + (i + 1)} style={{ transform: `rotate(${p.rot}deg)` }} /><span className="photo-num num">{i + 1}</span></div>
+                  {!reading && (
+                    <div className="photo-actions">
+                      <button className="btn ghost xs" onClick={() => setPhotos((a) => a.map((x) => (x.id === p.id ? { ...x, rot: (x.rot + 90) % 360 } : x)))}>Rotate</button>
+                      <button className="btn ghost xs" disabled={i === 0} aria-label={"Move photo " + (i + 1) + " up"} onClick={() => movePhoto(i, -1)}>&uarr;</button>
+                      <button className="btn ghost xs" disabled={i === photos.length - 1} aria-label={"Move photo " + (i + 1) + " down"} onClick={() => movePhoto(i, 1)}>&darr;</button>
+                      <button className="btn ghost xs danger-text" onClick={() => setPhotos((a) => a.filter((x) => x.id !== p.id))}>Remove</button>
+                    </div>
+                  )}
+                </li>
+              ))}
+              {!reading && photos.length < IMPORT_LIMITS.maxPhotos && <li className="photo-card add"><button className="btn ghost" onClick={() => input.current && input.current.click()}>+ Add more</button></li>}
+            </ol>
+            <p className="small muted">One page per photo, in order. Flat, bright and straight works best. Handwriting can't be read.</p>
+          </div>
+        )}
+
+        {(photos.length > 0 || (doc && doc.status === "scan")) && <p className="small privacy-note">🔒 Photos and scanned pages are read on this device and never uploaded.</p>}
+        {err && <div className="error" role="alert">{err}</div>}
+        {reading && (
+          <div className="ocr-progress" aria-live="polite">
+            <div className="row"><span className="small">{progress.ready ? `Reading ${progress.label.includes("scanned") ? "page" : "photo"} ${Math.min(progress.n + 1, progress.total)} of ${progress.total}…` : "Getting the reader ready…"}</span><span className="spacer" /><button className="btn ghost xs" onClick={() => { stop(); setProgress(null); }}>Cancel</button></div>
+            <div className="bar"><span style={{ width: (progress.ready ? (progress.n / progress.total) * 100 : 4) + "%" }} /></div>
+          </div>
+        )}
+        {!reading && (
+          <div className="up-actions">
+            <button className="btn ghost" onClick={onClose}>Cancel</button>
+            <button className="btn primary" disabled={empty || (doc && doc.status === "reading")} onClick={add}>{primary}</button>
+          </div>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
+function Importer({ onSave }) {
+  const [text, setText] = useState("");
+  // Where the text in the box came from: typed, a file or photos. It decides the label and the "read from a photo" flag.
+  const [from, setFrom] = useState({ kind: "typed", label: "Typed or pasted text" });
+  const [note, setNote] = useState(null);
+  const [undo, setUndo] = useState(null);
+  const [upload, setUpload] = useState(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState("");
+  const [result, setResult] = useState(null);
+  const [stale, setStale] = useState(false);
+  const [picked, setPicked] = useState({});
+  const timers = useRef([]);
+  const boxRef = useRef(null);
+  const resultRef = useRef(null);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  const smooth = () => (reduceMotion() ? "auto" : "smooth");
+
+  // Puts text read from a file or photos into the box. What was there can be brought back once.
+  const fill = (t2, src, n) => {
+    if (text.trim() && text !== t2) setUndo({ text, from }); else setUndo(null);
+    setText(t2); setFrom(src); setNote(n); setErr(""); setUpload(null);
+    if (result) setStale(true);
+    later(() => { try { const box = boxRef.current; if (!box) return; box.focus({ preventScroll: true }); box.setSelectionRange(0, 0); box.scrollTop = 0; box.scrollIntoView({ behavior: smooth(), block: "center" }); } catch (e) {} }, 60);
+  };
+  const doUndo = () => { setText(undo.text); setFrom(undo.from); setNote(null); setUndo(null); if (result) setStale(true); };
+
+  const findQuestions = () => {
+    setErr("");
+    if (text.trim().split(/\s+/).length < 10) return setErr("Type or paste the test questions first, or upload a file or photos.");
+    setBusy("Finding questions…");
+    later(() => {
+      setBusy("");
+      const r = parseTestPaper(text, { fromPhoto: from.kind === "photos" });
+      if (!r.questions.length) { setResult(null); return setErr("We couldn't find numbered questions. Check that each question starts with a number, like 1. or 1)."); }
+      r.label = from.label; setResult(r); setStale(false); setPicked(Object.fromEntries(r.questions.map((_, i) => [i, true])));
+      later(() => { try { resultRef.current && resultRef.current.scrollIntoView({ behavior: smooth(), block: "start" }); } catch (e) {} }, 50);
+    }, 600);
+  };
+  const save = () => {
+    const qs = result.questions.filter((_, i) => picked[i]).map((g) => ({
+      id: uid("q"), format: g.format, prompt: g.prompt, answer: g.answer, acceptedAnswers: g.acceptedAnswers, wrongOptions: g.wrongOptions, items: g.items,
+      explanation: "", checkExplanation: false, status: "draft", origin: "imported", rule: null, score: null, source: g.excerpt, importLabel: result.label,
+      importFlags: g.flags, droppedOptions: g.droppedOptions, createdAt: Date.now(),
+    }));
+    if (qs.length) onSave(qs);
+  };
+  const nPicked = Object.values(picked).filter(Boolean).length;
+  const groups = result ? result.questions.reduce((acc, q, i) => { const last = acc[acc.length - 1]; if (!last || last.part !== q.part) acc.push({ part: q.part, list: [] }); acc[acc.length - 1].list.push([q, i]); return acc; }, []) : [];
+  const locked = !!busy;
+  const hasFiles = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes("Files");
+  return (
+    <div className="gen">
+      <div className="gen-input">
+        <p className="lede-sm">Already have a test paper? Put its questions in the box, with the answers marked if you have them. SmartMock copies the numbered questions, the choices and the answers into this bank as drafts.</p>
+        {note && (
+          <div className={"fill-note " + note.tone} role="status">
+            <span>{note.text}</span>
+            {undo && <button className="linkish" onClick={doUndo}>Undo</button>}
+          </div>
+        )}
+        <div className="box-head">
+          <label htmlFor="imp-text" className="fill-label">Test questions</label>
+          <button className="btn sm" disabled={locked} onClick={() => setUpload({})} aria-haspopup="dialog"><UploadIco /> Upload a file or photos</button>
+        </div>
+        <div className={"box-wrap" + (dragOver ? " over" : "")}
+          onDragOver={(e) => { if (!hasFiles(e) || locked) return; e.preventDefault(); setDragOver(true); }}
+          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragOver(false); }}
+          onDrop={(e) => { if (!hasFiles(e) || locked) return; e.preventDefault(); setDragOver(false); setUpload({ files: Array.from(e.dataTransfer.files) }); }}>
+          <textarea id="imp-text" ref={boxRef} rows={12} className="mono-ish" value={text} disabled={locked}
+            onChange={(e) => { const v = e.target.value; setText(v); if (!v.trim()) { setFrom({ kind: "typed", label: "Typed or pasted text" }); setNote(null); setUndo(null); } if (result) setStale(true); }}
+            placeholder={"Type or paste the test here, or drop a file or photos on this box. For example:\n\n1. What is the largest planet?\na. Earth\n*b. Jupiter\nc. Mars\n\nTrue 2. The Sun is a star.\ncell 3. The basic unit of life is the _____."} />
+          {dragOver && <div className="box-drop" aria-hidden="true"><UploadIco /> Drop to upload</div>}
+        </div>
+        <p className="small muted box-help"><b>Marking the answers:</b> put <code>*</code> before the right choice, like <code>*b.</code> For true or false and identification, write the answer before the number, like <code>True 2.</code> or <code>cell 3.</code> An answer key at the bottom works too.</p>
+        <div className="row wrap"><span className="muted small">Try a sample:</span>
+          {["science", "ap", "nokey"].map((k) => <button key={k} className="chip" disabled={locked} onClick={() => fill(IMPORT_SAMPLES[k].text, { kind: "typed", label: "Typed or pasted text" }, null)}>{IMPORT_SAMPLES[k].label}</button>)}
+          <button className="chip" disabled={locked} onClick={() => setUpload({ sample: "docx" })}>A Word file</button>
+          <button className="chip" disabled={locked} onClick={() => setUpload({ sample: "scan" })}>A scanned PDF</button>
+          <button className="chip" disabled={locked} onClick={() => setUpload({ sample: "photos" })}>2 photos</button>
+        </div>
+        <p className="small muted">Only import tests you're allowed to use.</p>
+        {err && <div className="error" role="alert">{err}</div>}
+        <div className="row">
+          <button className="btn primary big" disabled={locked} onClick={findQuestions}>{busy ? "Working…" : result && stale ? "Find questions again" : "Find questions"}</button>
+          {busy && <span className="muted small" aria-live="polite">{busy}</span>}
+        </div>
+      </div>
+      {upload && <UploadDialog start={upload} onClose={() => setUpload(null)} onAdd={fill} />}
+      {result && (
+        <div className="gen-result" ref={resultRef}>
+          {stale && <div className="warnbox">The text changed since these were found. Press Find questions again to update them.</div>}
+          <div className="gen-summary">
+            <div><b className="num">{result.stats.found}</b> questions found &middot; <b className="num">{result.stats.withAnswers}</b> with answers <span className="muted">&middot; {result.label}</span></div>
+            <div className="row"><button className="btn primary" disabled={!nPicked} onClick={save}>Save {nPicked} as drafts</button></div>
+          </div>
+          <div className={"keyline " + (result.stats.keyFound ? "ok" : "none")}>
+            {result.stats.keyFound
+              ? <>Answer key found: <b className="num">{result.stats.keyEntries - result.stats.keyUnmatched.length}</b> answers matched.{result.stats.keyUnmatched.length > 0 && <> <span className="num">{result.stats.keyUnmatched.length}</span> answers in the key didn't match a question: {result.stats.keyUnmatched.join(", ")}.</>}</>
+              : "No answer key found. Questions without an answer are saved as drafts marked Add the answer."}
+          </div>
+          {groups.map((grp, gi) => (
+            <div key={gi} className="part-group">
+              {grp.part && <h3 className="part-head">{grp.part}</h3>}
+              <div className="qlist">
+                {grp.list.map(([q, i]) => (
+                  <label className={"qcard pick pop-in" + (picked[i] ? " picked" : "")} style={{ "--d": Math.min(i, 12) * 40 + "ms" }} key={i} htmlFor={"ipick-" + i}>
+                    <div className="qmeta">
+                      <input type="checkbox" id={"ipick-" + i} checked={!!picked[i]} onChange={(e) => setPicked({ ...picked, [i]: e.target.checked })} />
+                      <span className="inum num">#{q.number}</span>
+                      <Pill>{q.format === "enumeration" ? "Enumeration" : q.format === "trueFalse" ? "True or false" : q.wrongOptions.length >= 3 ? "Objective · MC or ID" : "Objective · ID only"}</Pill>
+                      {q.flags.map((f) => <Pill key={f} tone={f === "noAnswer" ? "bad" : "warn"}>{IMPORT_FLAG_PILL[f]}</Pill>)}
+                    </div>
+                    <div className="qprompt">{q.prompt}</div>
+                    <div className="qanswer">{q.answer ? <><span className="lbl">Answer</span> {q.format === "enumeration" ? q.items.join("; ") : q.answer} <span className="muted">&middot; {ANSWER_FROM[q.answerFrom]}</span></> : <span className="warn-strong">No answer yet</span>}</div>
+                    {q.format === "objective" && q.wrongOptions.length > 0 && <div className="qwrong"><span className="lbl">Wrong options</span> {q.wrongOptions.join(" · ")}</div>}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+          {result.skipped.length > 0 && (
+            <div className="skipped">
+              <h3>Skipped items <span className="num muted">{result.skipped.length}</span></h3>
+              {result.skipped.map((s, i) => <div className="skip-row" key={i}><span className="skip-reason">{IMPORT_SKIP[s.reason] || s.reason}</span><span>#{s.number} &middot; {s.excerpt.split("\n")[0].replace(/^\s*\d+[.)]\s*/, "")}</span></div>)}
+            </div>
+          )}
+          <div className="row"><button className="btn ghost sm" onClick={() => { try { boxRef.current.focus({ preventScroll: true }); boxRef.current.scrollIntoView({ behavior: smooth(), block: "center" }); } catch (e) {} }}>Fix the text and find again</button></div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /* ---------- test setup ---------- */
 function buildTest(bank, o) {

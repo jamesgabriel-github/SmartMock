@@ -1,0 +1,124 @@
+{
+  "source": "03-three-parts-key-by-part.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "What is 15% of 200?",
+      "answer": "30",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "15",
+        "20",
+        "300"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "Which is a prime number?",
+      "answer": "17",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "9",
+        "15",
+        "21"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 1,
+      "part": "Test II. True or False",
+      "format": "trueFalse",
+      "prompt": "Zero is an even number.",
+      "answer": "True",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test II. True or False",
+      "format": "trueFalse",
+      "prompt": "Every square is a rectangle.",
+      "answer": "True",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "Test II. True or False",
+      "format": "trueFalse",
+      "prompt": "The sum of the angles of a triangle is 360 degrees.",
+      "answer": "False",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 1,
+      "part": "Test III. Identification",
+      "format": "objective",
+      "prompt": "A polygon with eight sides is called an _____.",
+      "answer": "octagon",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test III. Identification",
+      "format": "objective",
+      "prompt": "The capital of the Philippines, where the Department of Education is, is _____.",
+      "answer": "Manila",
+      "acceptedAnswers": [
+        "Maynila"
+      ],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 7,
+    "withAnswers": 7,
+    "keyFound": true,
+    "keyEntries": 7,
+    "keyUnmatched": [],
+    "parts": 3,
+    "truncated": false
+  }
+}

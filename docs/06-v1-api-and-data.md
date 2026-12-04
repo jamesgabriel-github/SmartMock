@@ -47,6 +47,7 @@ This doc is the contract between the React app and the ASP.NET Core API for vers
   "Uploads": { "MaxMb": 10, "Types": [".txt", ".md", ".pdf", ".docx"] },
   "UrlImport": { "MaxMb": 5, "TimeoutSeconds": 10, "MaxRedirects": 5 },
   "Generation": { "QuestionsPerRun": 30, "MaxTextChars": 100000, "UnsavedSourceDays": 7 },
+  "Import": { "MaxQuestions": 200, "MaxPhotos": 10, "MaxOcrPages": 10, "MaxPhotoMb": 10 },
   "Sharing": { "CodeLength": 8, "CodeAlphabet": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", "DaysOn": 30, "WrongCodeLimit": 20, "WrongCodeWindowMinutes": 60, "WrongCodeBlockMinutes": 60 },
   "Guests": { "TestLifetimeHours": 2, "MaxOpenTests": 5000 }
 }
@@ -55,7 +56,8 @@ This doc is the contract between the React app and the ASP.NET Core API for vers
 - **Gab's decisions:** `MinAge`, `TimeZone`, the 10 MB upload limit and the file types, and (2026-12-02) sharing that ends after 30 days and the wrong-code limit of 20 an hour.
 - **The 75% pass mark** comes from the prototype.
 - **Everything else is a default.** `QuestionsPerRun` is 30 because the prototype shows every generated question with a tick box instead of asking how many; the generator's own `defaultQuestionCount` (10) is only used when no count is passed. `MaxTextChars` is about 40 pages of text; longer text is cut, and the page says so.
-- **Basic mode rules** are bound separately from `basic-mode-rules.json`.
+- **Basic mode rules** are bound separately from `basic-mode-rules.json`, and the import word lists from `import-rules.json` (`docs/07`).
+- **`Import`** values are defaults. `MaxPhotos`, `MaxOcrPages` and `MaxPhotoMb` are checked in the browser, which reads the photos; send them to the client in `GET /api/me` as `importLimits` so there's one place to change them.
 - **Rate limits** are in section 9.
 
 ## 3. Tables
@@ -104,18 +106,20 @@ Names below are snake_case. Use the `EFCore.NamingConventions` package (`UseSnak
 | `source_id` | bigint, null, FK sources, set null on delete | Set for generated questions |
 | `format` | text: `objective`, `enumeration`, `trueFalse` | |
 | `prompt` | text, 1 to 1000 chars | For `trueFalse`, the statement. Blanks are `_____`. |
-| `answer` | text | `objective`: the correct answer. `trueFalse`: `True` or `False`. `enumeration`: the items joined with `; `, for display only. |
+| `answer` | text | May be empty only on an imported draft whose answer wasn't found; such a question can't be marked Ready, and the editor still requires an answer to save. `objective`: the correct answer. `trueFalse`: `True` or `False`. `enumeration`: the items joined with `; `, for display only. |
 | `items` | text[], default `{}` | `enumeration` only: at least 2 items |
 | `wrong_options` | text[], default `{}` | `objective` only: 0 to 3. It runs as multiple choice only with exactly 3. |
 | `accepted_answers` | text[], default `{}` | `objective` only: alternates, **not** including the answer itself. Remove the answer from the generator's `acceptedAnswers` when saving drafts. |
 | `explanation` | text, null | |
 | `check_explanation` | bool, default false | See the rule below |
 | `status` | text: `draft`, `ready` | Only `ready` questions appear in tests and shares |
-| `origin` | text: `manual`, `basic` | `smart` arrives in version 2 |
+| `origin` | text: `manual`, `basic`, `imported` | `smart` arrives in version 2 |
+| `import_flags` | text[], default `{}` | Imported questions only: the flags in `docs/07` section 3.5. Cleared on every save through `PUT /api/questions/{id}`. |
+| `dropped_options` | text[], default `{}` | Imported questions only: choices beyond 3 wrong options, shown in the editor so the user can swap one in. Cleared on save. |
 | `rule` | text, null | The basic mode rule, such as `definition` |
 | `score` | numeric(3,2), null | Basic mode score, 0 to 1 |
 | `language` | text, null: `en`, `fil` | From the generator. Used to pick the voice, and `fil` gets the spelling swaps in grading (4.2). |
-| `source_excerpt` | text, null | The source sentence, or the rewritten one when basic mode changed it |
+| `source_excerpt` | text, null | The source sentence, or the rewritten one when basic mode changed it. For an imported question, the item's original lines. |
 | `created_at`, `updated_at` | timestamptz | |
 
 **The `check_explanation` rule, on every save:**
@@ -131,16 +135,17 @@ Names below are snake_case. Use the `EFCore.NamingConventions` package (`UseSnak
 | `id` | bigint identity | |
 | `bank_id` | bigint, FK banks, cascade delete | |
 | `user_id` | uuid, FK users, cascade delete | The owner. Every query filters on it. |
-| `kind` | text: `text`, `url`, `file` | |
-| `label` | text | "Pasted text", the page's host name, or the file name |
+| `purpose` | text: `generate`, `import`, default `generate` | Which tab made it |
+| `kind` | text: `text`, `url`, `file`, `photos` | For an import, where the text in the box came from: `text` (typed or pasted), `file` or `photos` (photos or a scanned PDF, read in the browser). An import always stores text, never a file. |
+| `label` | text | "Pasted text", the page's host name, the file name, or for an import "Typed or pasted text", the file name, "{n} photos" or "{file name} (scanned)" |
 | `url` | text, null | For `url` |
 | `file_name` | text, null | For `file`. The file itself is never kept (see the job below). |
 | `extracted_text` | text, null | The cleaned text the generator read |
 | `text_truncated` | bool | True when the text was cut at `Generation:MaxTextChars` |
 | `text_hash` | text, null | SHA-256 of `extracted_text`, in hex. Logs use this and the id, never the text. |
-| `status` | text: `queued`, `extracting`, `generating`, `done`, `failed` | |
+| `status` | text: `queued`, `extracting`, `generating`, `done`, `failed` | An import is saved as `done` straight away |
 | `error_code` | text, null | One of the generation codes in section 8 |
-| `result` | jsonb, null | The `GenerationResult` from `generation.schema.json`, plus `sentences`: the list of sentences, so the screen can replay the scan |
+| `result` | jsonb, null | For `generate`: the `GenerationResult` from `generation.schema.json`, plus `sentences`: the list of sentences, so the screen can replay the scan. For `import`: the `ImportResult` from `docs/07` section 5. |
 | `drafts_saved_at` | timestamptz, null | Set when the user saves the picked drafts. It can only happen once. |
 | `created_at`, `finished_at` | timestamptz | |
 
@@ -330,7 +335,7 @@ Auth column: **User** = signed in, **Anyone** = works signed out too. All POST, 
 | `PUT /api/me/preferences` | User | `{ language }` | 200 `{ language }`. Error: `language_invalid` |
 | `GET /api/me/progress` | User | | `Progress` (4.3) |
 
-`Me` is `{ id, displayName, firstName, email, age, language }`. The birthdate itself isn't sent back; the menu shows the age.
+`Me` is `{ id, displayName, firstName, email, age, language, importLimits }`, where `importLimits` is `{ maxPhotos, maxOcrPages, maxPhotoMb }` from config. The birthdate itself isn't sent back; the menu shows the age.
 
 ### 5.2 Banks and questions
 
@@ -344,8 +349,8 @@ Auth column: **User** = signed in, **Anyone** = works signed out too. All POST, 
 | `GET /api/banks/{id}/questions?status=draft\|ready` | User | | `Question[]`, newest first. No status means all. |
 | `POST /api/banks/{id}/questions` | User | `QuestionInput` | 201 `Question`, with `origin: manual` and `status: ready` |
 | `PUT /api/questions/{id}` | User | `QuestionInput` | 200 `Question`. Applies the `check_explanation` rule and keeps the status. |
-| `PATCH /api/questions/{id}/status` | User | `{ status }` | 200 `Question`. Error: `status_invalid` |
-| `POST /api/banks/{id}/questions/mark-all-ready` | User | | 200 `{ updated }` |
+| `PATCH /api/questions/{id}/status` | User | `{ status }` | 200 `Question`. Errors: `status_invalid`, 409 `answer_needed` (marking Ready a question with an empty answer) |
+| `POST /api/banks/{id}/questions/mark-all-ready` | User | | 200 `{ updated, needAnswer }`. Drafts with an empty answer stay drafts and are counted in `needAnswer`. |
 | `DELETE /api/questions/{id}` | User | | 204 |
 
 - **`BankSummary`:** `{ id, name, hue, readyCount, draftCount, bestPercent, isShared, copiedFrom: { ownerName } | null, createdAt }`. `bestPercent` is the user's best finished percent for this bank, or null.
@@ -407,6 +412,29 @@ Poll every second while `status` is `queued`, `extracting` or `generating`. `tex
 - Turn off sharing on banks whose `share_expires_at` has passed: set `share_code`, `share_since` and `share_expires_at` to null.
 
 Show the Hangfire dashboard only in Development.
+
+### 5.3a Importing a test
+
+Added by Gab on 4 December 2026. The parser is in `docs/07-import-a-test.md`.
+
+The Import a test tab is one text box (`docs/05` section 5.6a). Files and photos only fill the box; the questions are always found from the text the user checked. So there are two calls, and both run in the request: no Hangfire job and no polling.
+
+| Method and path | Auth | Body | Returns |
+| --- | --- | --- | --- |
+| `POST /api/imports/file-text` | User | `multipart/form-data` with `file` (.txt, .md, .pdf or .docx, up to 10 MB) | 200 `{ text, truncated, fileName }`: called as soon as a .docx or text PDF is added to the upload popup, so the popup can preview the text. The file's text for the box, read as in `docs/07` section 2 (lines, Word's numbering, `*` before marked choices), cut at `Generation:MaxTextChars`. The file is read in memory and never stored; nothing is saved. Errors: `file_missing`, `file_type`, `file_too_large` (400); `file_unreadable`, `no_text_found` (422). |
+| `POST /api/banks/{id}/imports` | User | JSON `{ text, from, label }`. `from` is `typed`, `file` or `photos`; `label` is the file name, "{n} photos" or "{file name} (scanned)" (up to 200 characters, ignored for `typed`) | 201 `{ sourceId, result }` with the `ImportResult`. Makes a `sources` row with `purpose = import`, `kind` from `from`, `status = done` and the result. Errors: `text_too_short` (400, under 10 words), `text_too_long` (400, over `Generation:MaxTextChars`), `no_questions_found` (422, and no row is kept). |
+| `GET /api/sources/{id}` | User | | `SourceStatus`, now with `purpose`. For an import, `result` is the `ImportResult` and there are no `sentences`. |
+| `POST /api/sources/{id}/drafts` | User | `{ indexes }` | The same endpoint as 5.3. For an import it saves drafts with `origin: imported`, `answer` (possibly empty), `items`, `wrong_options`, `accepted_answers`, `import_flags`, `dropped_options`, `language`, `source_excerpt` and `source_id`. `rule` and `score` stay null. |
+
+**`POST /api/banks/{id}/imports`, step by step:**
+
+1. **Check.** The bank is the caller's (404 otherwise), the text has 10 words or more and fits `Generation:MaxTextChars`.
+2. **Parse.** Run `TestPaperParser` with `Import:MaxQuestions`, and `fromPhoto` when `from` is `photos`. No questions gives 422 `no_questions_found`.
+3. **Save.** One `sources` row with `extracted_text` (the text as sent), `text_hash`, `result` and `finished_at`, then return it.
+4. **Log** the source id, the text hash and the counts, never the text.
+
+`CleanUpJob` treats import sources like the others. Imports don't count toward any AI quota, since there's no AI in version 1.
+
 
 ### 5.4 Tests and results (signed in)
 
@@ -554,6 +582,7 @@ English text for `en.ts`. `{n}` and similar are variables. Every code also needs
 | `wrong_option_matches_answer` | 400 | A wrong option matches the answer. |
 | `status_invalid` | 400 | Pick Draft or Ready. |
 | `text_too_short` | 400 | Paste at least a few sentences. |
+| `text_too_long` | 400 | That's more text than SmartMock reads at once. Import the test in parts. |
 | `url_invalid` | 400 | Enter a full web address that starts with http:// or https://. |
 | `url_scheme` | 400 | Only http and https addresses work. |
 | `url_private` | 400 | That address is on a private network. Use a public web page. |
@@ -563,10 +592,12 @@ English text for `en.ts`. `{n}` and similar are variables. Every code also needs
 | `file_missing` | 400 | Choose a file first. |
 | `file_type` | 400 | SmartMock reads .txt, .md, .pdf and .docx files. |
 | `file_too_large` | 400 | That file is over 10 MB. |
-| `file_unreadable` | (job) | We couldn't open that file. It may be damaged or password-protected. |
-| `no_text_found` | (job) | We couldn't find any text. Scanned PDFs and pictures need OCR, which SmartMock doesn't have yet. |
+| `file_unreadable` | (job), 422 for `imports/file-text` | We couldn't open that file. It may be damaged or password-protected. |
+| `no_text_found` | (job), 422 for `imports/file-text` | We couldn't find any text. If it's a scanned test paper, Import a test can read it on this device. |
 | `no_questions` | (job) | No questions came out of this text. Basic mode works best on textbook-style sentences. |
 | `generation_failed` | (job) | Something went wrong while making questions. Try again. |
+| `no_questions_found` | 422 | We couldn't find numbered questions. Check that each question starts with a number, like 1. or 1). |
+| `answer_needed` | 409 | Add the answer before marking this Ready. |
 | `source_not_done` | 409 | The questions aren't ready yet. |
 | `no_drafts_picked` | 400 | Tick at least one question. |
 | `drafts_already_saved` | 409 | These drafts are already saved. |
@@ -601,6 +632,8 @@ Use ASP.NET Core's built-in rate limiter (`Microsoft.AspNetCore.RateLimiting`, n
 | `register` | `POST /api/auth/register` | 5 an hour per IP |
 | `login` | `POST /api/auth/login` | 10 a minute per IP, plus Identity's lockout |
 | `generate` | `POST /api/banks/{id}/sources` | 20 an hour per user |
+| `import-file` | `POST /api/imports/file-text` | 30 an hour per user |
+| `import` | `POST /api/banks/{id}/imports` | 30 an hour per user |
 | `shared-read` | `GET /api/shared/{code}` | 60 a minute |
 | `shared-start` | `POST /api/shared/{code}/tests` | 10 a minute |
 | `shared-answer` | guest `check` and `submit` | 120 a minute |
@@ -656,6 +689,14 @@ These come on top of the ones listed in each milestone of the build guide.
   - a file over 10 MB is refused
   - the wrong type is refused even with a renamed extension
   - saving drafts twice returns 409
+- **Import:**
+  - the parser fixtures in `docs/07` section 7
+  - `imports/file-text` with the sample .docx returns exactly `06-word-numbering-bold.txt`, stores nothing (no `sources` row, no file on disk), and answers `no_text_found` for a PDF with no text
+  - `POST /api/banks/{id}/imports` returns the result at once; `from: "photos"` adds the `fromPhoto` flag; text with no questions returns 422 and keeps no row
+  - an import draft with no answer: `PATCH .../status` to Ready returns 409 `answer_needed`, and mark-all-ready leaves it a draft and counts it in `needAnswer`
+  - saving a question clears `import_flags` and `dropped_options`
+  - `kind: "photos"` is refused on `POST /api/banks/{id}/sources` (photo text is only for imports)
+  - another user's import source returns 404
 
 ## 11. Database access in production
 

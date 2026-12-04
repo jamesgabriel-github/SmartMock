@@ -1,0 +1,32 @@
+Quiz No. 1. Basic Computer Concepts
+
+Test I. Multiple Choice
+1. What does CPU stand for?
+*a. Central Processing Unit
+b. Computer Personal Unit
+c. Central Program Utility
+d. Control Processing Unit
+
+2. Which device is used to type text?
+a. Monitor
+*b. Keyboard
+c. Printer
+d. Speaker
+
+B 3. Which of these is an input device?
+a. Monitor   b. Mouse   c. Printer   d. Speaker
+
+4. Which of these is an output device?
+a. Mouse   b. Scanner   * c. Printer   d. Microphone
+
+Test II. True or False
+True 1. A computer needs software to work.
+False 2. RAM keeps its data when the computer is turned off.
+__T__ 3. A byte has 8 bits.
+_____ 4. A monitor is an output device.
+
+Test III. Identification
+antivirus 1. A program that finds and removes viruses is called _____.
+Wi-Fi / WiFi 2. The wireless way to connect to a network is called _____.
+(keyboard) 3. You type text with a _____.
+6 4. How many sides does a hexagon have?

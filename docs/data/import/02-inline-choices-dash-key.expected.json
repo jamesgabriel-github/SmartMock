@@ -1,0 +1,88 @@
+{
+  "source": "02-inline-choices-dash-key.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "",
+      "format": "objective",
+      "prompt": "What is the closest planet to the Sun?",
+      "answer": "Mercury",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Venus",
+        "Earth",
+        "Mars"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "",
+      "format": "objective",
+      "prompt": "Which layer of the Earth is the thinnest?",
+      "answer": "Crust",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Mantle",
+        "Outer core",
+        "Inner core"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "",
+      "format": "objective",
+      "prompt": "What causes the seasons on Earth?",
+      "answer": "The tilt of the Earth's axis",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "The distance from the Sun",
+        "The Moon",
+        "Ocean currents"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 4,
+      "part": "",
+      "format": "objective",
+      "prompt": "What type of rock forms from cooled lava?",
+      "answer": "Igneous",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Sedimentary",
+        "Metamorphic",
+        "Limestone"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 4,
+    "withAnswers": 4,
+    "keyFound": true,
+    "keyEntries": 4,
+    "keyUnmatched": [],
+    "parts": 0,
+    "truncated": false
+  }
+}

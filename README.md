@@ -103,7 +103,7 @@ cd src/SmartMock.Web && npm run lint
 dotnet publish src/SmartMock.Api -c Release
 ```
 
-This also builds the React app into the API's `wwwroot`, so the published API serves the whole site. Hosting isn't chosen yet; it's part of Milestone 14.
+This also builds the React app into the API's `wwwroot`, so the published API serves the whole site. Hosting isn't chosen yet; it's part of Milestone 15.
 
 ## Project layout
 
@@ -125,7 +125,7 @@ docs/                           Planning docs, specs and the prototype
 | --- | --- |
 | [CLAUDE.md](CLAUDE.md) | The project rules: scope, stack, layout, commands, product rules and security rules. Claude Code reads it at the start of every conversation. |
 | [docs/README.md](docs/README.md) | Index of the docs, the release plan and the key decisions |
-| [docs/04-build-guide-claude-code.md](docs/04-build-guide-claude-code.md) | How to build version 1 with Claude Code in VS Code, in 14 milestones |
+| [docs/04-build-guide-claude-code.md](docs/04-build-guide-claude-code.md) | How to build version 1 with Claude Code in VS Code, in 15 milestones |
 | [docs/05-v1-screens-and-design.md](docs/05-v1-screens-and-design.md) | Every version 1 screen, the navigation, wording, colors, fonts and motion |
 | [docs/06-v1-api-and-data.md](docs/06-v1-api-and-data.md) | The database tables, API calls, grading rules, error messages, rate limits and required tests |
 | [docs/02-basic-mode-question-generator.md](docs/02-basic-mode-question-generator.md) | How the rule-based question generator works |

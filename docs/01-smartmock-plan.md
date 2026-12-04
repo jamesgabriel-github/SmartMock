@@ -14,13 +14,14 @@ The one design choice that makes the rest simple: every question is stored with 
 
 ## Question sources
 
-All three sources end in the same place: draft questions in a bank that the user reviews and edits before any test. Generated questions start as drafts and only become usable once the user accepts them, so bad AI output never reaches a test unseen.
+Every source ends in the same place: draft questions in a bank that the user reviews and edits before any test. Generated questions start as drafts and only become usable once the user accepts them, so bad AI output never reaches a test unseen.
 
 | Source | What the user does | What the system does | Main risk |
 | --- | --- | --- | --- |
 | Manual | Types the question, the answer, wrong options, optional explanation | Validates and saves | None; this is also the editor used for the other two |
 | Web page | Pastes a URL, picks how many questions and the difficulty | Fetches the page, strips menus and ads to the main text, sends it to the AI, saves drafts | Pages behind logins, paywalls or heavy JavaScript return little text; show the extracted text so the user can fix or paste it |
-| Text file | Uploads .txt, .md, .pdf or .docx | Extracts text, splits long files into chunks, generates per chunk, saves drafts | Scanned PDFs have no text (needs OCR, a later phase); very long files cost more to process |
+| Text file | Uploads .txt, .md, .pdf or .docx | Extracts text, splits long files into chunks, generates per chunk, saves drafts | Scanned PDFs have no text (Import a test can read them in the browser); very long files cost more to process |
+| Import a test (added 4 December 2026) | Types or pastes a test paper that already has questions, with or without an answer key, into one text box, or fills the box from a file (.txt, .md, .pdf, .docx) or photos, then checks the text | Turns files into text (photos and scanned PDFs with OCR in the browser); finds the numbered questions, choices and answer key in the checked text with rules (no AI); saves drafts | Messy photos and handwriting read badly; unusual layouts may need fixing in the text box. Details in `docs/07-import-a-test.md` |
 
 For both generated sources, keep the extracted text as the source record. Each generated question links back to the passage it came from, so the user can check it and the explanation can quote it.
 
@@ -100,6 +101,7 @@ Use React for the frontend and ASP.NET Core for the backend: a single-page React
 | Background jobs | Hangfire (keeps jobs in the same database, has a dashboard), or a hosted `BackgroundService` with a queue to start | Generation and essay grading run off the request |
 | Web page reading | `HttpClient` to fetch, SmartReader (a C# port of Mozilla's Readability) to pull the main text; Microsoft.Playwright later for JavaScript-heavy pages | Clean text in, better questions out |
 | File reading | Plain read for .txt/.md, PdfPig for PDF, the Open XML SDK (DocumentFormat.OpenXml) for .docx | All .NET libraries, no extra service |
+| Photo reading (OCR) | Tesseract.js (English and Tagalog) and pdf.js, in the browser, for Import a test | Free, and photos never leave the device |
 | Basic mode generator | Plain C# with `System.Text.RegularExpressions` (source-generated regex for speed) | No AI, no cost |
 | AI (Smart Mock) | Claude API through the official Anthropic C# SDK, Haiku 5.5 to start | Ask for structured JSON so questions save straight into tables |
 | Voice | Web Speech API in the browser first; a cloud speech service later | Free to start, no backend work |
@@ -135,6 +137,7 @@ Version 1 is everything you described except AI generation and essay. To keep fo
    - Preferences (decided 1 December 2026): each user picks the app language, English or Tagalog, on a Preferences page. It changes the interface only; questions, answers and bank names stay in the language they were written in
    - Create banks; draft, edit, delete questions by hand
    - Generate questions with basic mode (rules, no AI) from pasted text, a URL, and .txt, .md, .pdf, .docx uploads, as editable drafts
+   - Import a test paper (Gab, 4 December 2026): copy numbered questions, choices and the answer key from pasted text, a .txt, .md, .pdf or .docx file, photos or a scanned PDF, as editable drafts. Rules only; photos are read in the browser
    - Question types: multiple choice, identification, enumeration, true or false
    - Take a test by text or by voice, with count, shuffle and optional timer, in Practice mode or Exam mode
    - Voice: read questions aloud and take spoken answers with the browser's speech features
@@ -153,7 +156,7 @@ Version 1 is everything you described except AI generation and essay. To keep fo
    - Essay questions with editable rubrics: self-graded for everyone, AI-graded with per-criterion feedback for subscribers
 5. **Later (not yet decided)**
    - Mixed-mode tests
-   - Cloud speech, OCR for scanned PDFs and images, a review mode that repeats missed questions, progress charts beyond the 7-day chart, export to PDF or print, shared editing of one bank
+   - Cloud speech, AI reading of messy photos for Import a test (v2 Smart Mock Lite or v3 Smart Mock), a review mode that repeats missed questions, progress charts beyond the 7-day chart, export to PDF or print, shared editing of one bank
 
 Each phase is usable on its own, so you can stop after Phase 1 and still have a working app.
 

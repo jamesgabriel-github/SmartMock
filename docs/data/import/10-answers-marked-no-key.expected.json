@@ -1,0 +1,89 @@
+{
+  "source": "10-answers-marked-no-key.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "",
+      "format": "objective",
+      "prompt": "What does CPU stand for?",
+      "answer": "Central Processing Unit",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Computer Personal Unit",
+        "Central Program Utility",
+        "Control Processing Unit"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "marked",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "",
+      "format": "objective",
+      "prompt": "Which device is used to type text?",
+      "answer": "Keyboard",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Monitor",
+        "Printer",
+        "Speaker"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "",
+      "format": "objective",
+      "prompt": "Which of these is an output device?",
+      "answer": "",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Mouse",
+        "Scanner",
+        "Printer"
+      ],
+      "droppedOptions": [
+        "Microphone",
+        "Webcam"
+      ],
+      "items": [],
+      "language": "en",
+      "answerFrom": null,
+      "flags": [
+        "noAnswer"
+      ]
+    },
+    {
+      "number": 4,
+      "part": "",
+      "format": "objective",
+      "prompt": "A program that finds and removes viruses is called _____.",
+      "answer": "antivirus",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 4,
+    "withAnswers": 3,
+    "keyFound": false,
+    "keyEntries": 0,
+    "keyUnmatched": [],
+    "parts": 0,
+    "truncated": false
+  }
+}

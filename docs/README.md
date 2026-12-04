@@ -9,9 +9,10 @@ Final for the start of the build on 2 December 2026 (Manila time). **For buildin
 | `01-smartmock-plan.md` | [SmartMock plan](https://claude.ai/artifact/5d4AJFv6WsFRu3FNVXNPxz) | Overview, question sources, test modes, voice, tech stack, data model, release plan, AI cost |
 | `02-basic-mode-question-generator.md` | [Basic mode question generator](https://claude.ai/artifact/8eVie83Hsprt6Q2D4aAP5c) | The free, rule-based (no AI) generator: pipeline, detection rules, wrong options, scoring, Filipino and Taglish, worked example |
 | `03-smart-mock-question-generator.md` | [Smart Mock question generator](https://claude.ai/artifact/DV4ivGGwCQetYi9Cvp6DBo) | The AI generator: prompt, output format, checks, limits, free and paid plans, Cloudflare and Haiku details, payments, under-18 rules |
-| `04-build-guide-claude-code.md` | (this folder only) | How to build version 1 with Claude Code in VS Code: setup, then 14 milestones with a prompt to paste for each |
+| `04-build-guide-claude-code.md` | (this folder only) | How to build version 1 with Claude Code in VS Code: setup, then 15 milestones with a prompt to paste for each |
 | `05-v1-screens-and-design.md` | (this folder only) | Every version 1 screen and how to move between them, with the wording, colors, fonts, motion and phone layout from the prototype |
 | `06-v1-api-and-data.md` | (this folder only) | The version 1 database tables, API calls, grading and progress rules, error messages, rate limits and the tests to write |
+| `07-import-a-test.md` | (this folder only) | Import a test (added 4 December 2026): how SmartMock finds numbered questions, choices and the answer key in a test paper, and reads photos and scanned PDFs in the browser |
 | `prototypes/v1-ui/` | [SmartMock v1 prototype](https://claude.ai/artifact/PKswQkX2CPJ9SNcK3W3D5o) | The clickable prototype Gab chose, with its source. A reference for look and behavior, not app code. |
 | `../README.md` | (this folder only) | What SmartMock is, the stack, how to install and run it locally, and the folder layout |
 | `../CLAUDE.md` | (this folder only) | Project rules Claude Code reads at the start of every conversation: scope, stack, layout, commands, product and security rules |
@@ -22,11 +23,11 @@ The two flow diagrams in the live docs don't carry over to Markdown; each file h
 
 | Version | What ships |
 | --- | --- |
-| 1 | Basic mode (no AI) and voice. Questions by hand or generated from pasted text, a URL, or .txt, .md, .pdf, .docx files. Multiple choice, identification, enumeration, true or false. Tests by text or voice, in Practice mode or Exam mode. Birthdate at sign-up. A Preferences page with the app language: English or Tagalog. A day streak, a 7-day chart of questions answered, and an "in a row" counter in Practice mode. Sharing a bank by a short code so others can take a test from it or save a copy. Guests can take a test from a share code without an account (typing only, nothing saved). |
+| 1 | Basic mode (no AI) and voice. Questions by hand or generated from pasted text, a URL, or .txt, .md, .pdf, .docx files, or imported from an existing test paper (a file, photos or a scanned PDF, read without AI). Multiple choice, identification, enumeration, true or false. Tests by text or voice, in Practice mode or Exam mode. Birthdate at sign-up. A Preferences page with the app language: English or Tagalog. A day streak, a 7-day chart of questions answered, and an "in a row" counter in Practice mode. Sharing a bank by a short code so others can take a test from it or save a copy. Guests can take a test from a share code without an account (typing only, nothing saved). |
 | 2 | Smart Mock Lite (free): Cloudflare Workers AI, model gpt-oss-20b, up to 30 questions per user a day, switched off for everyone when Cloudflare's daily free allowance runs out, back at 8 AM Manila. |
 | 3 | Smart Mock (paid): Claude Haiku 5.5, ₱50 a month as a 30-day pass through PayMongo (GCash, Maya), up to 100 questions per user a day, Anthropic's safeguards for users under 18. |
 | 4 | Essay: self-graded for everyone, AI-graded for subscribers. |
-| Later | Not decided yet: mixed-mode tests, cloud speech, OCR, spaced repetition, export, shared editing of a bank. |
+| Later | Not decided yet: mixed-mode tests, cloud speech, AI reading of messy photos for Import a test, spaced repetition, export, shared editing of a bank. |
 
 ## Key decisions
 
@@ -63,7 +64,7 @@ None of these blocks building version 1.
 | What | When |
 | --- | --- |
 | Gab reviews the Tagalog wording in `tl.ts` | Before version 1 launches |
-| Choose a host | Milestone 14 of the build guide |
+| Choose a host | Milestone 15 of the build guide |
 | What the Philippine Data Privacy Act requires for users under 18 | Before version 1 launches |
 | gpt-oss-20b question quality and JSON reliability on the sample paragraphs | Before version 2 |
 | PayMongo checkout with a GCash Jr or minor Maya account | Before version 3 |

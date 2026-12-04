@@ -1,0 +1,204 @@
+{
+  "source": "11-answers-written-in.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "What does CPU stand for?",
+      "answer": "Central Processing Unit",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Computer Personal Unit",
+        "Central Program Utility",
+        "Control Processing Unit"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "marked",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "Which device is used to type text?",
+      "answer": "Keyboard",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Monitor",
+        "Printer",
+        "Speaker"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "marked",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "Which of these is an input device?",
+      "answer": "Mouse",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Monitor",
+        "Printer",
+        "Speaker"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 4,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "Which of these is an output device?",
+      "answer": "Printer",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Mouse",
+        "Scanner",
+        "Microphone"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "marked",
+      "flags": []
+    },
+    {
+      "number": 1,
+      "part": "Test II. True or False",
+      "format": "trueFalse",
+      "prompt": "A computer needs software to work.",
+      "answer": "True",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test II. True or False",
+      "format": "trueFalse",
+      "prompt": "RAM keeps its data when the computer is turned off.",
+      "answer": "False",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "Test II. True or False",
+      "format": "trueFalse",
+      "prompt": "A byte has 8 bits.",
+      "answer": "True",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 4,
+      "part": "Test II. True or False",
+      "format": "trueFalse",
+      "prompt": "A monitor is an output device.",
+      "answer": "",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": null,
+      "flags": [
+        "noAnswer"
+      ]
+    },
+    {
+      "number": 1,
+      "part": "Test III. Identification",
+      "format": "objective",
+      "prompt": "A program that finds and removes viruses is called _____.",
+      "answer": "antivirus",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test III. Identification",
+      "format": "objective",
+      "prompt": "The wireless way to connect to a network is called _____.",
+      "answer": "Wi-Fi",
+      "acceptedAnswers": [
+        "WiFi"
+      ],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "Test III. Identification",
+      "format": "objective",
+      "prompt": "You type text with a _____.",
+      "answer": "keyboard",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 4,
+      "part": "Test III. Identification",
+      "format": "objective",
+      "prompt": "How many sides does a hexagon have?",
+      "answer": "6",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 12,
+    "withAnswers": 11,
+    "keyFound": false,
+    "keyEntries": 0,
+    "keyUnmatched": [],
+    "parts": 3,
+    "truncated": false
+  }
+}

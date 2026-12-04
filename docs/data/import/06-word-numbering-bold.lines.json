@@ -1,0 +1,176 @@
+[
+ {
+  "text": "HEALTH 7 - QUIZ",
+  "bold": true,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "Test I. Multiple Choice",
+  "bold": true,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "Directions: Choose the letter of the correct answer.",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "1. Which nutrient is the body's main source of energy?",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "a. Protein",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "b. Carbohydrates",
+  "bold": true,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "c. Vitamins",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "d. Water",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "2. How many hours of sleep do teenagers need each night?",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "a. 4 to 5",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "b. 6 to 7",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "c. 8 to 10",
+  "bold": false,
+  "underline": true,
+  "highlight": false
+ },
+ {
+  "text": "d. 12 to 14",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "3. Which of these is a communicable disease?",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "a. Diabetes",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "b. Asthma",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "c. Influenza",
+  "bold": false,
+  "underline": false,
+  "highlight": true
+ },
+ {
+  "text": "d. Cancer",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "4. Which food group should fill half your plate?",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "a. Fruits and vegetables",
+  "bold": true,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "b. Rice and bread",
+  "bold": true,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "c. Meat",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "d. Sweets",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "Test II. Identification",
+  "bold": true,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "Directions: Write the correct term on the blank.",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "1. The organ that pumps blood through the body is the _____.",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "Answer: heart",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "2. Washing your hands removes _____ that cause disease.",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ },
+ {
+  "text": "Answer: germs",
+  "bold": false,
+  "underline": false,
+  "highlight": false
+ }
+]

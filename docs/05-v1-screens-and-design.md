@@ -111,7 +111,7 @@ Charts are plain elements, not a chart library: the 7-day bars are `div`s, the s
 | `/login`, `/signup` | Log in and sign up (5.1): on desktop the page with the form on that tab; on phones the start page with the panel open on that tab. `?next=<path>` comes back to that page after logging in. | Signed out. Signed-in users go to `/` (or `next`). |
 | `/` | Home | Signed in. Signed out goes to `/login`; on phones a plain visit like this, and Log out, show the start page with the panel closed (Gab, 2 December 2026). |
 | `/banks` | Question banks | Signed in |
-| `/banks/:bankId` | Bank page. `?tab=generate` opens Generate drafts; `?filter=draft` or `ready` sets the filter. | Owner only (others get the not-found page) |
+| `/banks/:bankId` | Bank page. `?tab=generate` opens Generate drafts and `?tab=import` opens Import a test; `?filter=draft` or `ready` sets the filter. | Owner only (others get the not-found page) |
 | `/test/new?bankId=` | Test setup | Signed in |
 | `/test/:attemptId` | Taking a test | The attempt's owner, while it's unfinished |
 | `/results` | Results (history) | Signed in |
@@ -281,19 +281,19 @@ API: `GET /api/banks`, `POST /api/banks`, `PATCH /api/banks/{id}`, `DELETE /api/
 - **Band in the bank's hue:** eyebrow "Question bank", the name, and "{n} ready · {n} drafts". On the right:
   - **Share** (reads "Shared" when sharing is on, outlined in accent while the panel is open) toggles the Share panel (5.7) under the band.
   - **Take a test** (ink) opens setup for this bank. It is disabled with no Ready questions.
-- **Tabs:** Questions and Generate drafts.
+- **Tabs:** Questions, Generate drafts and Import a test. On phones the three tabs share the row equally, with the labels "Questions", "Generate" and "Import" below 400px.
 
 **Questions tab:**
 
 - **Toolbar:**
   - A filter: All, Drafts and Ready, each with its count.
-  - **Mark all drafts ready**, shown only when there are drafts. It shows "{n} drafts marked Ready".
+  - **Mark all drafts ready**, shown only when there are drafts. It shows "{n} drafts marked Ready". Drafts with no answer (from an import) stay drafts, and the toast adds "{n} still need an answer."
   - **Write a question** (primary), which opens the editor (5.5) at the top of the list. Saving the new question while the Drafts filter is on switches to All, because a hand-written question is Ready (Gab, 2 December 2026).
 - **Question cards**, newest first. Drafts have a warning-colored edge.
-  - Pills: status (Draft or Ready), format ("Objective · MC or ID", "Objective · ID only", "Enumeration", "True or false"), origin ("Generated · {rule} · {score}" or "Written by hand") and, when flagged, "Check this explanation" in red.
+  - Pills: status (Draft or Ready), format ("Objective · MC or ID", "Objective · ID only", "Enumeration", "True or false"), origin ("Generated · {rule} · {score}", "Imported · {source label}" or "Written by hand") and, when flagged, "Check this explanation" in red. Imported questions also show their import flags as warning pills (`docs/07` section 3.5, such as "Add the answer") until the question is saved in the editor.
   - The question, "Answer {answer}" with "· also accepts {alternates}", "Wrong options {a} · {b} · {c}" for objective questions, and the source excerpt.
-  - Actions: **Mark ready** (drafts) or **Back to draft** (ready ones), **Edit** (the card turns into the editor in place), and **Delete** with the inline confirm "Delete this question?".
-- **Empty:** "No questions yet. Write one, or open Generate drafts to make them from your notes." With a filter that matches nothing: "Nothing in this filter."
+  - Actions: **Mark ready** (drafts; disabled with the hint "Add the answer first" when the answer is empty) or **Back to draft** (ready ones), **Edit** (the card turns into the editor in place), and **Delete** with the inline confirm "Delete this question?".
+- **Empty:** "No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have." With a filter that matches nothing: "Nothing in this filter."
 - **Toasts:** "Question added", "Question saved", "Question deleted".
 
 Rule labels for the origin pill: Definition, Key term, "Called", Also known as, List, Date, Who, Year, Number, True or false, Acronym, Name, Person, Title. Show the score with 2 decimals.
@@ -302,7 +302,7 @@ API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{i
 
 ### 5.5 Question editor (inline card)
 
-- **Heading:** "New question" or "Edit question". For generated questions it adds "· generated, every field is editable".
+- **Heading:** "New question" or "Edit question". For generated questions it adds "· generated, every field is editable", and for imported ones "· imported, every field is editable".
 - **Format:** Objective, Enumeration or True or false.
 - **Question** (or **Statement** for true or false). For objective questions the hint is "Use _____ for a fill-in-the-blank."
 - **Objective:**
@@ -313,7 +313,8 @@ API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{i
 - **True or false:** a True or False choice.
 - **Explanation (optional)**, with the hint "Shown after the question in Practice mode and on the results page."
 - **Warning box:** "The answer changed. Check this explanation still fits; editing it clears the warning." It shows when the answer or items changed and the explanation hasn't been edited, or when the question is already flagged.
-- **Source:** the excerpt, read-only, for generated questions.
+- **Import flags:** for an imported question with flags, a warning box lists them in words (for example "No answer was found. Add the correct answer." or "Had 5 choices. Kept 3 wrong options; the others were {x} · {y}."). Saving the question clears them.
+- **Source:** the excerpt, read-only, for generated and imported questions. For imported ones it's the original item as it appeared in the paper.
 - **Errors**, checked on the client and again on the server: "Write the question.", "Keep the question under 1,000 characters.", "Write the correct answer.", "Add at least 2 items.", "Pick True or False.", "A wrong option matches the answer."
   - A wrong option matches the answer when the two are the same apart from capitals, accents and extra spaces. Symbols count, so "-5" is a fine wrong option for "5", and "C++" for "C" (Gab, 2026-12-02).
 - **Save question** and **Cancel**.
@@ -385,6 +386,97 @@ A counter shows "{n} became questions · {n} skipped", and a legend explains the
 **Not in the prototype, kept from the plan:** for a web page or file, a "See the text SmartMock read" toggle shows the extracted text, with "Edit and generate again", which copies it into Paste text. This is how a user fixes a page that came out messy.
 
 API: `POST /api/banks/{id}/sources`, `GET /api/sources/{id}`, `POST /api/sources/{id}/drafts`.
+
+### 5.6a Import a test (tab on the bank page)
+
+Added by Gab on 4 December 2026. How the parser works is in `docs/07-import-a-test.md`; the endpoints are in `docs/06` section 5.3a.
+
+**In the prototype** (artifact version 25 and the local copy in `docs/prototypes/v1-ui/`, 4 December 2026: open a bank, then **Import a test**). Everything for this tab is in `app.jsx` and `style.css` there. Search for these names; line numbers move.
+
+| Part | In `app.jsx` | In `style.css` |
+| --- | --- | --- |
+| The tab: intro, box header with the upload button, the box and its drop overlay, the answer hint, the fill note with **Undo**, **Find questions**, and the result (key line, part groups, question cards, skipped items) | `function Importer` | `.box-head`, `.fill-label`, `.box-wrap`, `.box-drop`, `.box-help`, `.fill-note`, `.keyline`, `.part-head`, `.inum`, `.warn-strong`, and the shared `.gen-input`, `.gen-result`, `.gen-summary`, `.qcard`, `.skipped` |
+| The upload popup: drop zone, file row and preview, page strip, photo grid, scan warning, reading progress, buttons | `function UploadDialog`, with `UploadIco`, `DOC_KIND`, `fmtSize`, `isDocName` and `isPhotoFile` above it | `.up-dialog`, `.up-card`, `.drop-zone`, `.drop-ico`, `.drop-hint`, `.file-row`, `.file-badge`, `.file-meta`, `.file-name`, `.page-strip`, `.doc-page`, `.photo-grid`, `.photo-card`, `.photo-frame`, `.photo-num`, `.photo-actions`, `.privacy-note`, `.ocr-progress`, `.up-actions`, then the `@media (max-width:720px)` block after them for the phone sheet. The grab handle, title and close button reuse `.dlg-grab`, `.dlg-head`, `.dlg-title` and `.dlg-x` from the login sheet. |
+| Wording of the flags, skip reasons and answer sources | `IMPORT_FLAG_PILL`, `IMPORT_FLAG_TEXT`, `IMPORT_SKIP`, `ANSWER_FROM` | |
+| Limits | `IMPORT_LIMITS`, `CONFIG.uploadTypes`, `CONFIG.maxUploadMb` | |
+| The rules, in JavaScript | `IMPORT_RULES`, `parseTestPaper`, `splitChoices`, `readKey`, `entriesOf`, `TF_VALUE`, `partTypeOf` | |
+| Bank page and editor | In `function BankView`: the Import tab and its New badge, `hasAnswer`, the import flag pills, Mark ready disabled with "Add the answer first", and Mark all drafts ready skipping drafts without an answer. In `function QuestionEditor`: the "imported" heading, the flags warning box, and saving clearing `importFlags` and `droppedOptions`. | `.tab-short`, `.new-dot` |
+
+Take the layout, wording, states and styles from these, split into real components (for example `ImportTab`, `UploadDialog`, `FilePreview`, `PhotoGrid`, `ImportResultList`). Don't take:
+
+- the rules: the real parser runs on the server in C# (`docs/07`), and the tab only sends the text
+- the limits as constants: they come from `importLimits` in `GET /api/me`
+- what the prototype fakes (section 10)
+
+**The idea (Gab, 4 December 2026):** the tab is one big text box. The user types or pastes the test into it, or fills it from a file or photos. Whatever the source, the text lands in the box, the user checks and fixes it there, and then presses **Find questions**.
+
+**Input, top to bottom:**
+
+- **Intro line:** "Already have a test paper? Put its questions in the box, with the answers marked if you have them. SmartMock copies the numbered questions, the choices and the answers into this bank as drafts."
+- **Fill note** (only after the box was filled from a file or photos), just above the box:
+  - From a file: "Copied from {file name}. Check the text, then find the questions." For a .docx or PDF with marked answers, the middle sentence is "Answers that were bold, underlined or highlighted start with *."
+  - From photos or a scanned PDF, in the warning color: "Read from {n} photos. Photos can be misread: check the question numbers, the letters of the choices and the answer key."
+  - **Undo**, when the new text replaced text the user had in the box. It puts the old text back, once.
+- **Box header:** the label "Test questions" on the left and, on the right, a small button with an upload icon, **Upload a file or photos**, which opens the upload popup (below).
+- **The box:** a monospace text area about 12 rows tall. Its placeholder shows a tiny example:
+  "Type or paste the test here, or drop a file or photos on this box. For example: / 1. What is the largest planet? / a. Earth / *b. Jupiter / c. Mars / True 2. The Sun is a star. / cell 3. The basic unit of life is the _____." (one line each, with a blank line before "True 2.").
+  - **Under the box**, a hint (Gab, 4 December 2026), with the examples in code style: "**Marking the answers:** put `*` before the right choice, like `*b.` For true or false and identification, write the answer before the number, like `True 2.` or `cell 3.` An answer key at the bottom works too." Answers written next to their questions are easier to check than a key at the bottom of a long test.
+  - **Dropping files on the box:** while files are dragged over it, the box gets an accent outline and a dashed overlay reading "Drop to upload" with the upload icon. Dropping opens the upload popup with those files already added. Dragged text (not files) is left to the browser as usual.
+  - When it's filled, the cursor goes to the top of the box and the page scrolls to it.
+  - Typing into a box filled from a file or photos keeps that source's label. Emptying the box resets it to typed text.
+  - The box holds at most `Generation:MaxTextChars` characters. When a file's text was cut, the fill note adds "The file was long, so only the first part is in the box."
+- "Only import tests you're allowed to use."
+- **Find questions** (primary, big). After a result, editing the box changes it to **Find questions again**.
+
+**Upload popup** (Gab, 4 December 2026):
+
+- **The popup:** a native `<dialog>` opened with `showModal()`. On desktop it's a centered card up to 600px wide; on phones (720px and below) it's a bottom sheet with a grab handle, like the login sheet in 5.1. Title "Upload a file or photos" with a round close button. Escape, the close button, **Cancel** and a tap outside close it without changing the box, except while photos or pages are being read. Focus goes to the title when it opens and back to the button when it closes.
+- **Empty:** a large drop zone with a dashed border, the upload icon in a circle, "Drag a file or photos here", "or", and **Choose files**. The whole zone is a button that opens the file picker. Under it: "One .txt, .md, .pdf or .docx file up to 10 MB, or up to 10 photos of printed pages (JPG, PNG, WebP)."
+  - The file input has `multiple` and `accept=".txt,.md,.pdf,.docx,image/jpeg,image/png,image/webp"`, so phones offer the camera, the gallery and files.
+  - Files can be dropped anywhere on the popup. While dragging, the zone turns the accent color and reads "Drop to add".
+- **What can be added:** one document, or up to 10 photos. Adding a document replaces photos, and adding photos replaces a document. Errors, under the preview:
+  - "Add one file, or photos, not both at once."
+  - "Add one file at a time."
+  - "SmartMock reads .txt, .md, .pdf, .docx files and JPG, PNG or WebP photos. {file name} isn't one of them."
+  - "{file name} is {size}. The limit is 10 MB." and "… The limit is 10 MB per photo."
+  - "Use up to 10 photos at a time."
+- **Preview of a document:** a file row with a colored type badge (PDF red, DOCX blue, TXT and MD grey), the file name (cut with "…" when long), "{type} · {size}" (plus "· {n} pages" for a PDF), and **Change** and **Remove**. Under it:
+  - **.txt and .md:** read in the browser, and their text shown in a white, page-like box (the first 40 lines; it scrolls).
+  - **.docx:** sent to `POST /api/imports/file-text` as soon as it's added, with "Reading {file name}…" under the file row. The text that comes back is shown the same way, so the user sees exactly what will go in the box, `*` marks included.
+  - **PDF:** pdf.js (already loaded for scans) renders thumbnails of the first 10 pages in a row that scrolls sideways, each with its page number. It also checks whether any page has text:
+    - **Text PDF:** sent to `file-text` at once, like a .docx. Under the pages: "The text of these pages goes into the box, where you can check it."
+    - **Scanned PDF** (no page has text): nothing is uploaded. A warning box reads "This PDF is a scan, so it has no text to copy. SmartMock can read its pages on this device instead (up to 10 pages)."
+- **Preview of photos:** numbered thumbnails, each with **Rotate**, **Move up**, **Move down** and **Remove**, plus **+ Add more**. Under them: "One page per photo, in order. Flat, bright and straight works best. Handwriting can't be read."
+- **Privacy line**, with photos or a scan, in the success color: "Photos and scanned pages are read on this device and never uploaded."
+- **Buttons**, at the bottom right (full width side by side on phones): **Cancel** and the primary button:
+  - **Add to the box** for a document, disabled while it's empty or being read
+  - **Read {n} photos** for photos, or **Read {n} pages** for a scanned PDF
+- **Reading photos or pages** happens in the popup: the first time the reader downloads (a few MB, cached after that), with "Getting the reader ready…", then "Reading photo {n} of {total}…" (or "page") with a progress bar and **Cancel**, which stops reading and keeps the photos.
+- **When it's added**, the popup closes, the text goes into the box, and the fill note shows above it. If `file-text` still answers `no_text_found` for a PDF, the popup shows the scan warning and **Read {n} pages**.
+
+**While finding questions:** the button reads "Working…" and the line beside it "Finding questions…". It's one request, with no polling and no sentence scan.
+
+**Errors:**
+
+- Under Find questions: "Type or paste the test questions first, or upload a file or photos." (under 10 words), and server failures by code, such as `no_questions_found`.
+- In the popup: the messages listed under "What can be added", server failures such as `file_unreadable`, and:
+  - "The photo reader couldn't start. Check your connection and try again."
+  - "We couldn't read any text in these photos. Try brighter, straighter photos."
+
+**Result:**
+
+- **Stale note:** when the box changed after the questions were found, a warning line above the result reads "The text changed since these were found. Press Find questions again to update them."
+- **Summary:** "{n} questions found · {n} with answers · {source label}", and **Save {n} as drafts** (disabled at 0). The label is "Typed or pasted text", the file name, "{n} photos" or "{file name} (scanned)".
+- **Answer key line:** "Answer key found: {n} answers matched." or "No answer key found. Questions without an answer are saved as drafts marked Add the answer." When some key entries matched nothing: "{n} answers in the key didn't match a question: {numbers}."
+- **One card per question**, each with a checkbox that starts ticked, grouped under its part name when the paper has parts. A card shows:
+  - "#{number}", the format pill, and the import flags as warning pills (`docs/07` section 3.5)
+  - the question
+  - "Answer {answer} · from the answer key" (or "· marked with * in the text", "· written with the question"), or "No answer yet" in the warning color
+  - "Wrong options {a} · {b} · {c}" for objective questions, "Items {a} · {b}" for enumeration
+- **Skipped items:** the count, and each with its number and reason, using the labels in `docs/07` section 3.6.
+- **Fix the text and find again** (ghost button) scrolls back up to the box.
+- Saving switches to the Questions tab with the Drafts filter and shows "{n} drafts added. Review them, then mark them Ready."
+
 
 ### 5.7 Share panel (on the bank page)
 
@@ -637,6 +729,7 @@ API: `GET /api/me/preferences`, `PUT /api/me/preferences`.
 | Count-up | Results ring and percent | 0.9s, ease-out |
 | Confetti | Results at or above the pass mark, just finished | about 2.6s |
 | Sentence scan | Generate drafts | at most 4s |
+| Reading progress bar | Import a test, while photos or pages are read | follows the real progress |
 
 Under `prefers-reduced-motion: reduce`, turn off every animation and transition, show check marks fully drawn, skip the count-up, the confetti and the scan replay, and stop the demo cards.
 
@@ -685,5 +778,11 @@ Under `prefers-reduced-motion: reduce`, turn off every animation and transition,
 - The demo code hint ("Try the demo code K7QX-4M2P"), the sample text chips (Biology, Philippine history, Databases), and the example past results.
 - The demo login filled in on the Log in tab, accepting any email and password, `localStorage` for app data, keeping only 30 results, client-side grading, the in-browser mini generator, and fake downloads.
 - The `smartmock.app` host in the copied link: use the real site's host from config (`App:PublicBaseUrl`).
+- **Import a test** (5.6a):
+  - the "Try a sample" chips and `IMPORT_SAMPLES`
+  - the simulated reading: any .docx gives the Word sample, any .pdf the science sample, and any photo or scanned page the photo sample, after timed progress
+  - the drawn pages and photos (`SAMPLE_PAGE`, `SAMPLE_PHOTO`); the real popup shows pdf.js thumbnails and the user's own photos
+  - "Prototype: a sample … stands in for your file." in the popup, and "(In this prototype …)" at the end of the photo fill note
+  - finding questions in the browser with `parseTestPaper`: the real tab calls `POST /api/banks/{id}/imports`
 
 Keep `localStorage` only for the signed-out language switch.

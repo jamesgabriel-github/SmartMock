@@ -24,6 +24,7 @@
   <!-- The data files in docs are the tests' expected values. -->
   <ItemGroup>
     <None Include="..\..\docs\data\basic-mode\*.json" Link="docs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\data\import\*" Link="import\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,100 @@
+{
+  "source": "05-filipino.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "I. MARAMIHANG PAGPIPILIAN",
+      "format": "objective",
+      "prompt": "Sino ang sumulat ng Noli Me Tangere?",
+      "answer": "Jose Rizal",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Andres Bonifacio",
+        "Emilio Aguinaldo",
+        "Apolinario Mabini"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "fil",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "I. MARAMIHANG PAGPIPILIAN",
+      "format": "objective",
+      "prompt": "Saang lungsod idineklara ang kalayaan ng Pilipinas noong 1898?",
+      "answer": "Kawit",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Maynila",
+        "Malolos",
+        "Cebu"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "fil",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "I. MARAMIHANG PAGPIPILIAN",
+      "format": "objective",
+      "prompt": "Ano ang tawag sa samahang itinatag ni Andres Bonifacio?",
+      "answer": "Katipunan",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "La Liga Filipina",
+        "Propaganda",
+        "Wala sa nabanggit"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "fil",
+      "answerFrom": "key",
+      "flags": [
+        "refersToChoices"
+      ]
+    },
+    {
+      "number": 1,
+      "part": "II. TAMA O MALI",
+      "format": "trueFalse",
+      "prompt": "Si Lapu-Lapu ay isang pinuno sa Mactan.",
+      "answer": "True",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "fil",
+      "answerFrom": "key",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "II. TAMA O MALI",
+      "format": "trueFalse",
+      "prompt": "Ang Pilipinas ay may 7 rehiyon lamang.",
+      "answer": "False",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "fil",
+      "answerFrom": "key",
+      "flags": []
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 5,
+    "withAnswers": 5,
+    "keyFound": true,
+    "keyEntries": 5,
+    "keyUnmatched": [],
+    "parts": 2,
+    "truncated": false
+  }
+}

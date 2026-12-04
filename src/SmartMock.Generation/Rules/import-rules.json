@@ -1,0 +1,84 @@
+{
+  "version": 1,
+
+  "limits": {
+    "maxPromptChars": 1000,
+    "maxAnswerBeforeWords": 6,
+    "maxKeyAnswerWords": 3,
+    "minKeyPairs": 3,
+    "minKeyShare": 0.8,
+    "maxHeaderWords": 12,
+    "maxRomanTitleWords": 8,
+    "minUnspacedAlternateChars": 3
+  },
+
+  "partWords": ["test", "part", "pagsusulit", "bahagi", "section"],
+
+  "directionsWords": ["directions", "direction", "instructions", "instruction", "panuto", "direksyon"],
+
+  "keyHeadings": ["answer key", "answers", "key to correction", "key", "susi sa pagwawasto", "mga sagot", "sagot"],
+
+  "answerLineWords": ["correct answer", "answer", "ans", "sagot"],
+
+  "notAnswerBefore": [
+    "no", "number", "#", "quiz", "test", "exam", "lesson", "chapter", "unit", "module", "week", "grade", "part", "set", "item", "page",
+    "blg", "bilang", "aralin", "yunit", "linggo", "baitang", "pagsusulit", "bahagi"
+  ],
+
+  "partTypes": {
+    "matching": {
+      "en": ["matching", "match column", "column a", "column b"],
+      "fil": ["pagtambalin", "hanay a", "hanay b"],
+      "titles": ["matching", "matching type", "pagtambalin"]
+    },
+    "essay": {
+      "en": ["essay", "explain", "discuss", "in your own words"],
+      "fil": ["sanaysay", "ipaliwanag"],
+      "titles": ["essay", "sanaysay"]
+    },
+    "trueFalse": {
+      "en": ["true or false", "true if", "false if"],
+      "fil": ["tama o mali", "tama kung", "mali kung"],
+      "titles": ["true or false", "tama o mali"]
+    },
+    "enumeration": {
+      "en": ["enumerate", "enumeration", "list down", "give the"],
+      "fil": ["isa-isahin", "magbigay ng", "pag-iisa-isa"],
+      "titles": ["enumeration", "pag-iisa-isa"]
+    },
+    "identification": {
+      "en": ["identification", "identify", "fill in the blank", "fill in the blanks", "supply", "write the correct term"],
+      "fil": ["tukuyin", "punan", "isulat ang tamang sagot", "pagtukoy", "pagtutukoy"],
+      "titles": ["identification", "fill in the blank", "fill in the blanks", "pagtukoy", "pagtutukoy"]
+    },
+    "multipleChoice": {
+      "en": ["multiple choice", "choose", "letter of the correct answer", "letter of the correct", "encircle", "shade"],
+      "fil": ["piliin", "bilugan", "titik ng tamang sagot", "titik ng tamang", "maramihang pagpipilian"],
+      "titles": ["multiple choice", "maramihang pagpipilian"]
+    }
+  },
+
+  "titleSuffixes": ["type", "questions", "items"],
+
+  "trueWords": { "en": ["true"], "fil": ["tama"] },
+  "falseWords": { "en": ["false"], "fil": ["mali"] },
+  "trueMarks": ["t", "✓"],
+  "falseMarks": ["f", "✗"],
+
+  "alternateWords": ["or"],
+
+  "markedSuffixes": ["(correct)", "✓"],
+
+  "refersToChoices": {
+    "en": [
+      "all of the above", "none of the above", "all of these", "none of these",
+      "both a and b", "both a and c", "both b and c", "a and b only", "a and c only", "b and c only"
+    ],
+    "fil": ["lahat ng nabanggit", "wala sa nabanggit", "lahat ng ito", "wala sa mga ito"]
+  },
+
+  "pictureWords": {
+    "en": ["figure", "picture", "diagram", "graph", "map", "table", "illustration"],
+    "fil": ["larawan"]
+  }
+}

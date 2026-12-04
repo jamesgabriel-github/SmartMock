@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Text;
+using SmartMock.Generation.Text;
 
 namespace SmartMock.Api.Questions;
 
@@ -8,27 +7,5 @@ namespace SmartMock.Api.Questions;
 /// what was written in the editor, not for grading a test.</summary>
 public static class AnswerText
 {
-    public static bool Same(string first, string second) => Fold(first) == Fold(second);
-
-    private static string Fold(string text)
-    {
-        var folded = new StringBuilder(text.Length);
-        var space = false;
-        foreach (var character in text.Normalize(NormalizationForm.FormD))
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark) continue;
-
-            if (char.IsWhiteSpace(character))
-            {
-                space = folded.Length > 0;
-                continue;
-            }
-
-            if (space) folded.Append(' ');
-            space = false;
-            folded.Append(char.ToLowerInvariant(character));
-        }
-
-        return folded.ToString();
-    }
+    public static bool Same(string first, string second) => AnswerFold.Fold(first) == AnswerFold.Fold(second);
 }

@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Rules\basic-mode-rules.json" LogicalName="basic-mode-rules.json" />
+    <EmbeddedResource Include="Rules\import-rules.json" LogicalName="import-rules.json" />
   </ItemGroup>
 
 </Project>

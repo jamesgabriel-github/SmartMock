@@ -1,0 +1,120 @@
+{
+  "source": "06-word-numbering-bold.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "Which nutrient is the body's main source of energy?",
+      "answer": "Carbohydrates",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Protein",
+        "Vitamins",
+        "Water"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "marked",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "How many hours of sleep do teenagers need each night?",
+      "answer": "8 to 10",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "4 to 5",
+        "6 to 7",
+        "12 to 14"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "marked",
+      "flags": []
+    },
+    {
+      "number": 3,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "Which of these is a communicable disease?",
+      "answer": "Influenza",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Diabetes",
+        "Asthma",
+        "Cancer"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "marked",
+      "flags": []
+    },
+    {
+      "number": 4,
+      "part": "Test I. Multiple Choice",
+      "format": "objective",
+      "prompt": "Which food group should fill half your plate?",
+      "answer": "",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Fruits and vegetables",
+        "Rice and bread",
+        "Meat"
+      ],
+      "droppedOptions": [
+        "Sweets"
+      ],
+      "items": [],
+      "language": "en",
+      "answerFrom": null,
+      "flags": [
+        "noAnswer"
+      ]
+    },
+    {
+      "number": 1,
+      "part": "Test II. Identification",
+      "format": "objective",
+      "prompt": "The organ that pumps blood through the body is the _____.",
+      "answer": "heart",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    },
+    {
+      "number": 2,
+      "part": "Test II. Identification",
+      "format": "objective",
+      "prompt": "Washing your hands removes _____ that cause disease.",
+      "answer": "germs",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "inline",
+      "flags": []
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 6,
+    "withAnswers": 5,
+    "keyFound": false,
+    "keyEntries": 0,
+    "keyUnmatched": [],
+    "parts": 2,
+    "truncated": false
+  }
+}

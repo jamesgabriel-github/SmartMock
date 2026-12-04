@@ -1,0 +1,96 @@
+{
+  "source": "09-ocr-misreads.txt",
+  "fromPhoto": true,
+  "questions": [
+    {
+      "number": 1,
+      "part": "",
+      "format": "objective",
+      "prompt": "What is 3/4 written as a decimal?",
+      "answer": "0.75",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "0.34",
+        "0.43",
+        "7.5"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "fromPhoto"
+      ]
+    },
+    {
+      "number": 2,
+      "part": "",
+      "format": "objective",
+      "prompt": "What is the place value of 5 in 2.153?",
+      "answer": "hundredths",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "tenths",
+        "thousandths",
+        "0nes"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "fromPhoto"
+      ]
+    },
+    {
+      "number": 3,
+      "part": "",
+      "format": "objective",
+      "prompt": "How many sides does a hexagon have?",
+      "answer": "6",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "5",
+        "7",
+        "8"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "fromPhoto"
+      ]
+    },
+    {
+      "number": 4,
+      "part": "",
+      "format": "objective",
+      "prompt": "Which is the largest?",
+      "answer": "0.66",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "0.6",
+        "0.06",
+        "0.606"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "fromPhoto"
+      ]
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 4,
+    "withAnswers": 4,
+    "keyFound": true,
+    "keyEntries": 4,
+    "keyUnmatched": [],
+    "parts": 0,
+    "truncated": false
+  }
+}

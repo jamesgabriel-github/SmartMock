@@ -1,0 +1,119 @@
+{
+  "source": "07-tricky-choices.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "",
+      "format": "objective",
+      "prompt": "Which of the following are living things?",
+      "answer": "All of the above",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Bacteria",
+        "Mushrooms",
+        "Trees"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "refersToChoices"
+      ]
+    },
+    {
+      "number": 2,
+      "part": "",
+      "format": "objective",
+      "prompt": "Which planet is known as the Red Planet?",
+      "answer": "Mars",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Venus",
+        "Jupiter",
+        "Saturn"
+      ],
+      "droppedOptions": [
+        "Mercury"
+      ],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "extraWrongOptions"
+      ]
+    },
+    {
+      "number": 3,
+      "part": "",
+      "format": "objective",
+      "prompt": "Which blood cells fight infection?",
+      "answer": "",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Red blood cells",
+        "White blood cells",
+        "Platelets"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": null,
+      "flags": [
+        "noAnswer",
+        "answerNotInChoices"
+      ]
+    },
+    {
+      "number": 4,
+      "part": "",
+      "format": "objective",
+      "prompt": "Look at the figure below. Which organ is labeled B?",
+      "answer": "Heart",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Lungs",
+        "Liver",
+        "Stomach"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "mentionsPicture"
+      ]
+    },
+    {
+      "number": 5,
+      "part": "",
+      "format": "objective",
+      "prompt": "What is the largest organ of the human body?",
+      "answer": "Skin",
+      "acceptedAnswers": [],
+      "wrongOptions": [
+        "Liver",
+        "Heart",
+        "Brain"
+      ],
+      "droppedOptions": [],
+      "items": [],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": [
+        "keyConflict"
+      ]
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "found": 5,
+    "withAnswers": 4,
+    "keyFound": true,
+    "keyEntries": 5,
+    "keyUnmatched": [],
+    "parts": 0,
+    "truncated": false
+  }
+}

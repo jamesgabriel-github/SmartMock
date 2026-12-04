@@ -1,0 +1,55 @@
+{
+  "source": "08-matching-essay-enumeration.txt",
+  "fromPhoto": false,
+  "questions": [
+    {
+      "number": 1,
+      "part": "Test I. Enumeration",
+      "format": "enumeration",
+      "prompt": "Give the three main island groups of the Philippines.",
+      "answer": "Luzon; Visayas; Mindanao",
+      "acceptedAnswers": [],
+      "wrongOptions": [],
+      "droppedOptions": [],
+      "items": [
+        "Luzon",
+        "Visayas",
+        "Mindanao"
+      ],
+      "language": "en",
+      "answerFrom": "key",
+      "flags": []
+    }
+  ],
+  "skipped": [
+    {
+      "number": 2,
+      "part": "Test I. Enumeration",
+      "reason": "enumerationTooFew"
+    },
+    {
+      "number": 1,
+      "part": "Test II. Matching Type",
+      "reason": "matching"
+    },
+    {
+      "number": 2,
+      "part": "Test II. Matching Type",
+      "reason": "matching"
+    },
+    {
+      "number": 1,
+      "part": "Test III. Essay",
+      "reason": "essay"
+    }
+  ],
+  "stats": {
+    "found": 1,
+    "withAnswers": 1,
+    "keyFound": true,
+    "keyEntries": 4,
+    "keyUnmatched": [],
+    "parts": 3,
+    "truncated": false
+  }
+}

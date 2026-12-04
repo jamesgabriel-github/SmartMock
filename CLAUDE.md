@@ -88,7 +88,7 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Jobs/                         Jobs Hangfire runs by the clock: the daily clean-up, at 03:00 Manila
   Auth/, Config/, Errors/       Sign-in helpers, options classes and rate limits, and error codes with problem details
 src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator), the test paper parser (Import/) and text cleaning; pure C#, no web or database code
-  Rules/                        basic-mode-rules.json (keep it the same as the copy in docs/data) and its class
+  Rules/                        basic-mode-rules.json (keep it the same as the copy in docs/data), import-rules.json and their classes
   Text/                         Cleaning, sentence splitting, language detection, filters and pointing-back repairs
   Terms/                        Names, dates, numbers, acronyms and key terms across the text
   Detection/                    One class per detection rule (Filipino ones in Filipino/), a reader for each language, question wording, and TextAnalyzer

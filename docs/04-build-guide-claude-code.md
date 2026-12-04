@@ -14,7 +14,7 @@ The prototype you picked is in `docs/prototypes/v1-ui/`. Open `smartmock-v1-play
 **Where things stand (2 December 2026).** The docs in this folder are final for version 1, and everything you decided is in them, so Claude Code shouldn't have to guess. A few things are still open, and none of them blocks building:
 
 - **The Tagalog wording** in `tl.ts`: you review it before launch.
-- **The host:** chosen in Milestone 14.
+- **The host:** chosen in Milestone 15.
 - **The Philippine Data Privacy Act** rules for users under 18: checked before launch.
 
 If Claude Code finds a gap or a contradiction in the docs, it asks you instead of guessing (`CLAUDE.md` tells it to). Bring the question to the SmartMock project, and the docs get fixed there and saved here.
@@ -272,7 +272,31 @@ Check: try real Filipino notes from Araling Panlipunan or Filipino class. These 
 
 This milestone is about the language of the notes and answers. It's separate from the app language in Milestone 3.
 
-### Milestone 14: Ready for launch
+### Milestone 14: Import a test
+
+Added by Gab on 4 December 2026.
+
+```
+Add the Import a test tab from section 5.6a of @docs/05-v1-screens-and-design.md: one text box the user types or pastes into, or fills from a file or photos, then checks before Find questions. Follow @docs/07-import-a-test.md for the parser and section 5.3a of @docs/06-v1-api-and-data.md for the two endpoints (imports/file-text and banks/{id}/imports, both in the request, no Hangfire job) and the new columns (questions.import_flags, questions.dropped_options, origin imported, sources.purpose, kind photos), with a migration.
+Follow section 8 of docs/07 (Code notes) for where each piece goes and what to reuse. Build TestPaperParser in SmartMock.Generation/Import/ with its word lists in import-rules.json. Write its tests first, against the sample papers and expected results in @docs/data/import/README.md, and don't change an expected file to make a test pass. Add new DocxLines and PdfLines readers (Word's numbering rebuilt, bold, underline and highlight kept; PdfPig blocks and lines) and BoxText, which turns their lines into the box's text with * before marked choices. Leave DocxText and PdfText as they are.
+For the tab, follow the "In the prototype" table in section 5.6a of docs/05: take the layout, wording and styles of Importer and UploadDialog from docs/prototypes/v1-ui/app.jsx and style.css, split into real components, and leave out what section 10 lists. parseTestPaper in app.jsx is the same rules in JavaScript, for reference only.
+Photos and scanned PDFs are read in the browser with tesseract.js (eng and tgl) and pdfjs-dist, self-hosted under public/ocr/ and loaded only on this tab. Photos are never uploaded.
+Also: Mark ready refuses a question with an empty answer (409 answer_needed), mark-all-ready skips them and reports needAnswer, and the question cards and editor show the import flags.
+Plan first, split the work into steps (parser, file readers and the two endpoints, the tab, photo reading), and stop after each step so I can check it.
+```
+
+Check:
+
+- Import a real test paper as a .docx and as a PDF, one with an answer key and one without.
+- Open the prototype's Import a test tab next to yours and compare the box, the upload popup (desktop and phone) and the result list.
+- Drag a .docx onto the text box: the upload popup opens with it and previews its text. Do the same with two phone photos and a scanned PDF (page thumbnails, then Read the pages).
+- Upload a .docx with the answers in bold: the text appears in the box with a * before each answer's letter (*b.) before you press Find questions.
+- Photograph a printed test with your phone and import it. Fix a misread number in the text box before Find questions.
+- A scanned PDF offers "Read the pages".
+- A draft without an answer can't be marked Ready; Mark all drafts ready leaves it and says so.
+- In the browser's network tab, no photo is uploaded.
+
+### Milestone 15: Ready for launch
 
 ```
 Prepare version 1 for launch: check every page against @docs/05-v1-screens-and-design.md at 360, 390 and 412px wide and on desktop, in light and dark mode and with reduced motion turned on; check that every string is in en.ts and tl.ts; add a privacy policy page (what we store, birthdate, users under 18, and that nothing about guests is stored), the not-found page, friendly error messages for every code in section 8 of @docs/06-v1-api-and-data.md, the remaining rate limits from section 9, the daily clean-up job, and production settings from environment variables. Set up database access as in section 11 of @docs/06-v1-api-and-data.md: the database reachable only from the app's server, a limited smartmock_app login for the running app, a smartmock_owner login that runs migrations from a migration bundle in the deploy step (never at startup), and the one-time SQL script for them, checked against Hangfire. Don't choose a host yet; list what each step needs. Plan first.
@@ -300,4 +324,5 @@ All decided by Gab on 1 December 2026:
 - **Progress (added to version 1):** a day streak, a 7-day chart of questions answered, and an "in a row" counter in Practice mode, all worked out from the user's own tests. No leaderboards, badges or reminders.
 - **Look and screens:** the more engaging prototype, with each bank's highlighter color, the big "Start a test" button on Home instead of in the header, and a bottom tab bar on phones with Home, Banks, Results and Account (no Start test button there, 2 December 2026).
 - **Guests (added to version 1):** signing in is optional only for taking a test from a share code. Guests type or tap their answers (no voice), their results aren't saved, and they aren't asked their age. Everything else needs an account.
+- **Import a test (4 December 2026):** added to version 1, files and photos. Rules find the questions and the answer key; photos and scanned PDFs are read in the browser, so they never leave the device.
 - **Web pages:** the user pastes the URL of a public page on the internet, and the server downloads it. The server downloads at most 5 MB from that URL, which is far more than a normal article page. Addresses on a local network are refused.

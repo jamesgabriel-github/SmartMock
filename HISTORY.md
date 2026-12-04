@@ -25,6 +25,7 @@ Search for the heading `### Milestone N`. Most milestones have two: one under **
 | Guests | 11 |
 | Voice | 12 |
 | Filipino and Taglish, spelling swaps | 13 |
+| Import a test, the test paper parser | 14 |
 
 ## Milestones finished
 
@@ -43,6 +44,7 @@ Search for the heading `### Milestone N`. Most milestones have two: one under **
 | 11 | Guests take a test from a share code | Done |
 | 12 | Voice | Done |
 | 13 | Filipino and Taglish | Done |
+| 14 | Import a test | Step 1 of 4 done |
 
 ## What exists
 
@@ -310,7 +312,49 @@ Seen, not fixed:
 
 - One `dotnet test` run was cut off: the test host crashed while a Hangfire server in the tests was shutting down and logging to the Windows event log ("Cannot access a disposed object… EventLogInternal"). Two later runs passed.
 
+### Milestone 14
+
+Plan approved by Gab (2026-12-04), in four steps, stopping after each: the parser; file readers, database and endpoints; the tab; photos and scanned PDFs.
+
+#### Step 1: the test paper parser (done)
+
+- **No API, database or React change, and no new package.**
+- **Generator:** `Import/TestPaperParser` (`Parse(text, fromPhoto, maxQuestions)` returns an `ImportResult`), made of `PaperLine`, `AnswerKey`, `PaperReader`, `ChoiceSplitter`, `KeyMatcher`, `QuestionBuilder` and `PaperWords`. Its word lists and limits are in `Rules/import-rules.json`, an embedded resource loaded by `ImportRules.Load()`. Nothing in the app calls it yet.
+- **Helpers to reuse:** `BoxText.Write` (a file's `ImportLine`s as the box's text, with `*` before a marked choice), for step 2's readers. `Text/AnswerFold` is the folding that was inside the API's `AnswerText`, which now calls it.
+- **Speed:** the parser will run inside the request, so `LongTextTests` fills a 100,000-character box with awkward text and allows 5 seconds each; the slowest takes about 2.
+- **Tests:** in `tests/SmartMock.Generation.Tests/Import/`, with the 11 sample papers in `docs/data/import/` against their expected results (none changed). At the end: 532 generator and 579 API tests, all passing. React wasn't changed. They were run with `-c Release`, because an API running from the Debug build locks its files.
+- **Not tried:** a real test paper. Only the made-up samples.
+
 ## Decisions made while building
+
+### Milestone 14
+
+Gab, 2026-12-04, while planning:
+
+- Numbering starts again at 1 after a part header, a Directions or Panuto line, or a short line naming a part type (such as "IDENTIFICATION"). Not at any "1.".
+- Tagalog photo reading uses `tgl` from Tesseract's standard data, because the fast set has no `tgl`. English uses the fast `eng`.
+- No "New" badge on the Import a test tab.
+
+Approved with the plan, where the specs are silent or clash:
+
+- Cleaning keeps wide gaps: each piece between tabs or runs of spaces is cleaned by itself, so the "two spaces between choices" rule still works.
+- "True 2. The Sun is a star." with no part header is true or false (no choices, no blank, and the answer is a full true or false word).
+- Under a part header, every line before the first question is directions. Without a header, only a line starting with Directions, Instructions, Panuto or Direksyon is.
+- "3/4" and "km/h" aren't split into alternates; "0.75" or "8-10" inside a key answer doesn't start a new entry; "Sagot: 1898" under a question is its answer, not a key heading.
+- A key without a heading needs at least 3 pairs. Key groups pair with numbering groups in order, and essay parts are passed over when the counts differ.
+- A wholly bold line holding several choices gets no `*`.
+- `import-rules.json` also has the prototype's extra words ("write the correct term", "maramihang pagpipilian").
+- For step 2: `file-text` returns .md text as written.
+- For steps 2 and 3: questions also return `importFlags`, `droppedOptions`, `sourceKind` and `sourceLabel`; a saved copy of a bank keeps the flags, and its pill reads just "Imported".
+- For step 3: a new line when `stats.truncated` ("Only the first {n} questions were kept. Import the rest separately."), and every import flag pill is warning-colored.
+
+Made while building step 1, not yet seen by Gab:
+
+- A part type's title line (`titles` and `titleSuffixes` in the rules file) starts a part, or only gives the type to a header that has no questions yet. Parts started this way count in `stats.parts`.
+- Numbering that starts again under directions alone is a part with no name.
+- Answers are compared as grading does (one final period ignored). The editor's `AnswerText.Same` is unchanged.
+- `refersToChoices` has more phrases than `docs/07` lists, such as "all of these" and "both a and c".
+- An answer over 1,000 characters isn't split into alternates.
 
 ### Milestone 13
 
