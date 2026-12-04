@@ -114,7 +114,7 @@ Names below are snake_case. Use the `EFCore.NamingConventions` package (`UseSnak
 | `origin` | text: `manual`, `basic` | `smart` arrives in version 2 |
 | `rule` | text, null | The basic mode rule, such as `definition` |
 | `score` | numeric(3,2), null | Basic mode score, 0 to 1 |
-| `language` | text, null: `en`, `fil` | From the generator. Used to pick the voice. |
+| `language` | text, null: `en`, `fil` | From the generator. Used to pick the voice, and `fil` gets the spelling swaps in grading (4.2). |
 | `source_excerpt` | text, null | The source sentence, or the rewritten one when basic mode changed it |
 | `created_at`, `updated_at` | timestamptz | |
 
@@ -215,7 +215,8 @@ One row per question in the attempt, created when the test starts. Each row is a
   - count curly apostrophes and double quotes as straight ones
   - ignore one final period
 
-  Other punctuation stays and counts (Gab, 2 December 2026). The Filipino spelling swaps come in milestone 13.
+  Other punctuation stays and counts (Gab, 2 December 2026).
+- **Filipino spelling swaps** (`SpellingSwaps`, only when the question's `language` is `fil`; Gab, 4 December 2026): the normalized answers are also compared after the pairs in `grading.spellingSwaps` of the rules file, applied in order: tion → syon, ph → f, th → t, c → k, z → s, y → i.
 - **Multiple choice:** 1 if `choices[response_choice] == answer`, else 0.
 - **True or false:** 1 if the response equals `answer`, else 0.
 - **Identification:**
@@ -223,6 +224,8 @@ One row per question in the attempt, created when the test starts. Each row is a
   2. Equal to a normalized alternate: 1, `alternate`.
   3. Otherwise, when the normalized answer (or alternate) has 6 or more letters and the Levenshtein distance is 1: 1, `typo`. The wrong, missing or extra character must be a letter or a space, never a digit or punctuation, and only letters count toward the 6 (Gab, 2 December 2026).
   4. Else 0.
+
+  For a `fil` question, steps 1 and 2 count a match after the swaps too, and step 3 accepts a distance of 1 either before the swaps or after them, counting the 6 letters in whichever is being compared.
 - **Enumeration:** each expected item counts once, in any order.
   - A response item matches an expected item by the identification rules. Each response item can match only one expected item, and as many expected items as possible are matched.
   - `hit` is the number matched, `total` is the number of expected items, and the score is `hit / total`, rounded to 2 decimals.

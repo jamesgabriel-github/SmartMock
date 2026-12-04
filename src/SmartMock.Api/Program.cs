@@ -9,6 +9,7 @@ using SmartMock.Api.Errors;
 using SmartMock.Api.Jobs;
 using SmartMock.Api.Sharing;
 using SmartMock.Api.Sources;
+using SmartMock.Api.TestTaking;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -73,6 +74,8 @@ builder.Services.AddAntiforgery(options =>
 });
 
 builder.Services.AddSourceGeneration(builder.Configuration);
+// Grading reads the basic mode rules registered just above.
+builder.Services.AddSingleton<SpellingSwaps>();
 builder.Services.AddScheduledJobs();
 builder.Services.AddSharing(builder.Configuration);
 builder.Services.AddRateLimitPolicies(builder.Configuration);

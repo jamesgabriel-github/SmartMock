@@ -1,11 +1,14 @@
 using SmartMock.Api.Data;
 using SmartMock.Api.TestTaking;
+using SmartMock.Generation.Rules;
 
 namespace SmartMock.Api.Tests;
 
 /// <summary>Grading (docs/06 section 4.2). No database.</summary>
 public class GradingTests
 {
+    private static readonly SpellingSwaps Swaps = new(BasicModeRules.Load());
+
     private static AttemptAnswer Identification(string answer, params string[] alternates) => new()
     {
         RunAs = RunAs.Identification,
@@ -15,7 +18,7 @@ public class GradingTests
 
     private static AttemptAnswer Graded(AttemptAnswer answer)
     {
-        Grader.Grade(answer);
+        Grader.Grade(answer, Swaps);
         return answer;
     }
 
@@ -102,7 +105,7 @@ public class GradingTests
         var answer = Identification("Manila");
         answer.ResponseText = typed;
 
-        Grader.Grade(answer);
+        Grader.Grade(answer, Swaps);
 
         Assert.Equal(0, answer.Score);
         Assert.Null(answer.MatchedBy);
@@ -167,6 +170,82 @@ public class GradingTests
         });
 
         Assert.Equal(2, answer.Hit);
+    }
+
+    [Theory]
+    // The example from docs/02, and others where the swaps make both spellings the same.
+    [InlineData("normalisasyon", "normalization")]
+    [InlineData("normalization", "Normalisasyon.")]
+    [InlineData("Luzon", "Luson")]
+    [InlineData("Thomas", "Tomas")]
+    [InlineData("pamilya", "pamilia")]
+    public void Spellings_that_swap_to_the_same_word_are_exact(string saved, string typed) =>
+        Assert.Equal(MatchedBy.Exact, Grader.Match(typed, saved, [], Swaps));
+
+    [Theory]
+    // One letter apart only after the swaps.
+    [InlineData("potosintesis", "photosynthesis")]
+    [InlineData("photosynthesis", "potosintesis")]
+    [InlineData("computer", "kompyuter")]
+    [InlineData("kompyuter", "computer")]
+    // One letter apart as typed, but two after the swaps.
+    [InlineData("elephant", "elepjant")]
+    [InlineData("bathala", "batahala")]
+    public void A_typo_counts_before_or_after_the_swaps(string saved, string typed) =>
+        Assert.Equal(MatchedBy.Typo, Grader.Match(typed, saved, [], Swaps));
+
+    [Theory]
+    [InlineData("chlorophyll", "kloropil")]
+    // "photon" has 6 letters, but swapped it's "foton", with 5.
+    [InlineData("photon", "voton")]
+    // Punctuation and digits still count.
+    [InlineData("Setyembre 12, 1898", "Setyembre 12, 1899")]
+    [InlineData("-5", "5")]
+    public void The_swaps_do_not_forgive_everything(string saved, string typed) =>
+        Assert.Null(Grader.Match(typed, saved, [], Swaps));
+
+    [Fact]
+    public void A_swapped_spelling_of_an_accepted_answer_is_an_alternate()
+    {
+        string[] alternates = ["database normalisasyon"];
+
+        Assert.Equal(MatchedBy.Alternate, Grader.Match("database normalization", "normal form", alternates, Swaps));
+        Assert.Equal(MatchedBy.Typo, Grader.Match("database normalizationn", "normal form", alternates, Swaps));
+    }
+
+    [Fact]
+    public void The_answer_itself_comes_before_an_accepted_one() =>
+        Assert.Equal(MatchedBy.Exact, Grader.Match("normalization", "normalisasyon", ["normalization"], Swaps));
+
+    [Theory]
+    [InlineData("fil", 1)]
+    [InlineData("en", 0)]
+    // Written by hand.
+    [InlineData(null, 0)]
+    public void Only_a_Filipino_question_is_swapped(string? language, int score)
+    {
+        var answer = Identification("normalisasyon");
+        answer.Language = language;
+        answer.ResponseText = "normalization";
+
+        Assert.Equal(score, Graded(answer).Score);
+    }
+
+    [Theory]
+    [InlineData("fil", 2)]
+    [InlineData("en", 0)]
+    [InlineData(null, 0)]
+    public void The_items_of_a_Filipino_list_are_swapped_too(string? language, int hit)
+    {
+        var answer = Graded(new AttemptAnswer
+        {
+            RunAs = RunAs.Enumeration,
+            Language = language,
+            Items = ["kompyuter", "Luzon"],
+            ResponseItems = ["Luson", "computer"],
+        });
+
+        Assert.Equal(hit, answer.Hit);
     }
 
     [Theory]

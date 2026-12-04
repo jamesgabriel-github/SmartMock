@@ -14,7 +14,8 @@ namespace SmartMock.Api.Controllers;
 /// attempt is a 404.</summary>
 [ApiController]
 [Route("api/attempts")]
-public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<TestOptions> options) : ControllerBase
+public class AttemptsController(
+    AppDbContext db, TimeProvider clock, IOptions<TestOptions> options, SpellingSwaps swaps) : ControllerBase
 {
     private const int PageSize = 20;
     private const int MaxPageSize = 50;
@@ -133,7 +134,7 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
         if (!await LockUnfinishedAsync(id, cancellationToken)) return await NotRunningAsync(id, cancellationToken);
 
         var attempt = await LoadAsync(id, cancellationToken);
-        var (answer, refusal) = TestMarking.Check(attempt, input, clock.GetUtcNow(), Grace);
+        var (answer, refusal) = TestMarking.Check(attempt, input, clock.GetUtcNow(), Grace, swaps);
         if (refusal is not null) return Refusals.Of(HttpContext, refusal);
 
         await db.SaveChangesAsync(cancellationToken);
@@ -150,7 +151,7 @@ public class AttemptsController(AppDbContext db, TimeProvider clock, IOptions<Te
         if (!await LockUnfinishedAsync(id, cancellationToken)) return await NotRunningAsync(id, cancellationToken);
 
         var attempt = await LoadAsync(id, cancellationToken);
-        TestMarking.Submit(attempt, input, clock.GetUtcNow(), Grace);
+        TestMarking.Submit(attempt, input, clock.GetUtcNow(), Grace, swaps);
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

@@ -13,7 +13,7 @@ Every question it makes comes with:
 - accepted alternate answers for identification
 - the source sentence, the rule that made it, and a score used to rank it
 
-Scope for the first version: English text, a paragraph up to a few pages long. Filipino and Taglish come right after English (see their section).
+Scope for the first version: English, Filipino and Taglish text, a paragraph up to a few pages long. The rules below are the English ones, with Filipino and Taglish in their own section.
 
 ## Pipeline
 
@@ -163,7 +163,7 @@ The generator saves a few alternate spellings with each answer, so a typed answe
 | Number with "million" / "billion" | Digits | 20 million, 20,000,000 |
 | Enumeration | Each item, any order | cell wall; cell membrane; nucleus |
 
-When grading, both the typed answer and the saved ones are lowercased, extra spaces and accents are removed (`string.Normalize(NormalizationForm.FormD)`, then drop the accent marks), curly quotes count as straight ones and one final period is ignored. Other punctuation counts, so other ways of writing an answer belong in the alternates (Gab, 2 December 2026). A 1-letter typo is allowed for answers of 6+ letters (Levenshtein distance 1), never in a digit or punctuation. The exact rules are in section 4.2 of `06-v1-api-and-data.md`.
+When grading, both the typed answer and the saved ones are lowercased, extra spaces and accents are removed (`string.Normalize(NormalizationForm.FormD)`, then drop the accent marks), curly quotes count as straight ones and one final period is ignored. Other punctuation counts, so other ways of writing an answer belong in the alternates (Gab, 2 December 2026). A 1-letter typo is allowed for answers of 6+ letters (Levenshtein distance 1), never in a digit or punctuation. Answers to Filipino questions also get a few spelling swaps (see Filipino and Taglish). The exact rules are in section 4.2 of `06-v1-api-and-data.md`.
 
 ## Scoring and picking the best questions
 
@@ -201,7 +201,7 @@ Every sentence that didn't become a question is listed with a reason:
 | `duplicateAnswer` | Every good answer in it is already used |
 | `overLimit` | It had a good, unused answer but didn't make the top N |
 
-**Requests basic mode refuses** (Gab, 2 December 2026): a count below 1 or above 50, mode `smart`, and language `fil` until the Filipino rules are built. `auto` uses the English rules. The formats limit what is made; true or false is made from objective questions, so asking for `trueFalse` without `objective` gives none.
+**Requests basic mode refuses** (Gab, 2 December 2026): a count below 1 or above 50, and mode `smart`. Language `auto` picks the rules sentence by sentence, and `en` or `fil` uses one language's for the whole text. The formats limit what is made; true or false is made from objective questions, so asking for `trueFalse` without `objective` gives none.
 
 ## Worked example
 
@@ -255,7 +255,7 @@ Basic mode handles Filipino and Taglish with the same pipeline and no translatio
 
 ### Language of each sentence
 
-Count marker words in the sentence. If Filipino markers are at least as many as English ones, use the Filipino rules.
+Count marker words in the sentence. If Filipino markers are at least as many as English ones, use the Filipino rules. A sentence with no marker words at all is English. A marker written with a capital counts only as the sentence's first word, so "Na" for sodium doesn't.
 
 | Language | Marker words |
 | --- | --- |
@@ -268,14 +268,14 @@ A Taglish sentence like "Ang database ay isang organized collection ng data" cou
 
 | List | Words |
 | --- | --- |
-| Linking words to drop at the start | Gayunpaman, Ngunit, Subalit, Bukod dito, Bukod pa rito, Dagdag pa rito, Samakatuwid, Dahil dito, Kaya, Halimbawa, Sa madaling salita, Sa kabilang banda, Sa huli |
-| Words pointing back | Ito, Iyon, Iyan, Siya, Sila, Ang mga ito, Dito, Doon. "Ito" and "Siya" are replaced like "It" and "He / She"; the rest mean skip |
+| Linking words to drop at the start | Gayunpaman, Ngunit, Subalit, Bukod dito, Bukod pa rito, Dagdag pa rito, Samakatuwid, Dahil dito, Kaya, Halimbawa, Sa madaling salita, Sa kabilang banda, Sa huli, Isa pa, Gayundin |
+| Words pointing back | Ito, Iyon, Iyan, Siya, Sila, Ang mga ito, Dito, Doon, Diyan, Nito, Niya, Nila. "Ito" and "Siya" are replaced like "It" and "He / She"; the rest mean skip |
 | Months | Enero, Pebrero, Marso, Abril, Mayo, Hunyo, Hulyo, Agosto, Setyembre, Oktubre, Nobyembre, Disyembre (English months are common too) |
 | Date forms | Hunyo 12, 1898 · ika-12 ng Hunyo, 1898 · noong 1898 |
 | Number words | isa, dalawa, tatlo, apat, lima, anim, pito, walo, siyam, sampu, and their linked forms (dalawang, tatlong, apat na, limang) |
 | Number units | libo, milyon, bilyon, porsiyento |
 | Connector words ignored in acronyms | sa, ng, ang, at, para sa (so Komisyon sa Wikang Filipino matches KWF) |
-| Stop words | Start from spaCy's open-source Tagalog stop-word list, saved as a text file |
+| Stop words | SmartMock's own list merged with spaCy's open-source Tagalog stop words (MIT license), kept in the rules file (Gab, 4 December 2026) |
 
 ### Filipino detection rules
 
@@ -295,6 +295,22 @@ A Taglish sentence like "Ang database ay isang organized collection ng data" cou
 
 "Ang X ay Y" is also used for plain descriptions ("Ang dahon ay berde"), so it counts as a definition only when Y starts with isang or ang, the same check the English rule makes with a / an / the. Filipino helps in one place: si, ni and kay mark people, so person names are easier to spot than in English.
 
+**Limits on the Filipino patterns** (Gab, 4 December 2026)
+
+- **People:** in a Filipino sentence, only a name after si, ni, kay, sina, nina or kina is a person.
+- **Names:** they aren't joined across "ng" or "sa", so "Kasunduan sa Paris" reads as two names.
+- **Sino:** only "Si", not "Sina", at the start of a sentence makes a "Sino" question, or says who a later "Siya" means.
+- **Lists:** an "ay ang" definition with a comma and a later "at" or "o" is read as a list ("ang ugat, tangkay at dahon").
+- **Pointing back:** "It" or "Ito" only takes a term defined by a sentence of the same language. When "Ito" stands for a plural, it keeps "mga" ("Ang mga …"). There's no Filipino "this treaty" repair; a sentence such as one with "ang prosesong ito" is kept with the × 0.7 penalty.
+- **Ang ibig sabihin ng X ay Y:** Y is up to 5 words, and there are wrong options only when X is an acronym.
+- **Kailan and Sa anong taon:** never from a sentence that contains "ay", starts with a name or one of the listed words (`verbFirstExcludes` in the rules file), or has a comma before "noong".
+- **Ang tawag sa:** "Normalisasyon ang tawag sa…" gives the answer "normalisasyon", with a small letter unless it's a name.
+- **Numbers:** a number keeps its linker ("20 milyong", as in "20 milyong dolyar"), and "20 milyon" and the digits are accepted.
+- **Dates:** a wrong date has the answer's form and the language of its month, so "Hunyo 12, 1898" isn't offered "June 12, 1896" or an "ika-" date.
+- **Shared with English:** the English months, units, stop words and title words count in Filipino sentences too.
+- **Accepted answers:** no singular or plural is added for terms from Filipino sentences.
+- **Wrong options:** they come from the whole text, both languages together.
+
 ### Question words
 
 | English rules write | Filipino rules write |
@@ -308,13 +324,17 @@ A Taglish sentence like "Ang database ay isang organized collection ng data" cou
 
 ### Spelling in identification answers
 
-Borrowed words have several spellings (normalisasyon and normalization, potosintesis and photosynthesis), so an exact match is too strict. Before comparing, both the typed answer and the saved answer go through a few swaps, in this order: -tion → -syon, ph → f, th → t, c → k, z → s, y → i. Then the usual 1-letter typo allowance applies. "normalization" and "normalisasyon" then match exactly, and "photosynthesis" and "potosintesis" end up 1 letter apart. So do computer and kompyuter. It won't catch every spelling: chlorophyll and kloropil stay 3 letters apart, so users can still add alternates by hand.
+Borrowed words have several spellings (normalisasyon and normalization, potosintesis and photosynthesis), so an exact match is too strict. Both the typed answer and the saved answer are also compared after a few swaps, made in this order: -tion → -syon, ph → f, th → t, c → k, z → s, y → i. "normalization" and "normalisasyon" then match exactly, and "photosynthesis" and "potosintesis" end up 1 letter apart. So do computer and kompyuter. It won't catch every spelling: chlorophyll and kloropil stay 3 letters apart, so users can still add alternates by hand.
+
+- **Which questions** (Gab, 4 December 2026): only those basic mode marked Filipino (`language` is `fil`). English and hand-written questions are graded without the swaps. The items of a Filipino enumeration get them too.
+- **What a match counts as** (Gab, 4 December 2026): the answer after the swaps counts as the answer, an accepted answer after them as an accepted answer, and 1 letter apart as a typo.
+- **Nothing gets stricter:** the unswapped comparison stays, since a swap can turn one wrong letter into two. In the swapped comparison, the 6 letters a typo needs are counted after the swaps.
 
 ### Optional later: calamanCy
 
 [calamanCy](https://pypi.org/project/calamanCy/) is an open-source Tagalog language library (MIT license, version 0.2.3 from July 2026). It tags nouns and verbs and finds names of people, organisations and places. Its medium model, tl\_calamancy\_md, is 73.7 MB and runs on a CPU. It would sharpen key terms, the "Sino" rule and wrong options, but it is Python, so it would run as a small separate service the ASP.NET Core backend calls. Start without it and add it if names and key terms turn out weak.
 
-The Filipino patterns above are written by hand and not yet tested in the prototype. Add 10 or more real Filipino and Taglish paragraphs (Araling Panlipunan, Filipino, Science notes) to the test set before trusting them.
+The Filipino patterns above are written by hand and not yet tried on real notes. Add 10 or more real Filipino and Taglish paragraphs (Araling Panlipunan, Filipino, Science notes) to the test set before trusting them.
 
 ## Measuring quality
 

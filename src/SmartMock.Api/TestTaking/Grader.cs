@@ -1,4 +1,5 @@
 using SmartMock.Api.Data;
+using SmartMock.Generation;
 
 namespace SmartMock.Api.TestTaking;
 
@@ -19,8 +20,10 @@ public static class Grader
     private const int TypoMinLetters = 6;
 
     /// <summary>Marks the answer from the response written on it. No response scores 0.</summary>
-    public static void Grade(AttemptAnswer answer)
+    public static void Grade(AttemptAnswer answer, SpellingSwaps swaps)
     {
+        // Only a question basic mode marked as Filipino. English and hand-written ones aren't swapped.
+        var spelling = answer.Language == LanguageCodes.Filipino ? swaps : null;
         answer.MatchedBy = null;
         answer.Hit = null;
         answer.Total = null;
@@ -39,13 +42,13 @@ public static class Grader
                 break;
 
             case RunAs.Identification:
-                answer.MatchedBy = Match(answer.ResponseText, answer.Answer, answer.AcceptedAnswers);
+                answer.MatchedBy = Match(answer.ResponseText, answer.Answer, answer.AcceptedAnswers, spelling);
                 answer.Score = answer.MatchedBy is null ? 0 : 1;
                 break;
 
             case RunAs.Enumeration:
                 answer.Total = answer.Items.Count;
-                answer.Hit = CountHits(answer.ResponseItems ?? [], answer.Items);
+                answer.Hit = CountHits(answer.ResponseItems ?? [], answer.Items, spelling);
                 answer.Score = answer.Items.Count == 0
                     ? 0
                     : Math.Round((decimal)answer.Hit.Value / answer.Items.Count, 2, MidpointRounding.AwayFromZero);
@@ -57,18 +60,28 @@ public static class Grader
     }
 
     /// <summary>How a typed answer matches, or null when it's wrong.</summary>
-    public static MatchedBy? Match(string? given, string answer, IReadOnlyList<string> alternates)
+    /// <param name="swaps">For a Filipino question, the spellings that count as the same; otherwise null.</param>
+    public static MatchedBy? Match(
+        string? given, string answer, IReadOnlyList<string> alternates, SpellingSwaps? swaps = null)
     {
         var typed = AnswerNormalizer.Normalize(given);
         if (typed.Length == 0) return null;
 
         var expected = AnswerNormalizer.Normalize(answer);
-        if (typed == expected) return MatchedBy.Exact;
-
         var others = alternates.Select(AnswerNormalizer.Normalize).ToList();
-        if (others.Contains(typed)) return MatchedBy.Alternate;
 
-        return others.Prepend(expected).Any(saved => OneTypoApart(typed, saved)) ? MatchedBy.Typo : null;
+        // Answers equal as typed stay equal after the swaps, so this covers both.
+        string Swapped(string text) => swaps?.Apply(text) ?? text;
+        var swapped = Swapped(typed);
+        if (swapped == Swapped(expected)) return MatchedBy.Exact;
+        if (others.Any(other => swapped == Swapped(other))) return MatchedBy.Alternate;
+
+        // A typo is looked for as typed too, since a swap can turn one wrong letter into two. Each comparison
+        // counts the letters of the saved answer as it compares it.
+        return others.Prepend(expected)
+            .Any(saved => OneTypoApart(typed, saved) || OneTypoApart(swapped, Swapped(saved)))
+            ? MatchedBy.Typo
+            : null;
     }
 
     /// <summary>The test's score and rounded percent, halves up.</summary>
@@ -110,11 +123,11 @@ public static class Grader
 
     /// <summary>The most expected items the response items can cover, in any order, with each used once. A
     /// typo can make a response fit two items, so an earlier pick is moved when that frees an item.</summary>
-    private static int CountHits(IReadOnlyList<string> given, IReadOnlyList<string> expected)
+    private static int CountHits(IReadOnlyList<string> given, IReadOnlyList<string> expected, SpellingSwaps? swaps)
     {
         var fits = given
             .Select(response => Enumerable.Range(0, expected.Count)
-                .Where(index => Match(response, expected[index], []) is not null)
+                .Where(index => Match(response, expected[index], [], swaps) is not null)
                 .ToList())
             .ToList();
         var takenBy = new int?[expected.Count];

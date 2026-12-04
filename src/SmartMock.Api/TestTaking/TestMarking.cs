@@ -16,7 +16,7 @@ public static class TestMarking
     /// <summary>Practice: grades one answer. Returns the graded answer, or why not.</summary>
     /// <param name="attempt">An unfinished test with its answers loaded.</param>
     public static (AttemptAnswer? Answer, CheckRefusal? Refusal) Check(
-        Attempt attempt, AnswerInput input, DateTimeOffset now, TimeSpan grace)
+        Attempt attempt, AnswerInput input, DateTimeOffset now, TimeSpan grace, SpellingSwaps swaps)
     {
         if (attempt.Mode != TestMode.Practice) return Refused(ErrorCodes.NotPractice);
 
@@ -27,13 +27,14 @@ public static class TestMarking
         if (!Record(answer, input)) return Refused(ErrorCodes.AnswerEmpty, "answer");
 
         answer.CheckedAt = now;
-        Grader.Grade(answer);
+        Grader.Grade(answer, swaps);
         return (answer, null);
     }
 
     /// <summary>Grades what's left and finishes the test. A submit is always accepted: answers already checked
     /// keep their grade, and missing ones score 0.</summary>
-    public static void Submit(Attempt attempt, SubmitInput input, DateTimeOffset now, TimeSpan grace)
+    public static void Submit(
+        Attempt attempt, SubmitInput input, DateTimeOffset now, TimeSpan grace, SpellingSwaps swaps)
     {
         var given = (input.Answers ?? [])
             .OfType<AnswerInput>()
@@ -44,7 +45,7 @@ public static class TestMarking
         foreach (var answer in attempt.Answers.Where(a => a.CheckedAt is null))
         {
             if (given.TryGetValue(answer.Position, out var response)) Record(answer, response);
-            Grader.Grade(answer);
+            Grader.Grade(answer, swaps);
         }
 
         (attempt.Score, attempt.Percent) = Grader.Totals(attempt.Answers);

@@ -23,7 +23,8 @@ public class GuestTestsController(
     SharedBankFinder finder,
     TimeProvider clock,
     IOptions<TestOptions> testOptions,
-    IOptions<SharingOptions> sharing) : ControllerBase
+    IOptions<SharingOptions> sharing,
+    SpellingSwaps swaps) : ControllerBase
 {
     private TimeSpan Grace => TimeSpan.FromSeconds(testOptions.Value.TimerGraceSeconds);
 
@@ -43,7 +44,7 @@ public class GuestTestsController(
         {
             if (test.Submitted) return Ended();
 
-            var (answer, refused) = TestMarking.Check(test.Attempt, input, clock.GetUtcNow(), Grace);
+            var (answer, refused) = TestMarking.Check(test.Attempt, input, clock.GetUtcNow(), Grace, swaps);
             if (refused is { Code: ErrorCodes.AlreadyChecked })
             {
                 answer = test.Attempt.Answers.Single(a => a.Position == input.Position);
@@ -73,7 +74,7 @@ public class GuestTestsController(
         {
             if (test.Submitted) return Ended();
 
-            TestMarking.Submit(test.Attempt, input, clock.GetUtcNow(), Grace);
+            TestMarking.Submit(test.Attempt, input, clock.GetUtcNow(), Grace, swaps);
             test.Submitted = true;
             tests.Remove(test);
             return ResultResponse.From(

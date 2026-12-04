@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 12 (2026-12-04).
-- **Next:** Milestone 13 (Filipino and Taglish), step 3. Steps 1 and 2 are done.
+- **Last finished:** Milestone 13 (2026-12-04).
+- **Next:** Milestone 14 (Ready for launch).
 
 ## Milestones
 
@@ -25,7 +25,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 | 10 | Share a bank by code | Done |
 | 11 | Guests take a test from a share code | Done |
 | 12 | Voice | Done |
-| 13 | Filipino and Taglish | Steps 1 and 2 of 3 done |
+| 13 | Filipino and Taglish | Done |
 | 14 | Ready for launch | |
 
 ## This computer
@@ -267,9 +267,7 @@ Plan approved by Gab (2026-12-04), in two steps, stopping after each. No API cha
 
 ### Milestone 13
 
-Plan approved by Gab (2026-12-04), in three steps, stopping after each. No migration, new package, API shape change or UI change expected.
-
-- **Step 3:** the spelling swaps in `Grader`, the docs (`docs/02`, `docs/06` 4.2, `CLAUDE.md`) and the browser check.
+Plan approved by Gab (2026-12-04), in three steps, stopping after each. No migration, new package, API shape change or UI change.
 
 #### Step 1: data, language detection, splitting and filters (done)
 
@@ -292,16 +290,28 @@ Seen on those paragraphs, not fixed:
 - Verbs can be taken for key terms ("Ang potosintesis ay _____ sa chloroplast", answer "nagaganap").
 - Name options mix places, groups and peoples, as in English ("Pilipinas", "Espanya", "Espanyol" for "Katipunan").
 
+#### Step 3: spelling in grading, docs and check (done)
+
+- **No API shape, database or React change, and no new package.**
+- **Grading:** `TestTaking/SpellingSwaps` (the pairs in `grading.spellingSwaps`, registered in `Program.cs`) applies to `fil` questions, enumeration items included. `Grader.Grade`, `TestMarking.Check` and `TestMarking.Submit` take it.
+- **Docs:** `docs/02` (the Filipino section and the older "English only" lines), `docs/06` (`language` and 4.2) and `CLAUDE.md`.
+- **Tests:** more in `GradingTests.cs`, and `FilipinoGradingTests.cs` (notes to a graded test, signed in and guest). At the end: 384 generator, 579 API and 1059 Vitest tests, all passing; .NET build with no warnings; lint clean; the React build passes with the chunk size warning.
+- Checked in headless Edge on a temporary database with the published app: drafts generated from made-up Filipino, Taglish and English notes, saved and marked Ready; a Practice and an Exam identification test and a guest test typed with the other spellings; an English and a hand-written question graded without swaps; no sideways scrolling at 360px through the guest test and its result; no console errors. Screenshots looked at for a few of these. Not run on real notes, and not tried on a real phone.
+
+Seen, not fixed:
+
+- One `dotnet test` run was cut off: the test host crashed while a Hangfire server in the tests was shutting down and logging to the Windows event log ("Cannot access a disposed object… EventLogInternal"). Two later runs passed.
+
 ## Decisions made while building
 
 ### Milestone 13
 
-Gab, 2026-12-04, while planning (to be written into `docs/02` and `06` in step 3):
+Gab, 2026-12-04, while planning (written into `docs/02` and `06`):
 
 - The spelling swaps apply only to questions basic mode marked `fil`. English and hand-written questions are graded as before.
 - Use spaCy's Tagalog stop-word list now.
 
-Approved with the plan (also for `docs/02` in step 3):
+Approved with the plan (written into `docs/02`):
 
 - A sentence with no marker words is English. A capitalised marker counts only as the first word ("Na" for sodium doesn't).
 - In Filipino sentences, only a name after si, ni, kay, sina, nina or kina is a person.
@@ -315,7 +325,7 @@ Approved with the plan (also for `docs/02` in step 3):
 - Wrong options come from the whole text, both languages together.
 - Swaps: a match after them counts as the match it is (answer `exact`, accepted answer `alternate`, one letter apart `typo`). The unswapped comparison stays, and the 6 letters are counted after the swaps.
 
-Added during step 2 (not yet seen by Gab; for `docs/02` in step 3):
+Added during step 2, and approved by Gab with the step 3 plan (written into `docs/02`):
 
 - An "ay ang" definition with a comma and a later "at" or "o" is read as a list ("ang ugat, tangkay at dahon").
 - Only "Si", not "Sina", opening a sentence makes a "Sino" question or is who a later "Siya" means.
@@ -323,6 +333,11 @@ Added during step 2 (not yet seen by Gab; for `docs/02` in step 3):
 - A number keeps its linker ("20 milyong", as in "20 milyong dolyar"), and "20 milyon" and the digits are accepted.
 - A wrong date has the answer's form and month language: "Hunyo 12, 1898" isn't offered "June 12, 1896" or an "ika-" date.
 - English months, units, stop words and title words count in Filipino sentences too.
+
+Approved with the step 3 plan:
+
+- The correct answer, as typed or after the swaps, is `exact`; then an accepted answer is `alternate`; then one letter apart, before or after the swaps, is `typo`.
+- The items of a Filipino enumeration get the swaps too.
 
 ### Milestone 12
 
@@ -616,13 +631,14 @@ Approved with the Milestone 2 plan:
 
 ## Notes for later milestones
 
-- **Voice and hand-written questions:** they have no `language`, so they're read and heard as English, also when written in Filipino.
+- **Voice and hand-written questions:** they have no `language`, so they're read and heard as English, also when written in Filipino. They don't get the spelling swaps either.
+- **`README.md`:** its status line still says Milestones 1 to 6 are done.
 - **Voice on real devices:** if recognizers often write a spoken "B" as "be" or "C" as "see", consider taking those as the letters.
 - **Milestone 14, privacy policy:** in Chrome and Edge, speech recognition generally sends the microphone audio to Google’s or Microsoft’s servers. SmartMock stores none of it, but the policy should say so.
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Suggested accepted answers** (no milestone chosen yet): suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **React bundle size:** the main script is now 536 kB (161 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
-- **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure.
+- **React bundle size:** the main script is now 545 kB (164 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it (no milestone chosen; Milestone 14 at the latest).
+- **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure. It can also mark a page hidden, which stops animations (a result's ring stays near 0%); `Page.bringToFront` fixes that.
 - **Before launch:** Gab reviews `tl.ts`. Only part of it comes from the prototype; log in, sign up, errors, not found and much of the question editor are new drafts.
 - **Milestone 14:** check that Hangfire starts with the limited database login (`docs/06` section 11). Rate limits for register and log in; behind the host's proxy, forwarded headers so requests count as HTTPS; keep the data-protection keys somewhere that survives a redeploy, or everyone is logged out.
 - **Added beyond `docs/05`:** a `danger` button variant (from the prototype), a `--flame` color token, a `--backdrop` token, and buttons at least 44px tall on phones.
@@ -630,6 +646,7 @@ Approved with the Milestone 2 plan:
 
 ## Waiting on Gab
 
+- Milestone 13's check: try real Filipino notes from Araling Panlipunan or Filipino class. Only made-up paragraphs have been used, so expect to tune the patterns.
 - Milestone 12's checks with a real microphone: a whole test by voice in Chrome or Edge, Voice in Firefox (read aloud, then type), and no Voice for a guest. An Android phone too, if there's one to try.
 
 ## How to start the next session

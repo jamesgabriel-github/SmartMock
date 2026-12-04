@@ -38,7 +38,7 @@ If the docs disagree, this file wins, then `05` and `06`, then `docs/README.md`,
 - Sharing a bank by code: the owner turns on sharing and gets a short share code. Anyone with the code can preview the bank and take a test from it. Signed-in users can also save their own copy. See Sharing under Product rules.
 - Guests: someone who isn't signed in can enter a share code and take a test from that bank by typing or tapping. Nothing is saved, and that's all a guest can do. See Guests under Product rules.
 - Preferences: a Preferences page for signed-in users, opened from the account menu. The only preference in version 1 is the app language: English or Tagalog. See App language under Product rules.
-- Question content: English first. Filipino and Taglish rules for the generator and grader come later in version 1. This is separate from the app language.
+- Question content: English, Filipino and Taglish. Basic mode picks its rules sentence by sentence, and identification answers to Filipino questions also get a few spelling swaps in grading. This is separate from the app language.
 
 **Not in version 1. Don't build these, and don't add packages for them:**
 
@@ -85,9 +85,9 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Auth/, Config/, Errors/       Sign-in helpers, options classes and rate limits, and error codes with problem details
 src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator) and text cleaning; pure C#, no web or database code
   Rules/                        basic-mode-rules.json (keep it the same as the copy in docs/data) and its class
-  Text/                         Cleaning, sentence splitting, filters and pointing-back repairs
+  Text/                         Cleaning, sentence splitting, language detection, filters and pointing-back repairs
   Terms/                        Names, dates, numbers, acronyms and key terms across the text
-  Detection/                    One class per detection rule, question wording, and TextAnalyzer
+  Detection/                    One class per detection rule (Filipino ones in Filipino/), a reader for each language, question wording, and TextAnalyzer
   Answers/                      Wrong options, made-up years, dates and numbers, accepted answers, and AnswerCompleter
   Selection/                    Picking the best questions, the reasons for skipped sentences, and true or false
 src/SmartMock.Web/              React app
@@ -156,6 +156,7 @@ dotnet ef database update --project src/SmartMock.Api
   - ignore one final period
 
   Other punctuation counts, so "-5" isn't "5". Other ways of writing an answer go in its accepted answers (Gab, 2026-12-02). Then compare against the answer and the accepted alternates, allowing a 1-letter typo for answers of 6 or more letters (Levenshtein distance 1). The wrong, missing or extra character must be a letter or a space, never a digit or punctuation, and only letters count toward the 6 (Gab, 2026-12-02).
+- **Filipino spellings** (Gab, 2026-12-04). Only for questions basic mode marked `fil`, answers are also compared after the swaps in `grading.spellingSwaps` of the rules file (such as `tion` to `syon` and `ph` to `f`), so "normalization" matches "normalisasyon". Details are in `docs/06` section 4.2.
 - **Enumeration.** Each item counts once, in any order. The question scores the share of items right (2 of 3 is 0.67), and only a full score counts as fully correct.
 - **Score and verdict.** The test's score is the sum of the question scores, and the percent is rounded. The pass mark is 75% (`Tests:PassMark` in config). The results page shows Excellent! (90 and up), Passed! (the pass mark and up), Almost there (50 and up) or Keep reviewing. Confetti plays only right after finishing at or above the pass mark.
 - **Leaving and timers.** Leave deletes the unfinished attempt. When the timer runs out, the client submits and the attempt is marked as timed out. Unfinished attempts never show in Results or progress, and a daily job deletes them after 24 hours.
