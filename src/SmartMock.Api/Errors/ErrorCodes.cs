@@ -51,6 +51,10 @@ public static class ErrorCodes
     public const string NoDraftsPicked = "no_drafts_picked";
     public const string DraftsAlreadySaved = "drafts_already_saved";
 
+    public const string TextTooLong = "text_too_long";
+    public const string NoQuestionsFound = "no_questions_found";
+    public const string AnswerNeeded = "answer_needed";
+
     public const string NoReadyQuestions = "no_ready_questions";
     public const string CountInvalid = "count_invalid";
     public const string TimerInvalid = "timer_invalid";

@@ -3,6 +3,9 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/re
 import type { Language } from '../i18n/t'
 import { ApiError, getJson, postJson, refreshAntiforgery, setUnauthorizedHandler } from './client'
 
+/** What the Import a test tab checks before it reads photos and scanned pages. */
+export type ImportLimits = { maxPhotos: number; maxOcrPages: number; maxPhotoMb: number }
+
 export type Me = {
   id: string
   displayName: string
@@ -10,6 +13,7 @@ export type Me = {
   email: string
   age: number
   language: Language
+  importLimits: ImportLimits
 }
 
 export type LoginBody = { email: string; password: string; keepLoggedIn: boolean }

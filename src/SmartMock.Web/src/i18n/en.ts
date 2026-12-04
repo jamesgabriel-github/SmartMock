@@ -501,6 +501,7 @@ export const en = {
   'errors.wrong_option_matches_answer': 'A wrong option matches the answer.',
   'errors.status_invalid': 'Pick Draft or Ready.',
   'errors.text_too_short': 'Paste at least a few sentences.',
+  'errors.text_too_long': 'That’s more text than SmartMock reads at once. Import the test in parts.',
   'errors.url_invalid': 'Enter a full web address that starts with http:// or https://.',
   'errors.url_scheme': 'Only http and https addresses work.',
   'errors.url_private': 'That address is on a private network. Use a public web page.',
@@ -513,9 +514,12 @@ export const en = {
   'errors.file_too_large': 'That file is over 10 MB.',
   'errors.file_unreadable': 'We couldn’t open that file. It may be damaged or password-protected.',
   'errors.no_text_found':
-    'We couldn’t find any text. Scanned PDFs and pictures need OCR, which SmartMock doesn’t have yet.',
+    'We couldn’t find any text. If it’s a scanned test paper, Import a test can read it on this device.',
   'errors.no_questions': 'No questions came out of this text. Basic mode works best on textbook-style sentences.',
   'errors.generation_failed': 'Something went wrong while making questions. Try again.',
+  'errors.no_questions_found':
+    'We couldn’t find numbered questions. Check that each question starts with a number, like 1. or 1).',
+  'errors.answer_needed': 'Add the answer before marking this Ready.',
   'errors.source_not_done': 'The questions aren’t ready yet.',
   'errors.no_drafts_picked': 'Tick at least one question.',
   'errors.drafts_already_saved': 'These drafts are already saved.',

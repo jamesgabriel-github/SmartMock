@@ -255,13 +255,15 @@ Word stores automatic numbers outside the text, so `DocxText` loses "1." and "a.
 
 ### 8.5 Reading a text PDF (`PdfLines`)
 
-`ContentOrderTextExtractor` (used by `PdfText`) runs choices on one line together and loses the gaps between them. Instead, per page:
+`ContentOrderTextExtractor` (used by `PdfText`) runs choices on one line together and loses the gaps between them. PdfPig's block segmenters (`DocstrumBoundingBoxes` with `UnsupervisedReadingOrderDetector`) take choices set side by side for columns and put them out of order, so the app reads each page with its own row reader (`PdfPage`; Gab, 2026-12-05). Per page:
 
-1. `page.GetWords(NearestNeighbourWordExtractor.Instance)`.
-2. `DocstrumBoundingBoxes.Instance.GetBlocks(words)` to find blocks (this also separates two columns), then `UnsupervisedReadingOrderDetector.Instance.Get(blocks)` to put them in reading order.
-3. Each block's `TextLines` is a line. Join its words with one space, or two spaces when the gap before a word is wider than about two average letter widths, so `a. Luzon    b. Visayas` stays splittable.
-4. `Bold` when every word's letters use a font whose name contains "Bold" (or `Letter.Font.IsBold`).
+1. `page.GetWords(NearestNeighbourWordExtractor.Instance)`, leaving out blank words and slanted text (watermarks).
+2. Words on the same baseline are a row, read from the top of the page down. Join a row's words with one space, or two spaces when the gap before a word is wider than about two average letter widths, so `a. Luzon    b. Visayas` stays splittable. A number, letter or blank set well before its text stays with it.
+3. The page is read as two columns, left then right, only where an empty strip has numbered questions (a number and at least three words) on both sides of it. Headings above the columns are read across, and so is an answer key set in rows.
+4. `Bold` when every word's letters use a font whose name contains "Bold" (or `Letter.FontDetails.IsBold`); a plain number or letter before bold text doesn't count against it. When choices share a row and only some are bold, each becomes a line of its own, so the bold one gets `*`. Underlines and highlights in a PDF are drawings, not text, so they aren't seen.
 5. A page with no letters adds nothing. When no page has any, `file-text` returns `no_text_found`, and the screen offers **Read the pages**.
+
+Headers, footers and page numbers come through as lines of their own; the user removes them in the box.
 
 ### 8.6 Tests to write
 

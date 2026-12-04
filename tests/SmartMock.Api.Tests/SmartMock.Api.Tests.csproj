@@ -18,6 +18,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The sample test papers and what they should give (docs/data/import/README.md). -->
+  <ItemGroup>
+    <None Include="..\..\docs\data\import\*" Link="import\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\SmartMock.Api\SmartMock.Api.csproj" />
   </ItemGroup>

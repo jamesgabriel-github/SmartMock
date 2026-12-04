@@ -9,13 +9,15 @@ using SmartMock.Api.Data;
 using SmartMock.Api.Errors;
 using SmartMock.Api.Questions;
 using SmartMock.Api.Sources;
-using SmartMock.Api.Sources.Reading;
 using SmartMock.Api.Sources.Web;
+using SmartMock.Generation;
+using SmartMock.Generation.Import;
+using Question = SmartMock.Api.Data.Question;
 
 namespace SmartMock.Api.Controllers;
 
-/// <summary>Generating drafts (docs/06 section 5.3). Every query starts from OwnedBy, so another user's bank
-/// or source is a 404.</summary>
+/// <summary>Generating drafts (docs/06 section 5.3), and the status and drafts of imports too (5.3a). Every
+/// query starts from OwnedBy, so another user's bank or source is a 404.</summary>
 [ApiController]
 [Route("api")]
 public class SourcesController(
@@ -27,8 +29,6 @@ public class SourcesController(
     IOptions<GenerationOptions> generation,
     TimeProvider clock) : ControllerBase
 {
-    private const int MinWords = 10;
-
     // Long enough to look a name up. A slower one is left to the job.
     private static readonly TimeSpan LookUpLimit = TimeSpan.FromSeconds(5);
 
@@ -38,7 +38,10 @@ public class SourcesController(
     [EnableRateLimiting(RateLimitPolicies.Generate)]
     public async Task<IActionResult> Start(long bankId, SourceInput input, CancellationToken cancellationToken)
     {
-        if (!await OwnsBankAsync(bankId, cancellationToken)) return ApiProblems.NotFound(HttpContext);
+        if (!await db.Banks.OwnsAsync(User.GetUserId(), bankId, cancellationToken))
+        {
+            return ApiProblems.NotFound(HttpContext);
+        }
 
         return InputText.Clean(input.Kind) switch
         {
@@ -55,27 +58,17 @@ public class SourcesController(
     [UploadLimit]
     public async Task<IActionResult> Upload(long bankId, IFormFile? file, CancellationToken cancellationToken)
     {
-        if (!await OwnsBankAsync(bankId, cancellationToken)) return ApiProblems.NotFound(HttpContext);
-
-        if (file is null) return Invalid("file", ErrorCodes.FileMissing);
-
-        // Only the name's last part, and only for show: it's never used as a path.
-        var name = InputText.Clean(Path.GetFileName(file.FileName));
-        if (FileTypes.FromName(name) is not { } kind || !Allowed(name)) return Invalid("file", ErrorCodes.FileType);
-        if (file.Length > uploadRules.Value.MaxBytes) return Invalid("file", ErrorCodes.FileTooLarge);
-
-        var content = new byte[file.Length];
-        await using (var stream = file.OpenReadStream())
+        if (!await db.Banks.OwnsAsync(User.GetUserId(), bankId, cancellationToken))
         {
-            await stream.ReadExactlyAsync(content, cancellationToken);
+            return ApiProblems.NotFound(HttpContext);
         }
 
-        if (!FileTypes.Matches(kind, content)) return Invalid("file", ErrorCodes.FileType);
+        var (upload, error) = await UploadedFile.ReadAsync(file, uploadRules.Value, cancellationToken);
+        if (upload is null) return Invalid("file", error!);
 
-        name = Shorten(name);
         return await QueueAsync(
-            new Source { BankId = bankId, Kind = SourceKind.File, Label = name, FileName = name },
-            content,
+            new Source { BankId = bankId, Kind = SourceKind.File, Label = upload.Name, FileName = upload.Name },
+            upload.Content,
             cancellationToken);
     }
 
@@ -102,7 +95,7 @@ public class SourcesController(
         if (source.Status != SourceState.Done) return Conflicting(ErrorCodes.SourceNotDone);
         if (source.DraftsSavedAt is not null) return Conflicting(ErrorCodes.DraftsAlreadySaved);
 
-        var questions = StoredResult.Questions(source.Result!);
+        var questions = QuestionsOf(source);
         var picked = request.Indexes?.Distinct().Order().ToList() ?? [];
         if (picked.Count == 0 || picked[0] < 0 || picked[^1] >= questions.Count)
         {
@@ -120,19 +113,27 @@ public class SourcesController(
 
         // Added last first: lists show the newest first, so the first question ends up on top.
         picked.Reverse();
-        db.Questions.AddRange(picked.Select(index => DraftQuestion.From(questions[index], source, now)));
+        db.Questions.AddRange(picked.Select(index => questions[index](now)));
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created, new DraftsSavedResponse(picked.Count));
     }
 
+    // The questions in the result, in its order, each ready to be made into a row.
+    private static List<Func<DateTimeOffset, Question>> QuestionsOf(Source source) => source.Purpose switch
+    {
+        SourcePurpose.Import => [.. StoredImport.Questions(source.Result!)
+            .Select<PaperQuestion, Func<DateTimeOffset, Question>>(
+                question => now => ImportedQuestion.From(question, source, now))],
+        _ => [.. StoredResult.Questions(source.Result!)
+            .Select<GeneratedQuestion, Func<DateTimeOffset, Question>>(
+                question => now => DraftQuestion.From(question, source, now))],
+    };
+
     private async Task<IActionResult> StartFromTextAsync(long bankId, string text, CancellationToken cancellationToken)
     {
-        if (text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length < MinWords)
-        {
-            return Invalid("text", ErrorCodes.TextTooShort);
-        }
+        if (!SourceText.HasEnoughWords(text)) return Invalid("text", ErrorCodes.TextTooShort);
 
         // Far more than the job will use isn't worth storing. Cleaning shrinks text, so keep well over the limit.
         var enough = generation.Value.MaxTextChars * 2;
@@ -198,21 +199,6 @@ public class SourcesController(
         }
 
         return StatusCode(StatusCodes.Status202Accepted, new SourceStartedResponse(source.Id));
-    }
-
-    private Task<bool> OwnsBankAsync(long bankId, CancellationToken cancellationToken) =>
-        db.Banks.OwnedBy(User.GetUserId()).AnyAsync(b => b.Id == bankId, cancellationToken);
-
-    private bool Allowed(string name) =>
-        uploadRules.Value.Types.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
-
-    // Keeps the extension, which says how the file is read.
-    private static string Shorten(string name)
-    {
-        if (name.Length <= Source.FileNameMaxLength) return name;
-
-        var extension = Path.GetExtension(name);
-        return name[..(Source.FileNameMaxLength - extension.Length)] + extension;
     }
 
     private ObjectResult Invalid(string field, string code) =>

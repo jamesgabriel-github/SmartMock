@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Text;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
@@ -9,18 +8,9 @@ namespace SmartMock.Api.Sources.Reading;
 /// <summary>The paragraphs of a Word document, tables included. Headers, footers and notes are left out.</summary>
 public static class DocxText
 {
-    // A .docx is a zip, and a small one can unpack into far more than a document ever holds.
-    private const long MaxUnpackedBytes = 100 * 1024 * 1024;
-
     public static ExtractedText Read(byte[] content, int enough, CancellationToken cancellationToken)
     {
-        using (var zip = new ZipArchive(new MemoryStream(content), ZipArchiveMode.Read))
-        {
-            if (zip.Entries.Sum(entry => entry.Length) > MaxUnpackedBytes)
-            {
-                throw new InvalidDataException("The document unpacks to more than SmartMock reads.");
-            }
-        }
+        DocxZip.CheckSize(content);
 
         using var document = WordprocessingDocument.Open(new MemoryStream(content), isEditable: false);
         var main = document.MainDocumentPart ?? throw new InvalidDataException("The document has no text part.");

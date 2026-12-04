@@ -45,12 +45,31 @@ public sealed class GenerationOptions
     public int UnsavedSourceDays { get; set; } = 7;
 }
 
+/// <summary>The Import section: importing a test paper. The last three are checked in the browser, which reads
+/// the photos, so GET /api/me sends them.</summary>
+public sealed class ImportOptions
+{
+    public const string Section = "Import";
+
+    public int MaxQuestions { get; set; } = 200;
+
+    public int MaxPhotos { get; set; } = 10;
+
+    public int MaxOcrPages { get; set; } = 10;
+
+    public int MaxPhotoMb { get; set; } = 10;
+}
+
 /// <summary>The RateLimits section (docs/06 section 9). Policies arrive with their endpoints.</summary>
 public sealed class RateLimitOptions
 {
     public const string Section = "RateLimits";
 
     public FixedWindow Generate { get; set; } = new() { Permits = 20, WindowMinutes = 60 };
+
+    public FixedWindow ImportFile { get; set; } = new() { Permits = 30, WindowMinutes = 60 };
+
+    public FixedWindow Import { get; set; } = new() { Permits = 30, WindowMinutes = 60 };
 
     public FixedWindow SharedRead { get; set; } = new() { Permits = 60, WindowMinutes = 1 };
 

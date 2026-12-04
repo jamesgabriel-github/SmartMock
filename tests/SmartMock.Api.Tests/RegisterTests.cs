@@ -29,8 +29,11 @@ public class RegisterTests(DatabaseFixture app)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var me = await ApiClient.JsonAsync(response);
         Assert.Equal(
-            ["id", "displayName", "firstName", "email", "age", "language"],
+            ["id", "displayName", "firstName", "email", "age", "language", "importLimits"],
             me.EnumerateObject().Select(p => p.Name));
+        var limits = me.GetProperty("importLimits");
+        Assert.Equal(["maxPhotos", "maxOcrPages", "maxPhotoMb"], limits.EnumerateObject().Select(p => p.Name));
+        Assert.All(limits.EnumerateObject(), limit => Assert.Equal(10, limit.Value.GetInt32()));
         Assert.Equal("Ana Marie Reyes", me.GetProperty("displayName").GetString());
         Assert.Equal("Ana", me.GetProperty("firstName").GetString());
         Assert.Equal(email, me.GetProperty("email").GetString());

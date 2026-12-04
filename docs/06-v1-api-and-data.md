@@ -366,7 +366,7 @@ Auth column: **User** = signed in, **Anyone** = works signed out too. All POST, 
   - `format_invalid`
 
   Blank wrong options, items and alternates are dropped. Fields that don't belong to the format are cleared.
-- **`Question`:** every column from section 3 in camelCase, plus `canBeMultipleChoice` (objective with exactly 3 wrong options).
+- **`Question`:** every column from section 3 in camelCase, plus `canBeMultipleChoice` (objective with exactly 3 wrong options), `sourceKind` and `sourceLabel` (its source's `kind` and `label`; both null for a hand-written or copied question, or when the source is gone).
 
 ### 5.3 Generating drafts
 

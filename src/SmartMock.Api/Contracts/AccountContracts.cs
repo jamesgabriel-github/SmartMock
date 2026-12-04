@@ -1,3 +1,4 @@
+using SmartMock.Api.Config;
 using SmartMock.Api.Data;
 
 namespace SmartMock.Api.Contracts;
@@ -32,14 +33,23 @@ public sealed class PreferencesRequest
 
 public sealed record PreferencesResponse(string Language);
 
-/// <summary>The signed-in user. The birthdate isn't sent back; the menu shows the age.</summary>
-public sealed record MeResponse(Guid Id, string DisplayName, string FirstName, string Email, int Age, string Language)
+/// <summary>What the Import a test tab checks in the browser, which reads the photos (docs/06 section 2).</summary>
+public sealed record ImportLimits(int MaxPhotos, int MaxOcrPages, int MaxPhotoMb)
 {
-    public static MeResponse From(AppUser user, DateOnly today) => new(
+    public static ImportLimits From(ImportOptions options) =>
+        new(options.MaxPhotos, options.MaxOcrPages, options.MaxPhotoMb);
+}
+
+/// <summary>The signed-in user. The birthdate isn't sent back; the menu shows the age.</summary>
+public sealed record MeResponse(
+    Guid Id, string DisplayName, string FirstName, string Email, int Age, string Language, ImportLimits ImportLimits)
+{
+    public static MeResponse From(AppUser user, DateOnly today, ImportOptions imports) => new(
         user.Id,
         user.DisplayName,
         AppUser.FirstNameOf(user.DisplayName),
         user.Email!,
         Auth.Age.On(user.Birthdate, today),
-        user.Language);
+        user.Language,
+        ImportLimits.From(imports));
 }

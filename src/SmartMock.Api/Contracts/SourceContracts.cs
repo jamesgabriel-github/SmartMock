@@ -26,10 +26,11 @@ public sealed class SaveDraftsRequest
 
 public sealed record DraftsSavedResponse(int Created);
 
-/// <summary>SourceStatus in docs/06 section 5.3. The text, the sentences and the result are only there once
-/// the job is done.</summary>
+/// <summary>SourceStatus in docs/06 sections 5.3 and 5.3a. The text, the sentences and the result are only
+/// there once the source is done, and an import has no sentences.</summary>
 public sealed record SourceStatusResponse(
     long Id,
+    string Purpose,
     string Kind,
     string Label,
     string Status,
@@ -43,18 +44,21 @@ public sealed record SourceStatusResponse(
     public static SourceStatusResponse From(Source source)
     {
         var done = source.Status == SourceState.Done;
-        var stored = done ? StoredResult.Split(source.Result!) : default;
+        JsonNode? result = null, sentences = null;
+        if (done && source.Purpose == SourcePurpose.Import) result = StoredImport.Read(source.Result!);
+        else if (done) (result, sentences) = StoredResult.Split(source.Result!);
 
         return new SourceStatusResponse(
             source.Id,
+            EnumText.Of(source.Purpose),
             EnumText.Of(source.Kind),
             source.Label,
             EnumText.Of(source.Status),
             source.ErrorCode,
             source.TextTruncated,
             done ? source.ExtractedText : null,
-            stored.Sentences,
-            stored.Result,
+            sentences,
+            result,
             source.DraftsSavedAt?.UtcDateTime);
     }
 }

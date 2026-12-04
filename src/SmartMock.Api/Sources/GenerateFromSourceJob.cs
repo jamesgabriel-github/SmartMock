@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -73,7 +71,7 @@ public sealed class GenerateFromSourceJob(
 
         source.ExtractedText = text;
         source.TextTruncated = cut || raw.CutShort;
-        source.TextHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+        source.TextHash = SourceText.Hash(text);
         // A scanned PDF gives nothing, or only its page numbers.
         if (!text.Any(char.IsLetter)) throw new SourceException(ErrorCodes.NoTextFound);
 

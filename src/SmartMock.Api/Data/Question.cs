@@ -12,7 +12,7 @@ public class Question
 
     public Bank Bank { get; set; } = null!;
 
-    /// <summary>The generation run it came from. Null for a hand-written question.</summary>
+    /// <summary>The generation run or import it came from. Null for a hand-written or copied question.</summary>
     public long? SourceId { get; set; }
 
     public Source? Source { get; set; }
@@ -23,7 +23,7 @@ public class Question
     public string Prompt { get; set; } = "";
 
     /// <summary>Objective: the correct answer. True or false: True or False. Enumeration: the items joined
-    /// with "; ", for display only.</summary>
+    /// with "; ", for display only. Empty only on an imported draft whose answer wasn't found.</summary>
     public string Answer { get; set; } = "";
 
     /// <summary>Enumeration only: at least 2.</summary>
@@ -44,7 +44,13 @@ public class Question
 
     public QuestionOrigin Origin { get; set; }
 
-    // Filled by the generator.
+    /// <summary>Imported only: what to check (docs/07 section 3.5). Cleared when the question is edited.</summary>
+    public List<string> ImportFlags { get; set; } = [];
+
+    /// <summary>Imported only: the paper's wrong choices beyond 3, kept until the question is edited.</summary>
+    public List<string> DroppedOptions { get; set; } = [];
+
+    // Filled by the generator. An import fills the language and the excerpt.
 
     public string? Rule { get; set; }
 

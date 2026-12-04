@@ -21,8 +21,14 @@ public sealed class QuestionStatusRequest
     public string? Status { get; set; }
 }
 
-public sealed record MarkAllReadyResponse(int Updated);
+/// <param name="NeedAnswer">The drafts that stayed drafts, because they have no answer.</param>
+public sealed record MarkAllReadyResponse(int Updated, int NeedAnswer);
 
+/// <summary>Where a question came from: its source's kind and label, and nothing else of it.</summary>
+public sealed record QuestionSource(SourceKind Kind, string Label);
+
+/// <summary>sourceKind and sourceLabel are null for a question without a source: a hand-written or copied one.
+/// </summary>
 public sealed record QuestionResponse(
     long Id,
     long BankId,
@@ -40,11 +46,15 @@ public sealed record QuestionResponse(
     decimal? Score,
     string? Language,
     string? SourceExcerpt,
+    IReadOnlyList<string> ImportFlags,
+    IReadOnlyList<string> DroppedOptions,
+    string? SourceKind,
+    string? SourceLabel,
     DateTime CreatedAt,
     DateTime UpdatedAt,
     bool CanBeMultipleChoice)
 {
-    public static QuestionResponse From(Question question) => new(
+    public static QuestionResponse From(Question question, QuestionSource? source) => new(
         question.Id,
         question.BankId,
         EnumText.Of(question.Format),
@@ -61,6 +71,10 @@ public sealed record QuestionResponse(
         question.Score,
         question.Language,
         question.SourceExcerpt,
+        question.ImportFlags,
+        question.DroppedOptions,
+        source is null ? null : EnumText.Of(source.Kind),
+        source?.Label,
         question.CreatedAt.UtcDateTime,
         question.UpdatedAt.UtcDateTime,
         question.Format == QuestionFormat.Objective && question.WrongOptions.Count == Question.MaxWrongOptions);

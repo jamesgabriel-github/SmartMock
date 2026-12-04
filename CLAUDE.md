@@ -81,7 +81,7 @@ src/SmartMock.Api/              ASP.NET Core API; serves the built React app in 
   Controllers/, Contracts/      Endpoints, and one input class per request body
   Data/                         Entities, AppDbContext, OwnedBy (a user's own rows) and Migrations/
   Questions/                    Rules for questions: validation, answer comparison, check_explanation
-  Sources/                      Generating drafts: the Hangfire job, its queue and the stored result; Web/ downloads pages safely, Reading/ gets the text out of pages and files
+  Sources/                      Generating drafts: the Hangfire job, its queue and the stored result; imported drafts and results; Web/ downloads pages safely, Reading/ gets the text out of pages and files, and a test paper's lines for the import box
   TestTaking/                   Tests: checking the settings, picking and copying the questions, grading and the "in a row" count; works on objects only, so guest tests can use it
   Progress/                     The day streak, 7-day chart and recent average, worked out from finished tests
   Sharing/                      Share codes, finding a bank by its code, the wrong-code limit, saving copies and guests' tests (in memory)

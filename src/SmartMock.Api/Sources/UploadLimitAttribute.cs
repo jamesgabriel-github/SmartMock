@@ -12,7 +12,7 @@ namespace SmartMock.Api.Sources;
 public sealed class UploadLimitAttribute : Attribute, IResourceFilter
 {
     // The form wraps the file in a few headers and a boundary.
-    private const long FormOverhead = 64 * 1024;
+    internal const long FormOverhead = 64 * 1024;
 
     public void OnResourceExecuting(ResourceExecutingContext context)
     {

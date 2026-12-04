@@ -20,6 +20,7 @@ public class AuthController(
     SignInManager<AppUser> signIn,
     AppCalendar calendar,
     IOptions<AppOptions> app,
+    IOptions<ImportOptions> imports,
     TimeProvider clock) : ControllerBase
 {
     /// <summary>The readable cookie whose value React sends back in the X-XSRF-TOKEN header.</summary>
@@ -83,7 +84,7 @@ public class AuthController(
         }
 
         await signIn.SignInAsync(user, isPersistent: false);
-        return StatusCode(StatusCodes.Status201Created, MeResponse.From(user, today));
+        return StatusCode(StatusCodes.Status201Created, MeResponse.From(user, today, imports.Value));
     }
 
     [AllowAnonymous]
@@ -100,7 +101,7 @@ public class AuthController(
         if (result.IsLockedOut) return ApiProblems.Result(HttpContext, StatusCodes.Status423Locked, ErrorCodes.LockedOut);
         if (!result.Succeeded) return LoginFailed();
 
-        return MeResponse.From(user, calendar.Today());
+        return MeResponse.From(user, calendar.Today(), imports.Value);
     }
 
     [HttpPost("logout")]

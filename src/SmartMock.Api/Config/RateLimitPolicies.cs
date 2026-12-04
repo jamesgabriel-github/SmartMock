@@ -11,6 +11,8 @@ namespace SmartMock.Api.Config;
 public static class RateLimitPolicies
 {
     public const string Generate = "generate";
+    public const string ImportFile = "import-file";
+    public const string Import = "import";
     public const string SharedRead = "shared-read";
     public const string SharedStart = "shared-start";
     public const string SharedAnswer = "shared-answer";
@@ -35,6 +37,8 @@ public static class RateLimitPolicies
                 return ValueTask.CompletedTask;
             };
             limiter.AddPolicy(Generate, context => Window(context, limits => limits.Generate));
+            limiter.AddPolicy(ImportFile, context => Window(context, limits => limits.ImportFile));
+            limiter.AddPolicy(Import, context => Window(context, limits => limits.Import));
             limiter.AddPolicy(SharedRead, context => Window(context, limits => limits.SharedRead));
             limiter.AddPolicy(SharedStart, context => Window(context, limits => limits.SharedStart));
             limiter.AddPolicy(SharedAnswer, context => Window(context, limits => limits.SharedAnswer));

@@ -23,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
         configuration.Properties<QuestionFormat>().HaveConversion<EnumTextConverter<QuestionFormat>>();
         configuration.Properties<QuestionStatus>().HaveConversion<EnumTextConverter<QuestionStatus>>();
         configuration.Properties<QuestionOrigin>().HaveConversion<EnumTextConverter<QuestionOrigin>>();
+        configuration.Properties<SourcePurpose>().HaveConversion<EnumTextConverter<SourcePurpose>>();
         configuration.Properties<SourceKind>().HaveConversion<EnumTextConverter<SourceKind>>();
         configuration.Properties<SourceState>().HaveConversion<EnumTextConverter<SourceState>>();
         configuration.Properties<TestStyle>().HaveConversion<EnumTextConverter<TestStyle>>();
@@ -87,6 +88,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
             question.Property(q => q.Items).IsRequired().HasDefaultValueSql("'{}'");
             question.Property(q => q.WrongOptions).IsRequired().HasDefaultValueSql("'{}'");
             question.Property(q => q.AcceptedAnswers).IsRequired().HasDefaultValueSql("'{}'");
+            question.Property(q => q.ImportFlags).IsRequired().HasDefaultValueSql("'{}'");
+            question.Property(q => q.DroppedOptions).IsRequired().HasDefaultValueSql("'{}'");
             question.Property(q => q.CheckExplanation).HasDefaultValue(false);
             question.Property(q => q.Score).HasPrecision(3, 2);
             question.HasOne(q => q.Bank).WithMany(b => b.Questions).HasForeignKey(q => q.BankId)
@@ -99,9 +102,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
         {
             source.ToTable("sources", table =>
             {
+                table.HasCheckConstraint("ck_sources_purpose", $"purpose in ({EnumText.SqlList<SourcePurpose>()})");
                 table.HasCheckConstraint("ck_sources_kind", $"kind in ({EnumText.SqlList<SourceKind>()})");
                 table.HasCheckConstraint("ck_sources_status", $"status in ({EnumText.SqlList<SourceState>()})");
             });
+            source.Property(s => s.Purpose).HasDefaultValue(SourcePurpose.Generate);
             source.Property(s => s.Label).IsRequired();
             source.Property(s => s.TextTruncated).HasDefaultValue(false);
             source.Property(s => s.Result).HasColumnType("jsonb");

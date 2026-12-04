@@ -41,6 +41,29 @@ public static class Documents
         return builder.Build();
     }
 
+    /// <summary>One A4 page with each piece of text at its own place, for columns and choices side by side.
+    /// </summary>
+    public static byte[] PlacedPdf(params (double X, double Y, string Text, bool Bold)[] pieces)
+    {
+        var builder = new PdfDocumentBuilder();
+        var plain = builder.AddStandard14Font(Standard14Font.Helvetica);
+        var bold = builder.AddStandard14Font(Standard14Font.HelveticaBold);
+        var page = builder.AddPage(PageSize.A4);
+        foreach (var piece in pieces)
+        {
+            page.AddText(piece.Text, 11, new PdfPoint(piece.X, piece.Y), piece.Bold ? bold : plain);
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>A file of docs/data/import.</summary>
+    public static byte[] ImportSample(string name) =>
+        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "import", name));
+
+    public static string ImportSampleText(string name) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "import", name)).ReplaceLineEndings("\n");
+
     public static byte[] Docx(params OpenXmlElement[] content)
     {
         using var stream = new MemoryStream();

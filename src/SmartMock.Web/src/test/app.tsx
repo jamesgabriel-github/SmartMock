@@ -17,6 +17,7 @@ export const ana: Me = {
   email: 'ana@example.com',
   age: 18,
   language: 'en',
+  importLimits: { maxPhotos: 10, maxOcrPages: 10, maxPhotoMb: 10 },
 }
 
 /** Home's heading, which changes with the time of day. */

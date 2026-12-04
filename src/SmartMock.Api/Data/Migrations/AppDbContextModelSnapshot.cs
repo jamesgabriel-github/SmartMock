@@ -550,6 +550,13 @@ namespace SmartMock.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.PrimitiveCollection<List<string>>("DroppedOptions")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("dropped_options")
+                        .HasDefaultValueSql("'{}'");
+
                     b.Property<string>("Explanation")
                         .HasColumnType("text")
                         .HasColumnName("explanation");
@@ -558,6 +565,13 @@ namespace SmartMock.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("format");
+
+                    b.PrimitiveCollection<List<string>>("ImportFlags")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("import_flags")
+                        .HasDefaultValueSql("'{}'");
 
                     b.PrimitiveCollection<List<string>>("Items")
                         .IsRequired()
@@ -628,7 +642,7 @@ namespace SmartMock.Api.Data.Migrations
 
                             t.HasCheckConstraint("ck_questions_language", "language in ('en', 'fil')");
 
-                            t.HasCheckConstraint("ck_questions_origin", "origin in ('manual', 'basic')");
+                            t.HasCheckConstraint("ck_questions_origin", "origin in ('manual', 'basic', 'imported')");
 
                             t.HasCheckConstraint("ck_questions_prompt", "char_length(prompt) between 1 and 1000");
 
@@ -683,6 +697,13 @@ namespace SmartMock.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("label");
 
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("generate")
+                        .HasColumnName("purpose");
+
                     b.Property<string>("Result")
                         .HasColumnType("jsonb")
                         .HasColumnName("result");
@@ -721,7 +742,9 @@ namespace SmartMock.Api.Data.Migrations
 
                     b.ToTable("sources", null, t =>
                         {
-                            t.HasCheckConstraint("ck_sources_kind", "kind in ('text', 'url', 'file')");
+                            t.HasCheckConstraint("ck_sources_kind", "kind in ('text', 'url', 'file', 'photos')");
+
+                            t.HasCheckConstraint("ck_sources_purpose", "purpose in ('generate', 'import')");
 
                             t.HasCheckConstraint("ck_sources_status", "status in ('queued', 'extracting', 'generating', 'done', 'failed')");
                         });

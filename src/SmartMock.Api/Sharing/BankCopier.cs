@@ -44,6 +44,8 @@ public static class BankCopier
         Score = question.Score,
         Language = question.Language,
         SourceExcerpt = question.SourceExcerpt,
+        ImportFlags = [.. question.ImportFlags],
+        DroppedOptions = [.. question.DroppedOptions],
         // The source is the owner's, so the copy doesn't point at it.
         SourceId = null,
         CreatedAt = question.CreatedAt,

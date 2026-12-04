@@ -496,6 +496,7 @@ export const tl: Record<keyof typeof en, string> = {
   'errors.wrong_option_matches_answer': 'May maling pagpipilian na kapareho ng sagot.',
   'errors.status_invalid': 'Pumili ng Burador o Handa.',
   'errors.text_too_short': 'Mag-paste ng kahit ilang pangungusap.',
+  'errors.text_too_long': 'Sobra ang haba ng teksto para basahin ng SmartMock nang minsanan. I-import ang test nang paunti-unti.',
   'errors.url_invalid': 'Ilagay ang buong web address na nagsisimula sa http:// o https://.',
   'errors.url_scheme': 'Mga http at https na address lang ang gumagana.',
   'errors.url_private': 'Nasa pribadong network ang address na iyan. Gumamit ng pampublikong web page.',
@@ -508,10 +509,13 @@ export const tl: Record<keyof typeof en, string> = {
   'errors.file_too_large': 'Higit 10 MB ang file na iyan.',
   'errors.file_unreadable': 'Hindi namin mabuksan ang file na iyan. Baka sira ito o may password.',
   'errors.no_text_found':
-    'Wala kaming nakitang teksto. Kailangan ng OCR ang mga na-scan na PDF at larawan, na wala pa sa SmartMock.',
+    'Wala kaming nakitang teksto. Kung na-scan na test paper ito, mababasa ito ng Mag-import ng test sa device na ito.',
   'errors.no_questions':
     'Walang tanong na nabuo mula sa tekstong ito. Pinakamahusay ang basic mode sa mga pangungusap na parang nasa textbook.',
   'errors.generation_failed': 'May nangyaring mali habang gumagawa ng mga tanong. Subukan ulit.',
+  'errors.no_questions_found':
+    'Wala kaming nakitang mga tanong na may numero. Siguraduhing nagsisimula sa numero ang bawat tanong, gaya ng 1. o 1).',
+  'errors.answer_needed': 'Idagdag muna ang sagot bago ito gawing Handa.',
   'errors.source_not_done': 'Hindi pa handa ang mga tanong.',
   'errors.no_drafts_picked': 'Lagyan ng tsek ang kahit isang tanong.',
   'errors.drafts_already_saved': 'Na-save na ang mga burador na ito.',

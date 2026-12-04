@@ -25,7 +25,8 @@ public static class DraftQuestion
             BankId = source.BankId,
             SourceId = source.Id,
             Format = format,
-            Prompt = Fit(generated.Prompt),
+            // A sentence is at most 40 words, but one of those words could be thousands of characters long.
+            Prompt = SourceText.FitPrompt(generated.Prompt),
             Answer = format == QuestionFormat.Enumeration ? string.Join("; ", items) : generated.Answer,
             Items = items,
             WrongOptions = objective ? [.. generated.Options] : [],
@@ -43,8 +44,4 @@ public static class DraftQuestion
             UpdatedAt = now,
         };
     }
-
-    // A sentence is at most 40 words, but one of those words could be thousands of characters long.
-    private static string Fit(string prompt) =>
-        prompt.Length <= Question.PromptMaxLength ? prompt : prompt[..(Question.PromptMaxLength - 1)] + "…";
 }

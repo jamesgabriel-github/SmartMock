@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 14, step 1: the test paper parser (2026-12-04).
-- **Next:** Milestone 14, step 2: file readers, database and the two endpoints. Then steps 3 and 4, and Milestone 15, Ready for launch.
+- **Last finished:** Milestone 14, step 2: file readers, database and the two endpoints (2026-12-05).
+- **Next:** Milestone 14, step 3: the Import a test tab. Then step 4, and Milestone 15, Ready for launch.
 
 ## To build
 
@@ -15,19 +15,13 @@ The full prompt and check list for each milestone are in `docs/04-build-guide-cl
 
 ### Milestone 14: Import a test
 
-Specs: `docs/07-import-a-test.md` (photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns). Gab approved a plan in four steps, stopping after each one. Step 1 (the parser) is done. Gab's decisions and the approved choices are under Milestone 14 in `HISTORY.md`.
-
-Step 2, file readers, database and API:
-
-- [ ] **File readers:** new `Sources/Reading/DocxLines` (`docs/07` 8.4) and `PdfLines` (8.5), written to the box with `BoxText`. Leave `DocxText` and `PdfText` working as now; share their zip-size check.
-- [ ] **Database:** a migration for `questions.import_flags`, `questions.dropped_options`, origin `imported`, `sources.purpose` and kind `photos`, then apply it to the local `smartmock` database.
-- [ ] **Endpoints:** `imports/file-text` (the file kept in memory only, .md returned as written) and `banks/{id}/imports`, both run in the request (no Hangfire job). `SaveDrafts` and the source status branch on `purpose`. Share the bank and upload checks with `SourcesController`.
-- [ ] **Missing answers:** Mark ready refuses an empty answer (409 `answer_needed`), mark-all-ready skips those and reports `needAnswer`, and saving in the editor clears flags and dropped options. A copied bank keeps both.
-- [ ] **The rest:** the `Import` config section, `importLimits` in `Me`, the `import-file` and `import` rate limits (30 an hour), the codes `text_too_long`, `no_questions_found` and `answer_needed` in `en.ts` and `tl.ts`, the new `no_text_found` wording, and the Import tests in `docs/06` section 10.
+Specs: `docs/07-import-a-test.md` (photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns). Gab approved a plan in four steps, stopping after each one. Steps 1 (the parser) and 2 (file readers, database, endpoints) are done. Gab's decisions and the approved choices are under Milestone 14 in `HISTORY.md`.
 
 Step 3, the tab:
 
 - [ ] **The tab:** one text box, the upload popup, the result list, and import flags on question cards and in the editor. Take layout and styles from `Importer` and `UploadDialog` in the prototype, using tokens. .txt and .md are read in the browser. No "New" badge.
+- [ ] **The server's new fields:** the React `Question` type needs `importFlags`, `droppedOptions`, `sourceKind`, `sourceLabel` and origin `imported` (`originLabel` in `pages/Bank/labels.ts` and the question editor treat anything not hand-written as generated). `useMarkAllReady` and its mock in `test/banks.ts` need `needAnswer`, with the "{n} still need an answer" toast. The source type needs `purpose`.
+- [ ] **Text:** the box's limit can reuse `MAX_TEXT_CHARS` in `pages/Bank/Generate/checkSource.ts`. A line for `stats.truncated` ("Only the first {n} questions were kept. Import the rest separately."), and warning-colored import flag pills.
 
 Step 4, photos and scanned PDFs:
 
@@ -77,7 +71,7 @@ Gab, before launch:
 
 - .NET SDK 10.0.404, Node 24.11.1, `dotnet-ef` 10.0.5 (older than the EF packages, so it prints a warning; `dotnet tool update --global dotnet-ef` clears it).
 - PostgreSQL 18.4 runs as a Windows service. `psql` isn't on PATH; it's in `C:\Program Files\PostgreSQL\18\bin\`.
-- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts`, `BanksAndQuestions`, `Sources` and `Attempts` migrations applied.
+- The local database connection is saved in .NET user secrets as `ConnectionStrings:Default`. The `smartmock` database exists, with the `InitialAccounts`, `BanksAndQuestions`, `Sources`, `Attempts` and `ImportATest` migrations applied.
 - `npm test` fails with "Vitest failed to find the runner" when the path starts with a lowercase `d:`. Use `D:\`. (A `root` setting in `vite.config.ts` didn't fix it.)
 - No Docker and no Python.
 

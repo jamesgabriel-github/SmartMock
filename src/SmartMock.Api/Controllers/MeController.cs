@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using SmartMock.Api.Auth;
 using SmartMock.Api.Config;
 using SmartMock.Api.Contracts;
@@ -10,8 +11,11 @@ namespace SmartMock.Api.Controllers;
 
 [ApiController]
 [Route("api/me")]
-public class MeController(UserManager<AppUser> users, SignInManager<AppUser> signIn, AppCalendar calendar)
-    : ControllerBase
+public class MeController(
+    UserManager<AppUser> users,
+    SignInManager<AppUser> signIn,
+    AppCalendar calendar,
+    IOptions<ImportOptions> imports) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<MeResponse>> Get()
@@ -19,7 +23,7 @@ public class MeController(UserManager<AppUser> users, SignInManager<AppUser> sig
         var user = await CurrentUserAsync();
         if (user is null) return Unauthorized();
 
-        return MeResponse.From(user, calendar.Today());
+        return MeResponse.From(user, calendar.Today(), imports.Value);
     }
 
     [HttpGet("preferences")]

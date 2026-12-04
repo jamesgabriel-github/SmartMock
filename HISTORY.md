@@ -25,7 +25,7 @@ Search for the heading `### Milestone N`. Most milestones have two: one under **
 | Guests | 11 |
 | Voice | 12 |
 | Filipino and Taglish, spelling swaps | 13 |
-| Import a test, the test paper parser | 14 |
+| Import a test: the test paper parser, file readers for the box, the endpoints | 14 |
 
 ## Milestones finished
 
@@ -44,7 +44,7 @@ Search for the heading `### Milestone N`. Most milestones have two: one under **
 | 11 | Guests take a test from a share code | Done |
 | 12 | Voice | Done |
 | 13 | Filipino and Taglish | Done |
-| 14 | Import a test | Step 1 of 4 done |
+| 14 | Import a test | Steps 1 and 2 of 4 done |
 
 ## What exists
 
@@ -325,6 +325,21 @@ Plan approved by Gab (2026-12-04), in four steps, stopping after each: the parse
 - **Tests:** in `tests/SmartMock.Generation.Tests/Import/`, with the 11 sample papers in `docs/data/import/` against their expected results (none changed). At the end: 532 generator and 579 API tests, all passing. React wasn't changed. They were run with `-c Release`, because an API running from the Debug build locks its files.
 - **Not tried:** a real test paper. Only the made-up samples.
 
+#### Step 2: file readers, database and the two endpoints (done, 2026-12-05)
+
+- **No new package, and no tab yet.** React changed only in `errors.*` wording, `Me.importLimits` and the test fixture.
+- **Endpoints:** `Controllers/ImportsController`: `POST /api/imports/file-text` (multipart, stores nothing) and `POST /api/banks/{id}/imports` (parses in the request, saves one `done` source with `purpose = import`). `GET /api/sources/{id}` and `SaveDrafts` branch on `Source.Purpose`; an import's result is sent as stored, without `sentences`.
+- **Readers (`Sources/Reading/`):** `BoxFile.Read(kind, content, limit)` gives a file's text for the box. `.docx` goes through `DocxLines` (with `DocxNumbering` and `DocxStyles`), `.pdf` through `PdfLines` and the row reader `PdfPage`, both then through `BoxText.Write`; `.txt` and `.md` come back as written. `DocxText` and `PdfText` still serve Generate drafts.
+- **Never on disk:** ASP.NET writes uploads over 64 KB to a temp file. `UploadInMemoryAttribute` keeps the form in memory and runs before antiforgery, which also reads it. A test watches the temp folder, with a Generate drafts upload as the control.
+- **Helpers to reuse:** `Sources/UploadedFile.ReadAsync` (the upload checks), `db.Banks.OwnsAsync` (in `Data/Ownership.cs`), `SourceText.Prepare`, `CutAt`, `HasEnoughWords`, `Hash` and `FitPrompt`, `Reading/DocxZip.CheckSize`. In tests: `Support/Imports.cs`, and `PlacedPdf` and `ImportSample` in `Support/Documents.cs`.
+- **Database:** migration `ImportATest`: `sources.purpose`, `questions.import_flags` and `dropped_options`, origin `imported`, kind `photos`. Applied to the local `smartmock` database.
+- **Questions:** responses add `importFlags`, `droppedOptions`, `sourceKind` and `sourceLabel`. Marking Ready with an empty answer is 409 `answer_needed`; mark-all-ready returns `{ updated, needAnswer }`; saving in the editor clears the flags and dropped options; a copied bank keeps both.
+- **Config:** the `Import` section (`ImportOptions`), sent to the app as `importLimits` in `Me`. Rate limits `ImportFile` and `Import`, 30 an hour each.
+- **Tests:** `ImportReadingTests`, `ImportTests` and `ImportedQuestionTests`. At the end: 532 generator, 628 API and 1062 React tests, all passing; lint clean; the React build passes with the chunk-size warning (546 kB). The .NET ones were run with `-c Release`, for the same reason as step 1.
+- **Checked:** two school-style PDFs printed by headless Edge, sent through both endpoints on a throwaway database: a two-column justified paper (14 of 14 questions, answers from bold) and a mixed one (tabbed choices, a 2 by 2 grid, a wrapped question, a list, true or false, identification, a key table; all 7 items and their answers).
+- **Known limits:** in a PDF, underlines and highlights aren't seen, and headers, footers and page numbers come through as lines (one may join a choice, and a centred footer on a two-column page may land after the left column). In a .docx, one bold choice among several tabbed on a line gets no `*`, because `docs/07` marks whole lines.
+- **Not tried:** a real test paper or a PDF saved from Word (Gab's check is in step 4), and nothing in a browser, as there's no tab yet.
+
 ## Decisions made while building
 
 ### Milestone 14
@@ -355,6 +370,24 @@ Made while building step 1, not yet seen by Gab:
 - Answers are compared as grading does (one final period ignored). The editor's `AnswerText.Same` is unchanged.
 - `refersToChoices` has more phrases than `docs/07` lists, such as "all of these" and "both a and c".
 - An answer over 1,000 characters isn't split into alternates.
+
+Gab, 2026-12-05, while building step 2:
+
+- A PDF is read with the app's own row reader (`PdfPage`), not PdfPig's Docstrum blocks, which put choices set side by side out of order. `docs/07` 8.5 was rewritten.
+
+Approved with the step 2 plan:
+
+- An imported draft drops a wrong option that's the same as its answer (a paper listing a choice twice).
+- `label` is required when `from` is `file` or `photos`, and cut at 200 characters. Typed text is labelled "Typed or pasted text". For `file` it's also saved as `file_name`.
+- In a PDF only bold choices get a `*`.
+
+Made while building step 2, not yet seen by Gab:
+
+- A PDF page is two columns only where numbered questions (a number and at least three words) start on both sides of an empty strip, so a key set in rows is read across.
+- A row of PDF choices with only some bold is split into a line each, so the bold one is marked. A plain number or letter before bold text doesn't count against it.
+- Slanted PDF text (watermarks) is dropped. A number or letter set far before its text stays with it.
+- In a .docx, the older-Word copy of a text box is skipped.
+- `.txt` and `.md` line endings become `\n`. An unknown `from` is `validation_failed`. `text_too_long` is checked before `text_too_short`.
 
 ### Milestone 13
 

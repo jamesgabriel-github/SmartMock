@@ -5,11 +5,12 @@ using SmartMock.Api.Config;
 using SmartMock.Api.Jobs;
 using SmartMock.Api.Sources.Web;
 using SmartMock.Generation;
+using SmartMock.Generation.Import;
 using SmartMock.Generation.Rules;
 
 namespace SmartMock.Api.Sources;
 
-/// <summary>Everything generating drafts needs: the generator, the readers and Hangfire.</summary>
+/// <summary>Everything the draft tabs need: the generator, the test paper parser, the readers and Hangfire.</summary>
 public static class SourceServices
 {
     // The page asks every second. Hangfire's own default would leave a job waiting up to 15.
@@ -20,6 +21,12 @@ public static class SourceServices
         var rules = BasicModeRules.Load();
         services.AddSingleton(rules);
         services.AddSingleton<IQuestionGenerator, RuleBasedQuestionGenerator>();
+        services.AddSingleton(ImportRules.Load());
+        services.AddSingleton<TestPaperParser>();
+        services.AddOptions<ImportOptions>()
+            .Bind(configuration.GetSection(ImportOptions.Section))
+            .Validate(import => import.MaxQuestions >= 1, "Import:MaxQuestions must be at least 1.")
+            .ValidateOnStart();
 
         services.Configure<UploadsOptions>(configuration.GetSection(UploadsOptions.Section));
         services.Configure<UrlImportOptions>(configuration.GetSection(UrlImportOptions.Section));

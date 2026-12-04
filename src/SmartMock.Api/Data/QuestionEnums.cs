@@ -19,6 +19,7 @@ public enum QuestionOrigin
 {
     Manual,
     Basic,
+    Imported,
 }
 
 /// <summary>Enums are strings written as docs/06 writes them (objective, trueFalse), both in the database
