@@ -25,6 +25,26 @@ export function lineText({ words, rowAttributes, bbox }: Line) {
   }, '')
 }
 
+/** Capitals, digits and tall letters, which are all about as high as each other. */
+const TALL = /^[A-Z0-9bd]$/
+
+/** Fewer letters than this say too little about a page's print. */
+const ENOUGH = 10
+
+/** How high the page's print is, in pixels: the middle height of its tall letters, or null with too few to
+    tell. The reader measures them well even where it misreads them. */
+export function letterHeight(blocks: Block[]) {
+  const heights = blocks
+    .flatMap((block) => block.paragraphs)
+    .flatMap((paragraph) => paragraph.lines)
+    .flatMap((line) => line.words)
+    .flatMap((word) => word.symbols)
+    .filter((symbol) => TALL.test(symbol.text))
+    .map((symbol) => symbol.bbox.y1 - symbol.bbox.y0)
+    .sort((a, b) => a - b)
+  return heights.length < ENOUGH ? null : heights[Math.floor(heights.length / 2)]
+}
+
 /** A page's lines, with a blank line between paragraphs. */
 export function pageText(blocks: Block[]) {
   return blocks

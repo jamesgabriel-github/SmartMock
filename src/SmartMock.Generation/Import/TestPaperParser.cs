@@ -17,7 +17,7 @@ public sealed class TestPaperParser(ImportRules rules, BasicModeRules basicRules
     public ImportResult Parse(string text, bool fromPhoto, int maxQuestions)
     {
         var key = new AnswerKey(_words).Take(PaperLine.Of(text));
-        var (items, parts) = new PaperReader(_words).Read(key.Body);
+        var (items, parts, missing) = new PaperReader(_words).Read(key.Body);
         var (answers, unmatched) = KeyMatcher.Match(items, key.Groups);
 
         var builder = new QuestionBuilder(_words, _languages);
@@ -37,6 +37,7 @@ public sealed class TestPaperParser(ImportRules rules, BasicModeRules basicRules
                 KeyFound = key.Groups.Count > 0,
                 KeyEntries = key.Groups.Sum(group => group.Entries.Count),
                 KeyUnmatched = unmatched,
+                MissingNumbers = missing,
                 Parts = parts,
                 Truncated = truncated,
             },

@@ -367,6 +367,16 @@ Plan approved by Gab (2026-12-04), in four steps, stopping after each: the parse
 - **Known limits:** printed blanks (`_____`) are usually lost; some characters are misread ("1. b" as "L. b", "c. 30" as "e. 30"); the reader's paragraphs add blank lines. A scan with no readable words says "these photos". If the reader fails to start, its idle worker stays until a reload. Cancel pressed just as a page is handed over can log a harmless error from tesseract.js, and the library prints "Estimating resolution as N". A first read downloads about 9 MB, plus about 2 MB for pdf.js.
 - **Not tried:** a real test paper, a real phone, or a scan stored as JBIG2 or JPX.
 
+#### After step 4: small print and misread numbers (done, 2026-12-05)
+
+- **Why:** Gab's photo of a printed math paper (768×1024, capitals about 10px high) gave only 3 of 14 questions. "4." was read as "ts," so numbering stopped, and "14." as "1l,".
+- **Reading (Gab, 2026-12-05):** a page is read once as before, and `letterHeight` (`reading/layout.ts`) takes the middle height of its capitals and digits. Under 30px, `biggerEdge` (`reading/images.ts`) has it drawn again from the original to make them 32px, up to 3,500px on the long edge, and read again; if that fails, the first reading stands. `photoCanvas` takes an optional long edge, and smooths with `imageSmoothingQuality = 'high'`. Typeface detection was set aside: the reader can't use it.
+- **Parser (Gab, 2026-12-05):** one passed-over number no longer ends the numbering, unless it starts a line further down in the same part. `stats.missingNumbers` lists them, and the results say "Number {n} wasn't found. Check it in your text." (new Tagalog drafts). Results stored before have no list, so it defaults to empty. `docs/05` 5.6a, `docs/07` and the sample results in `docs/data/import/` say so.
+- **Tests:** at the end 539 generator, 628 API and 1288 React tests, all passing; lint clean; the React build passes with the chunk-size warning (597 kB). The .NET ones were run with `-c Release`.
+- **Checked** in headless Edge through the Vite dev server, calling `readPages`, then the parser on what it gave: Gab's photo 13 of 14 questions (4 read as "L.", and reported missing), the same page small inside a 3000×4000 picture 14 of 14, and an image-only PDF of it 14 of 14. About 5 to 6 seconds each, starting the reader included. Not clicked through the popup.
+- **Known limits:** no size reads everything: in the browser "4." was right on this photo at long edges 2400 to 3000 and 3400 to 3500, and "L." at 3200 to 3277. Digits and fractions in choices are sometimes misread without any sign ("4242" as "5242"). Two missing numbers in a row still end the numbering, and a misread last number isn't noticed. On a crop of only four questions, the reader moved the "d)" choices to the end, as if they were another column.
+- **Not tried:** a real phone, another real paper, or a real scanned PDF.
+
 ## Decisions made while building
 
 ### Milestone 14

@@ -468,6 +468,7 @@ Take the layout, wording, states and styles from these, split into real componen
 - **Stale note:** when the box changed after the questions were found, a warning line above the result reads "The text changed since these were found. Press Find questions again to update them."
 - **Summary:** "{n} questions found · {n} with answers · {source label}", and **Save {n} as drafts** (disabled at 0). The label is "Typed or pasted text", the file name, "{n} photos" or "{file name} (scanned)".
 - **Answer key line:** "Answer key found: {n} answers matched." or "No answer key found. Questions without an answer are saved as drafts marked Add the answer." When some key entries matched nothing: "{n} answers in the key didn't match a question: {numbers}."
+- **Missing numbers:** when the paper seems to skip a number, most likely a misread one, a warning line under the answer key line reads "Number {n} wasn't found. Check it in your text." or "Numbers {a}, {b} weren't found. Check them in your text." (Gab, 5 December 2026).
 - **One card per question**, each with a checkbox that starts ticked, grouped under its part name when the paper has parts. A card shows:
   - "#{number}", the format pill, and the import flags as warning pills (`docs/07` section 3.5)
   - the question

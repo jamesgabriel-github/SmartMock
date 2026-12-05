@@ -52,6 +52,8 @@ export type ImportResult = {
     keyEntries: number
     /** The numbers of the key's entries that matched no item. */
     keyUnmatched: number[]
+    /** Numbers the paper seems to skip, most likely misread. */
+    missingNumbers: number[]
     truncated: boolean
   }
 }

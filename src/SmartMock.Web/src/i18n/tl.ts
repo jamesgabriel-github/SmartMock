@@ -245,6 +245,8 @@ export const tl: Record<keyof typeof en, string> = {
   'import.keyFoundOne': 'May nahanap na susi sa pagwawasto: {n} sagot ang naitugma.',
   'import.keyUnmatched': '{n} sagot sa susi ang walang katugmang tanong: {numbers}.',
   'import.keyUnmatchedOne': '{n} sagot sa susi ang walang katugmang tanong: {numbers}.',
+  'import.missing': 'Hindi nahanap ang mga numerong {numbers}. Tingnan ang mga ito sa teksto mo.',
+  'import.missingOne': 'Hindi nahanap ang numerong {numbers}. Tingnan ito sa teksto mo.',
   'import.noKey':
     'Walang nahanap na susi sa pagwawasto. Ise-save ang mga tanong na walang sagot bilang burador na may markang Idagdag ang sagot.',
   'import.truncated': 'Ang unang {n} tanong lang ang itinabi. I-import nang hiwalay ang iba.',

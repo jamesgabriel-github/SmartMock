@@ -6,7 +6,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 14, step 4: photos and scanned PDFs, which completes Import a test (2026-12-05).
+- **Last finished:** Milestone 14, step 4: photos and scanned PDFs, which completes Import a test (2026-12-05). Then a fix for small print and misread numbers in photos (2026-12-05).
 - **Next:** Milestone 15, Ready for launch. Gab's check of Milestone 14 is under Waiting on Gab.
 
 ## To build
@@ -33,6 +33,7 @@ Gab, before launch:
 
 ### No milestone chosen yet
 
+- **Photos of part of a page:** on a crop of four questions, the reader moved the "d)" choices to the end, as if they were another column.
 - **Suggested accepted answers:** suggest other ways of writing the correct answer, for the user to add to **Also accept**.
 - **Smaller React bundle:** the main script is 596 kB (180 kB zipped), over Vite's 500 kB warning. Loading some pages only when opened would fix it. Milestone 15 at the latest. The photo reader and pdf.js are already loaded only when needed.
 

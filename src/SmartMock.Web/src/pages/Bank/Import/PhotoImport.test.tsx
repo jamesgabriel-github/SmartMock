@@ -36,11 +36,20 @@ function page(words: string) {
   return canvas
 }
 
-const wordsOn: Ocr['read'] = async (canvas) => canvas.dataset.words!
+type Read = (canvas: HTMLCanvasElement, onProgress: (share: number) => void) => Promise<string>
 
-function reader(readPage: Ocr['read'] = wordsOn) {
-  return { read: vi.fn(readPage), close: vi.fn() }
+const wordsOn: Read = async (canvas) => canvas.dataset.words!
+
+/** A reader that finds print of this height on every page, or can't tell. */
+function reader(readPage: Read = wordsOn, letterHeight: number | null = null) {
+  const read = vi.fn<Ocr['read']>(async (canvas, onProgress) => ({
+    text: await readPage(canvas, onProgress),
+    letterHeight,
+  }))
+  return { read, close: vi.fn() }
 }
+
+const reading = (text: string) => ({ text, letterHeight: null })
 
 function aPdf({ pages = 2, text = false } = {}) {
   return {
@@ -213,13 +222,51 @@ describe('reading photos', () => {
     await act(async () => starting.give(ocr))
     expect(popup()).toHaveTextContent('Reading photo 1 of 2…')
     act(() => report(0.5))
-    expect(within(popup()).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25')
+    // Half of the first photo's share is kept for a second reading.
+    expect(within(popup()).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '13')
     expect(pictures()).toHaveLength(2)
 
-    ocr.read.mockImplementation(async () => 'the second page')
+    ocr.read.mockImplementation(async () => reading('the second page'))
     await act(async () => first.give('the first page'))
     await closed()
     expect(box()).toHaveValue('the first page\n\nthe second page')
+  })
+
+  it('reads a photo with small print again, drawn bigger', async () => {
+    ocr = reader(wordsOn, 10)
+    fake.photo.mockImplementation(async (_, __, longEdge?: number) => page(longEdge ? 'read well' : 'ts, misread'))
+    const { user } = await withPhotos(one)
+
+    await user.click(popupButton('Read 1 photo'))
+    await closed()
+
+    // The pretend canvas is 300 wide, so letters 10 high call for 960.
+    expect(fake.photo.mock.calls.map((call) => call[2])).toEqual([undefined, 960])
+    expect(box()).toHaveValue('read well')
+  })
+
+  it('reads a photo once when its print is big enough', async () => {
+    ocr = reader(wordsOn, 40)
+    const { user } = await withPhotos(one)
+
+    await user.click(popupButton('Read 1 photo'))
+    await closed()
+
+    expect(ocr.read).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the first reading when the bigger picture can’t be drawn', async () => {
+    ocr = reader(wordsOn, 10)
+    fake.photo.mockImplementation(async (_, __, longEdge?: number) => {
+      if (longEdge) throw new Error('out of memory')
+      return page('the first reading')
+    })
+    const { user } = await withPhotos(one)
+
+    await user.click(popupButton('Read 1 photo'))
+    await closed()
+
+    expect(box()).toHaveValue('the first reading')
   })
 
   it('stops on Cancel and keeps the photos', async () => {
@@ -379,6 +426,26 @@ describe('a PDF in the upload popup', () => {
     expect(sent(api, find)[0].body).toMatchObject({ from: 'photos', label: 'math.pdf (scanned)' })
   })
 
+  it('draws a scanned page bigger when its print is small', async () => {
+    const pdf = aPdf({ pages: 1 })
+    fake.openPdf.mockImplementation(async () => pdf)
+    ocr = reader(wordsOn, 20)
+    const { user } = await openPopup()
+    choose(scan)
+    await within(popup()).findByText(/^This PDF is a scan/)
+    // Leaving out the popup's own thumbnail.
+    pdf.draw.mockClear()
+
+    await user.click(popupButton('Read 1 page'))
+    await closed()
+
+    // From the pretend canvas, 300 wide.
+    expect(pdf.draw.mock.calls).toEqual([
+      [1, 2000],
+      [1, 480],
+    ])
+  })
+
   it('says it’s reading pages, and says nothing of a limit that wasn’t reached', async () => {
     const first = later<string>()
     ocr = reader(() => first.promise)
@@ -390,7 +457,7 @@ describe('a PDF in the upload popup', () => {
 
     expect(await within(popup()).findByText('Reading page 1 of 2…')).toBeInTheDocument()
     expect(within(popup()).queryByRole('button', { name: /^(Change|Remove)$/ })).not.toBeInTheDocument()
-    ocr.read.mockImplementation(async () => 'more words')
+    ocr.read.mockImplementation(async () => reading('more words'))
     await act(async () => first.give('some words'))
     await closed()
     expect(screen.getByText(/^Read from/)).not.toHaveTextContent('Only the first')

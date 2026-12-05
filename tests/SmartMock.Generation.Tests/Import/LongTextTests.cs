@@ -11,6 +11,7 @@ public class LongTextTests
 
     public static TheoryData<string> Pieces => new(
         "1. a\n",
+        "3. a\n",
         "Key\n",
         "Answer key\n",
         "Sagot:\n",

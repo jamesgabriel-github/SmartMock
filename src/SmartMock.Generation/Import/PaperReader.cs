@@ -34,14 +34,16 @@ internal sealed class PaperItem
 /// <summary>Finds the parts, the numbered items and their choices (docs/07 sections 3.1 and 3.2).</summary>
 internal sealed partial class PaperReader(PaperWords words)
 {
-    public (IReadOnlyList<PaperItem> Items, int Parts) Read(IEnumerable<PaperLine> lines)
+    /// <returns>The items, the number of parts, and the numbers passed over as no line showed them.</returns>
+    public (IReadOnlyList<PaperItem> Items, int Parts, IReadOnlyList<int> Missing) Read(IReadOnlyList<PaperLine> lines)
     {
         var state = new State();
-        foreach (var line in lines) Take(state, line);
-        return (state.Items, state.Parts);
+        var numbers = NumbersAhead(lines);
+        for (var at = 0; at < lines.Count; at++) Take(state, lines[at], number => numbers.Shows(number, after: at));
+        return (state.Items, state.Parts, [.. state.Missing.Distinct()]);
     }
 
-    private void Take(State state, PaperLine line)
+    private void Take(State state, PaperLine line, Func<int, bool> shownLater)
     {
         var text = line.Text;
         if (text.Length == 0)
@@ -70,7 +72,7 @@ internal sealed partial class PaperReader(PaperWords words)
             if (answer.Length > 0) open.Answer = answer;
             open.Lines.Add(line.Original);
         }
-        else if (NumberedItem(state, text) is var (number, rest, before))
+        else if (NumberedItem(state, text, shownLater) is var (number, rest, before))
         {
             Start(state, number, rest, before, line);
         }
@@ -88,24 +90,43 @@ internal sealed partial class PaperReader(PaperWords words)
     }
 
     // The line's number, what follows it and any answer before it, when it's the next number in order.
-    private (int Number, string After, string? Before)? NumberedItem(State state, string text)
+    private (int Number, string After, string? Before)? NumberedItem(State state, string text, Func<int, bool> shownLater)
     {
-        var plain = Question().Match(text);
-        if (plain.Success)
+        var plain = PlainNumber(text);
+        if (plain is var (number, rest) && state.IsNext(number)) return (number, rest, null);
+
+        if (MisreadAsOne(text) is { } first && state.IsNext(1)) return (1, first, null);
+
+        if (AnswerBefore(text) is { } answered && state.IsNext(answered.Number)) return answered;
+
+        // One number may have been misread, such as "4." as "ts,". The one after it carries on, unless the missing
+        // number shows up further down: then this is a list inside a question.
+        if (plain is var (after, following) && state.SkipsOne(after) && !shownLater(after - 1))
         {
-            var number = Parse(plain.Groups["number"].Value);
-            if (state.IsNext(number)) return (number, plain.Groups["rest"].Value.Trim(), null);
+            return (after, following, null);
         }
 
-        // Tesseract reads "1." as "l.".
-        var misread = MisreadOne().Match(text);
-        if (misread.Success && state.IsNext(1)) return (1, misread.Groups["rest"].Value.Trim(), null);
+        return null;
+    }
 
+    private static (int Number, string After)? PlainNumber(string text)
+    {
+        var plain = Question().Match(text);
+        return plain.Success ? (Parse(plain.Groups["number"].Value), plain.Groups["rest"].Value.Trim()) : null;
+    }
+
+    // Tesseract reads "1." as "l.".
+    private static string? MisreadAsOne(string text)
+    {
+        var misread = MisreadOne().Match(text);
+        return misread.Success ? misread.Groups["rest"].Value.Trim() : null;
+    }
+
+    // A number with its answer written before it.
+    private (int Number, string After, string? Before)? AnswerBefore(string text)
+    {
         var answered = AnswerFirst().Match(text);
         if (!answered.Success) return null;
-
-        var next = Parse(answered.Groups["number"].Value);
-        if (!state.IsNext(next)) return null;
 
         var written = answered.Groups["before"].Value.Trim();
         // "a. See Chapter 3. Then" is a choice, though "(B) 3." is an answer.
@@ -118,7 +139,37 @@ internal sealed partial class PaperReader(PaperWords words)
             if (parts.Length > words.Limits.MaxAnswerBeforeWords || !words.MayEndAnAnswer(parts[^1])) return null;
         }
 
-        return (next, answered.Groups["rest"].Value.Trim(), before.Length > 0 ? before : null);
+        var number = Parse(answered.Groups["number"].Value);
+        return (number, answered.Groups["rest"].Value.Trim(), before.Length > 0 ? before : null);
+    }
+
+    // The number a line would start, whether or not it's the next one.
+    private int? NumberShown(string text)
+    {
+        if (PlainNumber(text) is { } plain) return plain.Number;
+        return MisreadAsOne(text) is null ? AnswerBefore(text)?.Number : 1;
+    }
+
+    // Gathered once, so looking ahead doesn't read the rest of the paper over again.
+    private Numbers NumbersAhead(IReadOnlyList<PaperLine> lines)
+    {
+        var numbers = new Numbers();
+        for (var at = 0; at < lines.Count; at++)
+        {
+            var text = lines[at].Text;
+            if (text.Length == 0) continue;
+
+            if (words.HeaderOf(text) is not null || words.TitleType(text) is not null || words.IsDirections(text))
+            {
+                numbers.EndStretch(at);
+            }
+            else if (NumberShown(text) is { } number)
+            {
+                numbers.Add(number, at);
+            }
+        }
+
+        return numbers;
     }
 
     private void Start(State state, int number, string rest, string? before, PaperLine line)
@@ -200,6 +251,34 @@ internal sealed partial class PaperReader(PaperWords words)
     [GeneratedRegex(@"^\*?\s*\(?[a-hA-H][.)]$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
     private static partial Regex MarkerAlone();
 
+    /// <summary>The lines that show each number, and where a header or directions end a stretch of them.</summary>
+    private sealed class Numbers
+    {
+        private readonly Dictionary<int, List<int>> _lines = [];
+        private readonly List<int> _ends = [];
+
+        public void Add(int number, int at)
+        {
+            if (!_lines.TryGetValue(number, out var lines)) _lines[number] = lines = [];
+            lines.Add(at);
+        }
+
+        public void EndStretch(int at) => _ends.Add(at);
+
+        /// <summary>Whether a line further down, before the next header or directions, shows the number.</summary>
+        public bool Shows(int number, int after) =>
+            _lines.TryGetValue(number, out var lines) && Following(lines, after) is { } line
+            && line < (Following(_ends, after) ?? int.MaxValue);
+
+        // The first of the lines, which are in order, that comes after this one.
+        private static int? Following(List<int> lines, int after)
+        {
+            var found = lines.BinarySearch(after + 1);
+            var index = found < 0 ? ~found : found;
+            return index < lines.Count ? lines[index] : null;
+        }
+    }
+
     private sealed class State
     {
         private int? _last;
@@ -208,6 +287,9 @@ internal sealed partial class PaperReader(PaperWords words)
         private string? _partId;
 
         public List<PaperItem> Items { get; } = [];
+
+        /// <summary>The numbers that were passed over.</summary>
+        public List<int> Missing { get; } = [];
 
         public int Parts { get; private set; }
 
@@ -246,9 +328,14 @@ internal sealed partial class PaperReader(PaperWords words)
         /// (Gab, 2026-12-04).</summary>
         public bool IsNext(int number) => _last is null ? number == 1 : number == _last + 1 || (number == 1 && _mayRestart);
 
+        /// <summary>The number after the next: two past the last, or 2 where 1 could start.</summary>
+        public bool SkipsOne(int number) => number == (_last ?? 0) + 2 || (number == 2 && _mayRestart);
+
         public PaperItem Add(int number)
         {
-            var restarts = _last is null || number != _last + 1;
+            var restarts = _last is null || (number != _last + 1 && number != _last + 2);
+            // Passed over: the one before a number two past the last, or the 1 before a start at 2.
+            if (restarts ? number == 2 : number == _last + 2) Missing.Add(number - 1);
             if (restarts)
             {
                 _run++;

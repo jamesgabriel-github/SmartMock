@@ -56,6 +56,7 @@ export function ImportResultList({ bankId, sourceId, result, label, stale, onSav
 
   const unmatched = stats.keyUnmatched.length
   const matched = stats.keyEntries - unmatched
+  const missing = stats.missingNumbers
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
@@ -100,6 +101,12 @@ export function ImportResultList({ bankId, sourceId, result, label, stale, onSav
           t('import.noKey')
         )}
       </p>
+
+      {missing.length > 0 && (
+        <p className="rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.88rem] font-medium text-warn wrap-anywhere">
+          {t(missing.length === 1 ? 'import.missingOne' : 'import.missing', { numbers: missing.join(', ') })}
+        </p>
+      )}
 
       {stats.truncated && (
         <p className="rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.88rem] font-medium text-warn">

@@ -174,8 +174,8 @@ export function UploadDialog({ dropped, limits, onAdd, onClose, returnFocusTo }:
     stop.current = controller
     setProblem(null)
     const pages = scan
-      ? Array.from({ length: scanPages }, (_, i) => () => scan.pdf.draw(i + 1, LONG_EDGE))
-      : photos.map((photo) => () => photoCanvas(photo.file, photo.turn))
+      ? Array.from({ length: scanPages }, (_, i) => (longEdge = LONG_EDGE) => scan.pdf.draw(i + 1, longEdge))
+      : photos.map((photo) => (longEdge?: number) => photoCanvas(photo.file, photo.turn, longEdge))
 
     try {
       const text = await readPages(pages, controller.signal, setStage)

@@ -1,6 +1,6 @@
 import type { Block, Line } from 'tesseract.js'
 import { describe, expect, it } from 'vitest'
-import { lineText, pageText } from './layout'
+import { letterHeight, lineText, pageText } from './layout'
 
 /** A line 30 high, from its words and the gap before each. */
 function line(...parts: (string | number)[]) {
@@ -38,6 +38,29 @@ describe('laying out the words the reader found', () => {
     const bare = { ...line('1', 18, '2', 22, '3'), rowAttributes: undefined } as unknown as Line
 
     expect(lineText(bare)).toBe('1 2  3')
+  })
+
+  /** A page whose letters are these, each with its height. */
+  const printed = (...letters: [string, number][]) =>
+    [
+      {
+        paragraphs: [
+          { lines: [{ words: [{ symbols: letters.map(([text, high]) => ({ text, bbox: { y0: 5, y1: 5 + high } })) }] }] },
+        ],
+      },
+    ] as unknown as Block[]
+
+  it('takes the print’s height from the middle of its capitals and digits', () => {
+    const tall: [string, number][] = [...'ABCDE12345'].map((text, i) => [text, 10 + i])
+    // Small letters and marks don't count, however many.
+    const others: [string, number][] = [...'aeoms.,-~'].map((text) => [text, 3])
+
+    expect(letterHeight(printed(...tall, ...others))).toBe(15)
+  })
+
+  it('can’t tell the print’s height from a few letters', () => {
+    expect(letterHeight(printed(['A', 12], ['1', 12]))).toBeNull()
+    expect(letterHeight([])).toBeNull()
   })
 
   it('puts a blank line between paragraphs', () => {

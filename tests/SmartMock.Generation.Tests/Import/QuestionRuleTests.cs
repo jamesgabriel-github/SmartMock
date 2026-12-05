@@ -80,6 +80,90 @@ public class QuestionRuleTests
     }
 
     [Fact]
+    public void One_misread_number_doesnt_lose_the_rest()
+    {
+        var result = ImportData.Parse(
+            "1. Which planet is the largest?",
+            "a. Earth",
+            "b. Jupiter",
+            "",
+            "ts, Which planet is red?",
+            "",
+            "3. Which planet has rings?",
+            "4. Which planet is closest to the sun?",
+            "S. Which planet is the coldest?",
+            "6. Which planet do we live on?");
+
+        Assert.Equal([1, 3, 4, 6], result.Questions.Select(question => question.Number));
+        Assert.Equal([2, 5], result.Stats.MissingNumbers);
+        Assert.Equal(["Earth", "Jupiter"], result.Questions[0].WrongOptions);
+    }
+
+    [Fact]
+    public void A_misread_first_number_doesnt_lose_the_rest()
+    {
+        var result = ImportData.Parse("ts, Which planet is red?", "2. Which planet has rings?", "3. Which is largest?");
+
+        Assert.Equal([2, 3], result.Questions.Select(question => question.Number));
+        Assert.Equal([1], result.Stats.MissingNumbers);
+    }
+
+    [Fact]
+    public void A_misread_first_number_of_a_part_doesnt_lose_the_rest()
+    {
+        var result = ImportData.Parse(
+            "Test I. Identification",
+            "1. The largest planet",
+            "2. The red planet",
+            "3. The ringed planet",
+            "Test II. Identification",
+            "ts, The nearest star",
+            "2. The nearest planet");
+
+        Assert.Equal([1, 2, 3, 2], result.Questions.Select(question => question.Number));
+        Assert.Equal("Test II. Identification", result.Questions[3].Part);
+        Assert.Equal([1], result.Stats.MissingNumbers);
+    }
+
+    [Fact]
+    public void A_list_inside_a_question_isnt_taken_for_a_skipped_number()
+    {
+        var result = ImportData.Parse(
+            "1. Which of these comes last?",
+            "3. the third step",
+            "2. Which planet is red?",
+            "3. Which planet has rings?");
+
+        Assert.Equal([1, 2, 3], result.Questions.Select(question => question.Number));
+        Assert.Equal("Which of these comes last? 3. the third step", result.Questions[0].Prompt);
+        Assert.Empty(result.Stats.MissingNumbers);
+    }
+
+    [Fact]
+    public void The_next_part_doesnt_hide_a_misread_number()
+    {
+        var result = ImportData.Parse(
+            "Test I. Identification",
+            "1. The largest planet",
+            "3. The ringed planet",
+            "Test II. Identification",
+            "1. The nearest star",
+            "2. The nearest planet");
+
+        Assert.Equal([1, 3, 1, 2], result.Questions.Select(question => question.Number));
+        Assert.Equal([2], result.Stats.MissingNumbers);
+    }
+
+    [Fact]
+    public void Two_misread_numbers_in_a_row_end_the_numbering()
+    {
+        var result = ImportData.Parse("1. The largest planet", "4. The ringed planet", "5. The nearest planet");
+
+        Assert.Equal([1], result.Questions.Select(question => question.Number));
+        Assert.Empty(result.Stats.MissingNumbers);
+    }
+
+    [Fact]
     public void A_number_out_of_order_is_text()
     {
         var question = Assert.Single(ImportData.Parse(

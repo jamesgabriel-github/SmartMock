@@ -139,7 +139,15 @@ describe('the Import a test tab', () => {
         },
       ],
       skipped: [],
-      stats: { found: 1, withAnswers: 1, keyFound: false, keyEntries: 0, keyUnmatched: [], truncated: true },
+      stats: {
+        found: 1,
+        withAnswers: 1,
+        keyFound: false,
+        keyEntries: 0,
+        keyUnmatched: [],
+        missingNumbers: [],
+        truncated: true,
+      },
     })
     await findThem({ [find]: found(result) })
 
@@ -148,6 +156,16 @@ describe('the Import a test tab', () => {
     expect(screen.getByText(/^No answer key found\./)).toBeInTheDocument()
     expect(screen.getByText('Only the first 1 questions were kept. Import the rest separately.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /Skipped items/ })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [[4], 'Number 4 wasn’t found. Check it in your text.'],
+    [[4, 14], 'Numbers 4, 14 weren’t found. Check them in your text.'],
+  ])('says which numbers it couldn’t find: %j', async (missingNumbers, message) => {
+    const result = anImport()
+    await findThem({ [find]: found({ ...result, stats: { ...result.stats, missingNumbers } }) })
+
+    expect(screen.getByText(message)).toBeInTheDocument()
   })
 
   it('saves the ticked questions as drafts', async () => {

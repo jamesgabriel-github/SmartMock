@@ -1,6 +1,10 @@
 /* Reads photos or scanned pages, one after another, into text for the box. */
 import { cutForBox, type BoxText } from '../readDocument'
+import { biggerEdge } from './images'
 import { startOcr, type Ocr } from './ocr'
+
+/** Draws a page for the reader: as it comes the first time, then at the long edge asked for. */
+export type DrawPage = (longEdge?: number) => Promise<HTMLCanvasElement>
 
 /** How far the reading is: first the reader is made ready, then page `page` of `total` is read. */
 export type Stage = { ready: false } | { ready: true; page: number; total: number; done: number }
@@ -28,9 +32,44 @@ function unlessStopped<T>(work: Promise<T>, signal: AbortSignal) {
   })
 }
 
+/** One page's text. A page with small print is drawn bigger and read again; if that goes wrong, the first
+    reading stands. */
+async function readPage(ocr: Ocr, draw: DrawPage, index: number, signal: AbortSignal, progress: (share: number) => void) {
+  let page: HTMLCanvasElement
+  try {
+    page = await unlessStopped(draw(), signal)
+  } catch {
+    signal.throwIfAborted()
+    throw new ReadFailure('page', index)
+  }
+
+  let first
+  try {
+    // The first reading fills half the page's share of the bar, and a second one the other half.
+    first = await unlessStopped(ocr.read(page, (share) => progress(share / 2)), signal)
+  } catch {
+    signal.throwIfAborted()
+    throw new ReadFailure('noWords')
+  }
+  const edge = biggerEdge(page.width, page.height, first.letterHeight)
+  // Gives the picture's memory back at once.
+  page.width = 0
+  if (edge === null) return first.text
+
+  try {
+    const bigger = await unlessStopped(draw(edge), signal)
+    const second = await unlessStopped(ocr.read(bigger, (share) => progress((1 + share) / 2)), signal)
+    bigger.width = 0
+    return second.text
+  } catch {
+    signal.throwIfAborted()
+    return first.text
+  }
+}
+
 /** Each page is drawn only when its turn comes, so ten big photos aren't all held at once. */
 export async function readPages(
-  pages: (() => Promise<HTMLCanvasElement>)[],
+  pages: DrawPage[],
   signal: AbortSignal,
   onStage: (stage: Stage) => void,
 ): Promise<BoxText> {
@@ -57,22 +96,7 @@ export async function readPages(
         if (!signal.aborted) onStage({ ready: true, page: index + 1, total, done: (index + share) / total })
       }
       progress(0)
-
-      let page: HTMLCanvasElement
-      try {
-        page = await unlessStopped(pages[index](), signal)
-      } catch {
-        signal.throwIfAborted()
-        throw new ReadFailure('page', index)
-      }
-      try {
-        texts.push((await unlessStopped(ocr.read(page, progress), signal)).trim())
-      } catch {
-        signal.throwIfAborted()
-        throw new ReadFailure('noWords')
-      }
-      // Gives the picture's memory back at once.
-      page.width = 0
+      texts.push((await readPage(ocr, pages[index], index, signal, progress)).trim())
       progress(1)
     }
 

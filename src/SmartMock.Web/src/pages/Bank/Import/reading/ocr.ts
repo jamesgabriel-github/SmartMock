@@ -1,13 +1,16 @@
 /* Tesseract, run in the browser (docs/07 section 4), so a photo or a scanned page never leaves the device.
    Its worker, its engine and the language data are our own, under public/ocr/, never a CDN. */
 import type { Worker } from 'tesseract.js'
-import { pageText } from './layout'
+import { letterHeight, pageText } from './layout'
 
 const files = `${import.meta.env.BASE_URL}ocr/`
 
+/** The text on a page, and how high its print is in pixels, or null when that can't be told. */
+export type Reading = { text: string; letterHeight: number | null }
+
 export type Ocr = {
-  /** The text on a page. `onProgress` hears how far through it is, from 0 to 1. */
-  read: (page: HTMLCanvasElement, onProgress: (share: number) => void) => Promise<string>
+  /** Reads a page. `onProgress` hears how far through it is, from 0 to 1. */
+  read: (page: HTMLCanvasElement, onProgress: (share: number) => void) => Promise<Reading>
   /** Stops the reader, in the middle of a page too. */
   close: () => void
 }
@@ -44,7 +47,8 @@ export async function startOcr(): Promise<Ocr> {
       report = onProgress
       // With where each word is, to keep the wide gaps.
       const { data } = await worker.recognize(page, {}, { text: true, blocks: true })
-      return data.blocks ? pageText(data.blocks) : data.text
+      if (!data.blocks) return { text: data.text, letterHeight: null }
+      return { text: pageText(data.blocks), letterHeight: letterHeight(data.blocks) }
     },
     close: () => void worker.terminate(),
   }

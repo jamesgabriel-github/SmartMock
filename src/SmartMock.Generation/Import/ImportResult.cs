@@ -70,6 +70,10 @@ public sealed record ImportStats
     /// <summary>The numbers of the key's entries that matched no item.</summary>
     public required IReadOnlyList<int> KeyUnmatched { get; init; }
 
+    /// <summary>Numbers the paper seems to skip, most likely misread. Empty in results stored before there
+    /// was such a list.</summary>
+    public IReadOnlyList<int> MissingNumbers { get; init; } = [];
+
     /// <summary>The parts with a header.</summary>
     public required int Parts { get; init; }
 

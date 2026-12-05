@@ -94,6 +94,7 @@ Test papers in the Philippines are usually split into parts ("Test I. Multiple c
 
   This is the format the tab suggests for typing a test (`docs/05` section 5.6a), because each answer sits next to its question and nothing has to be checked against a key at the bottom.
 - **Numbers must run in order:** the next question is the previous number plus 1, or 1 again after a new part header. A number out of order is text, not a question, so "1990. That year..." or a list inside a question doesn't split it.
+- **One misread number doesn't lose the rest** (Gab, 5 December 2026). A photo may turn "4." into "ts,". A line that starts with the number after the next one (5 when 4 is due, or 2 where 1 is due) starts a question too, unless the passed-over number starts a line further down, before the next part header or directions: then it's a list inside a question. The passed-over numbers are reported as `missingNumbers` in `stats`, and the results say to check them. This covers only a plain number at the start of the line, not one with its answer written before it. Two missing in a row end the numbering, and a misread last number isn't noticed.
 - **Lines that follow** a question start belong to it, until the next question, part header, or choice.
 - **Choices** start with `a.`, `a)`, `(a)`, `A.`, `A)` or `(A)`, beginning at a or A, with the letters running in order. Several choices can share one line (`a. Luzon   b. Visayas   c. Mindanao`): split before each next letter in sequence when it follows two or more spaces, a tab, or the end of the previous choice. A choice runs until the next choice, the next question or a blank line.
 - **A blank** is two or more underscores. It becomes `_____` in the prompt.
@@ -149,7 +150,8 @@ Flags are stored on the question (`import_flags`, see `docs/06`) and shown as wa
 - **Where the text goes:** into the text box, like any other source, with a note above it: "Read from {n} photos. Photos can be misread: check the question numbers, the letters of the choices and the answer key." The user fixes misread numbers, letters or answers there, then presses **Find questions**, which sends only the text (`from: "photos"`).
 - **Library:** Tesseract.js, with the English (`eng`) and Tagalog (`tgl`) fast language data. The worker, the WebAssembly core and the language data are self-hosted under `public/ocr/`, like the fonts, never loaded from a CDN. Load all of it only when the user picks photos or a scanned PDF, so the main bundle doesn't grow.
 - **Scanned PDFs:** pdfjs-dist renders each page to a canvas at about 2,000 pixels on the long edge, then Tesseract reads it. Up to `MaxOcrPages` (10) pages.
-- **Photos:** .jpg, .png and .webp, up to `MaxPhotos` (10) per import and 10 MB each. iPhones convert HEIC to JPEG when a file input asks for images. Before reading, shrink each photo to at most 2,000 pixels on the long edge and turn it greyscale. The user can rotate a photo by 90 degrees and change the order.
+- **Photos:** .jpg, .png and .webp, up to `MaxPhotos` (10) per import and 10 MB each. iPhones convert HEIC to JPEG when a file input asks for images. Before the first reading, shrink each photo to at most 2,000 pixels on the long edge and turn it greyscale. The user can rotate a photo by 90 degrees and change the order.
+- **Small print is read twice** (Gab, 5 December 2026). Tesseract misreads small letters, such as "14." as "1l,". The first reading measures the print: the middle height of its capitals, digits, b and d. Under 30 pixels, the photo or page is drawn again from the original, enlarged if need be, to make them about 32 pixels high, up to 3,500 pixels on the long edge, and read again. If that second drawing or reading fails, the first reading is used. With fewer than 10 such letters, the page is read once.
 - **Order:** the text of every photo or page is joined in order with a blank line between.
 - **Limits:** the joined text is cut at `Generation:MaxTextChars`, as the box is.
 - **What's stored:** only the text, on the `sources` row, cleaned up by `CleanUpJob` like other sources. The photos are never uploaded.
@@ -181,7 +183,7 @@ Returned by `POST /api/banks/{id}/imports`, stored in `sources.result`, and retu
     }
   ],
   "skipped": [ { "number": 1, "part": "Test III. Matching type", "reason": "matching", "excerpt": "1. Rizal ..." } ],
-  "stats": { "found": 40, "withAnswers": 35, "keyFound": true, "keyEntries": 38, "keyUnmatched": [41, 42], "parts": 3, "truncated": false }
+  "stats": { "found": 40, "withAnswers": 35, "keyFound": true, "keyEntries": 38, "keyUnmatched": [41, 42], "missingNumbers": [], "parts": 3, "truncated": false }
 }
 ```
 
