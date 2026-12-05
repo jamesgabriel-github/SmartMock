@@ -50,6 +50,7 @@
     "keyEntries": 4,
     "keyUnmatched": [],
     "missingNumbers": [],
+    "looseChoicesAfter": [],
     "parts": 3,
     "truncated": false
   }

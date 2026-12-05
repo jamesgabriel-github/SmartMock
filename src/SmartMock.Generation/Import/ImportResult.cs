@@ -74,6 +74,10 @@ public sealed record ImportStats
     /// was such a list.</summary>
     public IReadOnlyList<int> MissingNumbers { get; init; } = [];
 
+    /// <summary>The numbers of the questions that another set of choices starts under, where a question's number
+    /// was most likely misread and no passed-over number says so. Empty in older results too.</summary>
+    public IReadOnlyList<int> LooseChoicesAfter { get; init; } = [];
+
     /// <summary>The parts with a header.</summary>
     public required int Parts { get; init; }
 

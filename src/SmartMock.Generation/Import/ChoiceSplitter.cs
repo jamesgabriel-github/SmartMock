@@ -75,6 +75,19 @@ internal static partial class ChoiceSplitter
         return -1;
     }
 
+    /// <summary>Whether two or more choices follow a sentence's end or a wide gap on the line, as when they're
+    /// set beside their question. "Parts a) and b)" aren't.</summary>
+    public static bool SetAfterSentence(string text)
+    {
+        var at = StartInLine(text);
+        if (at <= 0) return false;
+
+        var before = text[..at];
+        var apart = before.EndsWith("  ", StringComparison.Ordinal) || before.EndsWith('\t')
+            || before.TrimEnd() is [.., '.' or '?' or '!' or ':'];
+        return apart && Split(text[at..], text[at..].TrimStart('*', ' ', '(')[0]) is { Count: >= 2 };
+    }
+
     /// <summary>A line that is one choice with no "*" yet.</summary>
     public static bool IsOneUnmarkedChoice(string text)
     {

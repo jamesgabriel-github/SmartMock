@@ -164,6 +164,67 @@ public class QuestionRuleTests
     }
 
     [Fact]
+    public void Choices_of_two_misread_numbers_in_a_row_are_pointed_out()
+    {
+        var result = ImportData.Parse(
+            "1. Which planet is the largest?",
+            "a) Earth  b) Jupiter",
+            "",
+            "ts, Which planet is red?",
+            "",
+            "a) Mars  b) Venus",
+            "S. Which planet has rings?",
+            "a) Saturn  b) Earth",
+            "4. Which planet is the coldest?",
+            "a) Neptune  b) Mercury");
+
+        Assert.Equal([1], result.Questions.Select(question => question.Number));
+        Assert.Empty(result.Stats.MissingNumbers);
+        Assert.Equal([1], result.Stats.LooseChoicesAfter);
+    }
+
+    [Theory]
+    [InlineData("1l, Which planet is red?", "a) Mars  b) Venus")]
+    [InlineData("1l, Which planet is red?", "", "A. Mars", "B. Venus")]
+    [InlineData("1l, Which planet is red? a) Mars  b) Venus")]
+    [InlineData("1l, Pick the red planet  a) Mars b) Venus")]
+    public void Choices_of_a_misread_last_number_are_pointed_out(params string[] last)
+    {
+        var result = ImportData.Parse(["1. Which planet is the largest?", "a) Earth", "b) Jupiter", .. last]);
+
+        Assert.Single(result.Questions);
+        Assert.Equal([1], result.Stats.LooseChoicesAfter);
+    }
+
+    [Fact]
+    public void A_passed_over_number_says_enough()
+    {
+        var result = ImportData.Parse(
+            "1. Which planet is the largest?",
+            "a) Earth  b) Jupiter",
+            "",
+            "L. Which planet is red?",
+            "",
+            "a) Mars  b) Venus",
+            "3. Which planet has rings?",
+            "a) Saturn  b) Earth");
+
+        Assert.Equal([2], result.Stats.MissingNumbers);
+        Assert.Empty(result.Stats.LooseChoicesAfter);
+    }
+
+    [Theory]
+    [InlineData("A. Santos")]
+    [InlineData("Compare parts a) and b) of your notes")]
+    [InlineData("Time is up. a) is not a set")]
+    public void One_letter_under_the_choices_isnt_another_set(string line)
+    {
+        var result = ImportData.Parse("1. Which planet is the largest?", "a) Earth", "b) Jupiter", "", line);
+
+        Assert.Empty(result.Stats.LooseChoicesAfter);
+    }
+
+    [Fact]
     public void A_number_out_of_order_is_text()
     {
         var question = Assert.Single(ImportData.Parse(

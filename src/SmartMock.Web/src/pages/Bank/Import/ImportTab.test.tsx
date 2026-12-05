@@ -146,6 +146,7 @@ describe('the Import a test tab', () => {
         keyEntries: 0,
         keyUnmatched: [],
         missingNumbers: [],
+        looseChoicesAfter: [],
         truncated: true,
       },
     })
@@ -159,11 +160,21 @@ describe('the Import a test tab', () => {
   })
 
   it.each([
-    [[4], 'Number 4 wasn’t found. Check it in your text.'],
-    [[4, 14], 'Numbers 4, 14 weren’t found. Check them in your text.'],
+    [[4], 'Number 4 wasn’t found. Look in your text just before number 5.'],
+    [[4, 9], 'Numbers 4, 9 weren’t found. Look in your text just before numbers 5, 10.'],
   ])('says which numbers it couldn’t find: %j', async (missingNumbers, message) => {
     const result = anImport()
     await findThem({ [find]: found({ ...result, stats: { ...result.stats, missingNumbers } }) })
+
+    expect(screen.getByText(message)).toBeInTheDocument()
+  })
+
+  it.each([
+    [[3], /^Some choices after number 3 aren’t linked to a question. A question number there/],
+    [[3, 9], /^Some choices after numbers 3, 9 aren’t linked to a question. Question numbers there/],
+  ])('says where choices belong to no question: %j', async (looseChoicesAfter, message) => {
+    const result = anImport()
+    await findThem({ [find]: found({ ...result, stats: { ...result.stats, looseChoicesAfter } }) })
 
     expect(screen.getByText(message)).toBeInTheDocument()
   })

@@ -199,6 +199,7 @@
     "keyEntries": 0,
     "keyUnmatched": [],
     "missingNumbers": [],
+    "looseChoicesAfter": [],
     "parts": 3,
     "truncated": false
   }

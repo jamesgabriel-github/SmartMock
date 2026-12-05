@@ -40,6 +40,6 @@ export const anImport = (more: Partial<ImportResult> = {}): ImportResult => ({
     }),
   ],
   skipped: [{ number: 1, part: 'Test III. Matching Type', reason: 'matching', excerpt: '1. Robert Hooke\na. Cell theory' }],
-  stats: { found: 3, withAnswers: 2, keyFound: true, keyEntries: 3, keyUnmatched: [7], missingNumbers: [], truncated: false },
+  stats: { found: 3, withAnswers: 2, keyFound: true, keyEntries: 3, keyUnmatched: [7], missingNumbers: [], looseChoicesAfter: [], truncated: false },
   ...more,
 })

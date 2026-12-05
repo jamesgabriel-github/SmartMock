@@ -245,8 +245,12 @@ export const tl: Record<keyof typeof en, string> = {
   'import.keyFoundOne': 'May nahanap na susi sa pagwawasto: {n} sagot ang naitugma.',
   'import.keyUnmatched': '{n} sagot sa susi ang walang katugmang tanong: {numbers}.',
   'import.keyUnmatchedOne': '{n} sagot sa susi ang walang katugmang tanong: {numbers}.',
-  'import.missing': 'Hindi nahanap ang mga numerong {numbers}. Tingnan ang mga ito sa teksto mo.',
-  'import.missingOne': 'Hindi nahanap ang numerong {numbers}. Tingnan ito sa teksto mo.',
+  'import.loose':
+    'May mga pagpipilian pagkatapos ng mga numerong {numbers} na hindi nakakabit sa tanong. Baka mali ang basa sa mga numero ng tanong doon. Tingnan ang teksto mo.',
+  'import.looseOne':
+    'May mga pagpipilian pagkatapos ng numerong {numbers} na hindi nakakabit sa tanong. Baka mali ang basa sa numero ng isang tanong doon. Tingnan ang teksto mo.',
+  'import.missing': 'Hindi nahanap ang mga numerong {numbers}. Tingnan sa teksto mo bago ang mga numerong {next}.',
+  'import.missingOne': 'Hindi nahanap ang numerong {numbers}. Tingnan sa teksto mo bago ang numerong {next}.',
   'import.noKey':
     'Walang nahanap na susi sa pagwawasto. Ise-save ang mga tanong na walang sagot bilang burador na may markang Idagdag ang sagot.',
   'import.truncated': 'Ang unang {n} tanong lang ang itinabi. I-import nang hiwalay ang iba.',

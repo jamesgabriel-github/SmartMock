@@ -54,6 +54,9 @@ export type ImportResult = {
     keyUnmatched: number[]
     /** Numbers the paper seems to skip, most likely misread. */
     missingNumbers: number[]
+    /** The numbers of the questions that another set of choices starts under: a number there was most likely
+        misread. */
+    looseChoicesAfter: number[]
     truncated: boolean
   }
 }

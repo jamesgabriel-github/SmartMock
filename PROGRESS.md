@@ -6,7 +6,7 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 14, step 4: photos and scanned PDFs, which completes Import a test (2026-12-05). Then a fix for small print and misread numbers in photos (2026-12-05).
+- **Last finished:** Milestone 14, step 4: photos and scanned PDFs, which completes Import a test (2026-12-05). Then fixes for small print and misread numbers in photos, and warnings that say where to look (2026-12-05).
 - **Next:** Milestone 15, Ready for launch. Gab's check of Milestone 14 is under Waiting on Gab.
 
 ## To build

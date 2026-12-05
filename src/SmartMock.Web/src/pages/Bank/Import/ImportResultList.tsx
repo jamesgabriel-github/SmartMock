@@ -14,6 +14,8 @@ import { answerFromLabel, answerText, formatLabel, importFlagLabel, importSkipLa
 import { pickLabel, usePicked } from '../pick'
 import { PickCard, SkippedList } from '../PickCard'
 
+const warning = 'rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.88rem] font-medium text-warn wrap-anywhere'
+
 type ImportResultListProps = {
   bankId: number
   sourceId: number
@@ -57,6 +59,7 @@ export function ImportResultList({ bankId, sourceId, result, label, stale, onSav
   const unmatched = stats.keyUnmatched.length
   const matched = stats.keyEntries - unmatched
   const missing = stats.missingNumbers
+  const loose = stats.looseChoicesAfter
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
@@ -103,13 +106,21 @@ export function ImportResultList({ bankId, sourceId, result, label, stale, onSav
       </p>
 
       {missing.length > 0 && (
-        <p className="rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.88rem] font-medium text-warn wrap-anywhere">
-          {t(missing.length === 1 ? 'import.missingOne' : 'import.missing', { numbers: missing.join(', ') })}
+        <p className={warning}>
+          {t(missing.length === 1 ? 'import.missingOne' : 'import.missing', {
+            numbers: missing.join(', '),
+            // A missing number was passed over, so the one after it is in the text.
+            next: missing.map((number) => number + 1).join(', '),
+          })}
         </p>
       )}
 
+      {loose.length > 0 && (
+        <p className={warning}>{t(loose.length === 1 ? 'import.looseOne' : 'import.loose', { numbers: loose.join(', ') })}</p>
+      )}
+
       {stats.truncated && (
-        <p className="rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.88rem] font-medium text-warn">
+        <p className={warning}>
           {t('import.truncated', { n: new Intl.NumberFormat(`${htmlLang[language]}-PH`).format(questions.length) })}
         </p>
       )}

@@ -244,8 +244,12 @@ export const en = {
   'import.keyFoundOne': 'Answer key found: {n} answer matched.',
   'import.keyUnmatched': '{n} answers in the key didn’t match a question: {numbers}.',
   'import.keyUnmatchedOne': '{n} answer in the key didn’t match a question: {numbers}.',
-  'import.missing': 'Numbers {numbers} weren’t found. Check them in your text.',
-  'import.missingOne': 'Number {numbers} wasn’t found. Check it in your text.',
+  'import.loose':
+    'Some choices after numbers {numbers} aren’t linked to a question. Question numbers there may have been misread. Check your text.',
+  'import.looseOne':
+    'Some choices after number {numbers} aren’t linked to a question. A question number there may have been misread. Check your text.',
+  'import.missing': 'Numbers {numbers} weren’t found. Look in your text just before numbers {next}.',
+  'import.missingOne': 'Number {numbers} wasn’t found. Look in your text just before number {next}.',
   'import.noKey': 'No answer key found. Questions without an answer are saved as drafts marked Add the answer.',
   'import.truncated': 'Only the first {n} questions were kept. Import the rest separately.',
   'import.stale': 'The text changed since these were found. Press Find questions again to update them.',

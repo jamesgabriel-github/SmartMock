@@ -95,6 +95,7 @@
     "keyEntries": 5,
     "keyUnmatched": [],
     "missingNumbers": [],
+    "looseChoicesAfter": [],
     "parts": 2,
     "truncated": false
   }

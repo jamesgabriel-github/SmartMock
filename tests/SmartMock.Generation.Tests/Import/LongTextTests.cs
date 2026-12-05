@@ -18,6 +18,8 @@ public class LongTextTests
         "1. What is this?\n",
         "more words\n",
         "a. ",
+        "a. b\n",
+        "x. a) b) ",
         "1. ",
         "1-5. ",
         "a/",

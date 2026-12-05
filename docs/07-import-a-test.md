@@ -94,7 +94,8 @@ Test papers in the Philippines are usually split into parts ("Test I. Multiple c
 
   This is the format the tab suggests for typing a test (`docs/05` section 5.6a), because each answer sits next to its question and nothing has to be checked against a key at the bottom.
 - **Numbers must run in order:** the next question is the previous number plus 1, or 1 again after a new part header. A number out of order is text, not a question, so "1990. That year..." or a list inside a question doesn't split it.
-- **One misread number doesn't lose the rest** (Gab, 5 December 2026). A photo may turn "4." into "ts,". A line that starts with the number after the next one (5 when 4 is due, or 2 where 1 is due) starts a question too, unless the passed-over number starts a line further down, before the next part header or directions: then it's a list inside a question. The passed-over numbers are reported as `missingNumbers` in `stats`, and the results say to check them. This covers only a plain number at the start of the line, not one with its answer written before it. Two missing in a row end the numbering, and a misread last number isn't noticed.
+- **One misread number doesn't lose the rest** (Gab, 5 December 2026). A photo may turn "4." into "ts,". A line that starts with the number after the next one (5 when 4 is due, or 2 where 1 is due) starts a question too, unless the passed-over number starts a line further down, before the next part header or directions: then it's a list inside a question. The passed-over numbers are reported as `missingNumbers` in `stats`, and the results say to check them. This covers only a plain number at the start of the line, not one with its answer written before it. Two missing in a row end the numbering, and a misread last number isn't passed over.
+- **Loose choices are pointed out** (Gab, 5 December 2026). When choices start over under a question that has its own, a question there has most likely lost its number: two in a row, or the last one. A set is an "a" and a "b" under the question, on one line or two, or two or more choices on a line after a sentence's end or a wide gap. The question's number is reported in `looseChoicesAfter` in `stats`, unless the number after it was passed over, which `missingNumbers` already says. Matching and essay parts don't count. Nothing is guessed, and no question changes. It can't help where the lost question has no choices, or its "a" was misread too.
 - **Lines that follow** a question start belong to it, until the next question, part header, or choice.
 - **Choices** start with `a.`, `a)`, `(a)`, `A.`, `A)` or `(A)`, beginning at a or A, with the letters running in order. Several choices can share one line (`a. Luzon   b. Visayas   c. Mindanao`): split before each next letter in sequence when it follows two or more spaces, a tab, or the end of the previous choice. A choice runs until the next choice, the next question or a blank line.
 - **A blank** is two or more underscores. It becomes `_____` in the prompt.
@@ -183,7 +184,7 @@ Returned by `POST /api/banks/{id}/imports`, stored in `sources.result`, and retu
     }
   ],
   "skipped": [ { "number": 1, "part": "Test III. Matching type", "reason": "matching", "excerpt": "1. Rizal ..." } ],
-  "stats": { "found": 40, "withAnswers": 35, "keyFound": true, "keyEntries": 38, "keyUnmatched": [41, 42], "missingNumbers": [], "parts": 3, "truncated": false }
+  "stats": { "found": 40, "withAnswers": 35, "keyFound": true, "keyEntries": 38, "keyUnmatched": [41, 42], "missingNumbers": [], "looseChoicesAfter": [], "parts": 3, "truncated": false }
 }
 ```
 

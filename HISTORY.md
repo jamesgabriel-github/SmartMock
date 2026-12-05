@@ -377,6 +377,15 @@ Plan approved by Gab (2026-12-04), in four steps, stopping after each: the parse
 - **Known limits:** no size reads everything: in the browser "4." was right on this photo at long edges 2400 to 3000 and 3400 to 3500, and "L." at 3200 to 3277. Digits and fractions in choices are sometimes misread without any sign ("4242" as "5242"). Two missing numbers in a row still end the numbering, and a misread last number isn't noticed. On a crop of only four questions, the reader moved the "d)" choices to the end, as if they were another column.
 - **Not tried:** a real phone, another real paper, or a real scanned PDF.
 
+#### After that: saying where to look (done, 2026-12-05)
+
+- **Why:** "4." on Gab's photo is still read as "L.". Changing the size drawn isn't dependable (on that photo 26 and 30px letters miss it, 28 doesn't), and Gab chose not to guess the number in the parser: tell the user where to look instead.
+- **Missing numbers:** the warning now reads "Number {n} wasn't found. Look in your text just before number {n+1}." (React only; new Tagalog drafts).
+- **Loose choices:** `stats.looseChoicesAfter` lists the questions another set of choices starts under (`PaperReader.NoteLooseChoices`, `ChoiceSplitter.SetAfterSentence`), left out where a passed-over number already says so. It catches two misread numbers in a row and a misread last number. The results show "Some choices after number {n} aren't linked to a question..." (new Tagalog drafts). `docs/05` 5.6a, `docs/07` and the sample results say so. No migration.
+- **Tests:** at the end 550 generator, 628 API and 1292 React tests, all passing (.NET with `-c Release`); lint clean; the React build passes with the chunk-size warning (598 kB). One earlier `npm test` run had 2 failures while the computer was busy; the next run passed in full.
+- **Checked:** the parser on the photo reader's text of Gab's photo: 4 reported missing and no loose choices; with 5 garbled too, loose after 3; with only 14 garbled, loose after 13. The new warnings weren't looked at in a real browser.
+- **Known limits:** nothing points out a lost question without choices, or one whose "a)" was misread. Wrong characters inside a question ("648 ÷ 9" read as "648 + 9") give no sign.
+
 ## Decisions made while building
 
 ### Milestone 14

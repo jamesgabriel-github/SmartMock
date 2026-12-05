@@ -28,19 +28,22 @@ internal sealed class PaperItem
 
     public bool CapitalLetters { get; set; }
 
+    /// <summary>Another set of choices starts under it, so a question there may have lost its number.</summary>
+    public bool LooseChoices { get; set; }
+
     public List<string> Lines { get; } = [];
 }
 
 /// <summary>Finds the parts, the numbered items and their choices (docs/07 sections 3.1 and 3.2).</summary>
 internal sealed partial class PaperReader(PaperWords words)
 {
-    /// <returns>The items, the number of parts, and the numbers passed over as no line showed them.</returns>
-    public (IReadOnlyList<PaperItem> Items, int Parts, IReadOnlyList<int> Missing) Read(IReadOnlyList<PaperLine> lines)
+    public PaperRead Read(IReadOnlyList<PaperLine> lines)
     {
         var state = new State();
         var numbers = NumbersAhead(lines);
         for (var at = 0; at < lines.Count; at++) Take(state, lines[at], number => numbers.Shows(number, after: at));
-        return (state.Items, state.Parts, [.. state.Missing.Distinct()]);
+        var loose = state.Items.Where(item => item.LooseChoices).Select(item => item.Number);
+        return new PaperRead(state.Items, state.Parts, [.. state.Missing.Distinct()], [.. loose.Distinct()]);
     }
 
     private void Take(State state, PaperLine line, Func<int, bool> shownLater)
@@ -196,6 +199,8 @@ internal sealed partial class PaperReader(PaperWords words)
     private static void Continue(State state, PaperItem item, PaperLine line)
     {
         var choices = Choices(item, line.Text);
+        if (choices is null && item.Choices.Count > 0) NoteLooseChoices(state, item, line.Text);
+
         if (choices is not null)
         {
             item.Choices.AddRange(choices);
@@ -215,6 +220,28 @@ internal sealed partial class PaperReader(PaperWords words)
         }
 
         item.Lines.Add(line.Original);
+    }
+
+    // Choices that start over under an item that has its own most likely belong to a question whose number was
+    // misread. It takes an "a" and a "b": "A. Santos" alone under a paper isn't a set.
+    private static void NoteLooseChoices(State state, PaperItem item, string text)
+    {
+        // Their letters aren't choices to answer with.
+        if (item.Type is PartType.Matching or PartType.Essay) return;
+
+        if (ChoiceSplitter.LetterAtStart(text) is not { } letter)
+        {
+            if (ChoiceSplitter.SetAfterSentence(text)) item.LooseChoices = true;
+        }
+        else if (letter is 'a' or 'A')
+        {
+            if (ChoiceSplitter.Split(text, letter) is { Count: >= 2 }) item.LooseChoices = true;
+            else state.LooseFirst = letter;
+        }
+        else if (state.LooseFirst is { } first && letter == first + 1)
+        {
+            item.LooseChoices = true;
+        }
     }
 
     // The line's choices when it carries on the item's letters.
@@ -250,6 +277,14 @@ internal sealed partial class PaperReader(PaperWords words)
 
     [GeneratedRegex(@"^\*?\s*\(?[a-hA-H][.)]$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
     private static partial Regex MarkerAlone();
+
+    /// <param name="Items">The numbered items.</param>
+    /// <param name="Parts">The number of parts.</param>
+    /// <param name="Missing">The numbers passed over, as no line showed them.</param>
+    /// <param name="LooseChoicesAfter">The numbers of the items that another set of choices starts under, where
+    /// no passed-over number explains it.</param>
+    internal sealed record PaperRead(
+        IReadOnlyList<PaperItem> Items, int Parts, IReadOnlyList<int> Missing, IReadOnlyList<int> LooseChoicesAfter);
 
     /// <summary>The lines that show each number, and where a header or directions end a stretch of them.</summary>
     private sealed class Numbers
@@ -305,6 +340,9 @@ internal sealed partial class PaperReader(PaperWords words)
 
         public bool AfterBlank { get; set; }
 
+        /// <summary>The "a" or "A" of choices that may be starting over under the item.</summary>
+        public char? LooseFirst { get; set; }
+
         public void StartPart(string header, string? id, PartType? type)
         {
             Part = header;
@@ -336,6 +374,8 @@ internal sealed partial class PaperReader(PaperWords words)
             var restarts = _last is null || (number != _last + 1 && number != _last + 2);
             // Passed over: the one before a number two past the last, or the 1 before a start at 2.
             if (restarts ? number == 2 : number == _last + 2) Missing.Add(number - 1);
+            // The passed-over number says where to look, so loose choices under the item before needn't.
+            if (!restarts && number == _last + 2) Items[^1].LooseChoices = false;
             if (restarts)
             {
                 _run++;
@@ -349,6 +389,7 @@ internal sealed partial class PaperReader(PaperWords words)
 
             _last = number;
             _mayRestart = false;
+            LooseFirst = null;
             SinceHeader++;
             Item = new PaperItem { Number = number, Part = Part, PartId = _partId, Type = Type, Run = _run };
             Items.Add(Item);
