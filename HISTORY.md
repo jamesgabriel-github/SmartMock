@@ -44,7 +44,7 @@ Search for the heading `### Milestone N`. Most milestones have two: one under **
 | 11 | Guests take a test from a share code | Done |
 | 12 | Voice | Done |
 | 13 | Filipino and Taglish | Done |
-| 14 | Import a test | Steps 1 to 3 of 4 done |
+| 14 | Import a test | Done; Gab's check with real papers still to do |
 
 ## What exists
 
@@ -352,6 +352,21 @@ Plan approved by Gab (2026-12-04), in four steps, stopping after each: the parse
 - **Known limits:** in Tagalog the full tab names still take two lines from 400px until the screen is wide enough. Reduced motion wasn't checked in the browser, nor a drop of a real file (covered by tests only).
 - **Not tried:** a real test paper, or a real phone.
 
+#### Step 4: photos and scanned PDFs (done, 2026-12-05)
+
+- **React only.** No API or database change. New npm packages, both listed in `CLAUDE.md`: `tesseract.js` 7.0.0 (with `tesseract.js-core`) and `pdfjs-dist` 6.5.438 (its legacy build). Run `npm install` after pulling.
+- **Reading (`pages/Bank/Import/reading/`):** `images.ts` (a photo shrunk to 2,000px, greyed and rotated), `pdf.ts` (`openPdf`: page count, whether any page has text, drawing a page), `ocr.ts` (`startOcr`: `eng` and `tgl`), `layout.ts` (the box's text rebuilt from word boxes) and `readPages.ts` (one page after another, with progress and Cancel). Both libraries are loaded with `import()`, only when a PDF or photos are added.
+- **Self-hosted files:** `scripts/copy-ocr.mjs` (`predev` and `prebuild`) copies the Tesseract worker and three engine builds, the pdf.js worker, decoders and standard fonts into `public/ocr/tesseract/` and `pdf/` (ignored by Git and by lint). `public/ocr/lang/` is committed: `eng` from `tessdata_fast` and `tgl` from `tessdata`, both tag 4.1.0, about 5.3 MB gzipped, with their license, sources and SHA-256. Change `cachePath` in `ocr.ts` when they change.
+- **Serving:** the API doesn't serve unknown file extensions, and an extensionless file gets the app's page, so the script gives licenses `.txt` and leaves out pdf.js's color profiles.
+- **Popup:** new `DropZone`, `FilePreview` (page thumbnails, the scan warning), `PhotoGrid`, `ReadingProgress` and `NumberBadge`. `useModalDialog` has a third argument, `held`, which keeps a dialog open (Escape and taps outside do nothing).
+- **Tab:** the fill note for photos and scans in the warning color; `from: "photos"` with the label "{n} photos" or "{file} (scanned)".
+- **Tests:** `PhotoImport.test.tsx` (the reader, pdf.js and the canvas work are mocked), `reading/layout.test.ts` and `reading/images.test.ts`; shared helpers in `test/importTab.ts`. At the end 1271 React tests, 532 generator and 628 API tests, all passing; lint clean; the React build passes with the chunk-size warning (main script 596 kB, 180 kB zipped). The .NET ones were run with `-c Release`.
+- **Tagalog or Filipino data** (made-up pages, character mistakes): `eng` with `tgl` made 27 on 7 pages, 13 of them on the 3 Filipino pages. `eng` with `fil` made 40 to 43, 9 to 11 on the Filipino pages, and took about twice as long. `tgl` was kept.
+- **Checked** in headless Edge with outside sites blocked, on the published app with a throwaway database (since dropped): none of the reader's files load before a PDF or photo is added, nothing comes from another site, a scan is never sent to the server and only text is posted. 2 photos read in about 2 seconds and 10 scanned pages in about 8. Also: a missing worker, engine or `tgl` file, a blank picture, a broken one, Escape and taps outside while reading, Cancel, leaving the page, and a 12-page scan. At 360, 390, 412, 720, 721 and 1280px (dark at 360 and 1280px), English and Tagalog: no sideways scrolling in the page or popup, no popup button under 44px on phones, no console errors. Photos and a scan were also read through the Vite dev server.
+- **Fixed from that check:** side-by-side choices came out with single spaces, which the parser couldn't split (hence `layout.ts`); color profiles and licenses weren't served; focus stayed on the dialog after Cancel; the photo buttons wrapped unevenly.
+- **Known limits:** printed blanks (`_____`) are usually lost; some characters are misread ("1. b" as "L. b", "c. 30" as "e. 30"); the reader's paragraphs add blank lines. A scan with no readable words says "these photos". If the reader fails to start, its idle worker stays until a reload. Cancel pressed just as a page is handed over can log a harmless error from tesseract.js, and the library prints "Estimating resolution as N". A first read downloads about 9 MB, plus about 2 MB for pdf.js.
+- **Not tried:** a real test paper, a real phone, or a scan stored as JBIG2 or JPX.
+
 ## Decisions made while building
 
 ### Milestone 14
@@ -419,6 +434,25 @@ Made while building step 3, not yet seen by Gab:
 - "Had {n} choices" doesn't count the answer when the key's answer isn't a choice.
 - Source excerpts keep their line breaks everywhere, results included.
 - The full tab names show from 400px, as `docs/05` says (the prototype switches at 420px).
+
+Approved with the step 4 plan, where the specs are silent:
+
+- Filipino photo reading stays on `tgl`, after comparing it with `fil` (above).
+- The fill note after a scanned PDF reads "Read from {file} (scanned). Photos can be misread: …".
+- A scan with more than 10 pages reads the first 10 and adds "Only the first 10 pages were read."
+- Text from photos or a scan that's too long adds "The text was long, so only the first part is in the box."
+- A photo that won't open says "{name} isn't a JPG, PNG or WebP picture."
+
+Made while building step 4, not yet seen by Gab:
+
+- The box's text is rebuilt from where the words are: a gap wider than half the line height becomes two spaces, except after a number or letter marker, and "a.9" at the start of a choice becomes "a. 9".
+- The reader finds the page layout itself (automatic page segmentation).
+- If pdf.js can't open a PDF, it still goes to the server, with the text preview.
+- If the browser closes the popup while it's reading (a second Escape can), it opens again.
+- A photo or scan with no letters says "We couldn't read any text in these photos…"; a scanned page that can't be drawn shows the `file_unreadable` message.
+- The lock beside the privacy line is an SVG icon, not the prototype's emoji. On a photo, **Rotate** and the arrows share a row, with **Remove** under them.
+- The source label ("2 photos", "paper.pdf (scanned)") is saved in the app language at the time.
+- The new Tagalog wording is a draft.
 
 ### Milestone 13
 

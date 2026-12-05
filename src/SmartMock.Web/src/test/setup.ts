@@ -9,6 +9,10 @@ installMatchMedia()
 // No drawing: the confetti finds no context and leaves its canvas empty.
 HTMLCanvasElement.prototype.getContext = () => null
 
+// Addresses for chosen photos.
+URL.createObjectURL = () => 'blob:picture'
+URL.revokeObjectURL = () => {}
+
 window.ResizeObserver = class {
   observe() {}
   unobserve() {}

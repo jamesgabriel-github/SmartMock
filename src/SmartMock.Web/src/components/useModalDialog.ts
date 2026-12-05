@@ -1,8 +1,9 @@
 /* A native modal <dialog> that's mounted only while it's open: the page behind doesn't scroll, the focus
-   starts on the title and goes back to the opener, and Escape or a tap outside closes it. */
-import { useEffect, useRef, type MouseEvent, type PointerEvent, type RefObject } from 'react'
+   starts on the title and goes back to the opener, and Escape or a tap outside closes it, unless it's held
+   open. */
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject, type SyntheticEvent } from 'react'
 
-export function useModalDialog(onClose: () => void, returnFocusTo: RefObject<HTMLElement | null>) {
+export function useModalDialog(onClose: () => void, returnFocusTo: RefObject<HTMLElement | null>, held = false) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const pressedOutside = useRef(false)
@@ -27,14 +28,25 @@ export function useModalDialog(onClose: () => void, returnFocusTo: RefObject<HTM
     ref: dialog,
     // Escape closes the dialog by itself. (A late event from an earlier close is ignored if it's open again.)
     onClose: () => {
-      if (!dialog.current?.open) onClose()
+      const panel = dialog.current
+      if (panel?.open) return
+      // A browser may close a held dialog anyway, such as on a second Escape. It opens again.
+      if (held && panel?.isConnected) panel.showModal()
+      else onClose()
+    },
+    onKeyDown: (event: KeyboardEvent) => {
+      if (held && event.key === 'Escape') event.preventDefault()
+    },
+    // The phone's Back gesture and other ways of asking it to close.
+    onCancel: (event: SyntheticEvent) => {
+      if (held) event.preventDefault()
     },
     // A tap on the dimmed page closes it, but only if the press began there too, so selecting text doesn't.
     onPointerDown: (event: PointerEvent) => {
       pressedOutside.current = event.target === dialog.current
     },
     onClick: (event: MouseEvent) => {
-      if (pressedOutside.current && event.target === dialog.current) onClose()
+      if (!held && pressedOutside.current && event.target === dialog.current) onClose()
     },
   }
 

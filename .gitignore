@@ -14,6 +14,10 @@ coverage/
 *.tsbuildinfo
 npm-debug.log*
 
+# The photo reader copied out of node_modules (scripts/copy-ocr.mjs). Its language data, in ocr/lang, is committed.
+src/SmartMock.Web/public/ocr/tesseract/
+src/SmartMock.Web/public/ocr/pdf/
+
 # The React build copied into the API
 src/SmartMock.Api/wwwroot/
 

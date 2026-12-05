@@ -152,6 +152,25 @@ export function UploadIcon({ className = 'size-4' }: IconProps) {
   )
 }
 
+/** Stays on this device. */
+export function LockIcon({ className = 'size-4' }: IconProps) {
+  return (
+    <svg
+      className={cx('flex-none', className)}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  )
+}
+
 /** The share-code box. */
 export function CodeIcon({ className = 'size-4' }: IconProps) {
   return (

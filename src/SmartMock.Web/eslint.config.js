@@ -6,7 +6,8 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // public/ocr is copied out of node_modules (scripts/copy-ocr.mjs).
+  globalIgnores(['dist', 'public/ocr']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

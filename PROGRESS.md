@@ -6,24 +6,12 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 14, step 3: the Import a test tab (2026-12-05).
-- **Next:** Milestone 14, step 4: photos and scanned PDFs. Then Milestone 15, Ready for launch.
+- **Last finished:** Milestone 14, step 4: photos and scanned PDFs, which completes Import a test (2026-12-05).
+- **Next:** Milestone 15, Ready for launch. Gab's check of Milestone 14 is under Waiting on Gab.
 
 ## To build
 
 The full prompt and check list for each milestone are in `docs/04-build-guide-claude-code.md`.
-
-### Milestone 14: Import a test
-
-Specs: `docs/07-import-a-test.md` (photo reading, code notes in section 8), `docs/05` section 5.6a (the tab), `docs/06` section 5.3a (endpoints and columns). Gab approved a plan in four steps, stopping after each one. Steps 1 (the parser), 2 (file readers, database, endpoints) and 3 (the tab) are done. Gab's decisions and the approved choices are under Milestone 14 in `HISTORY.md`.
-
-Step 4, photos and scanned PDFs:
-
-- [ ] **Reading:** in the browser with `tesseract.js` (the fast `eng`, the standard `tgl`) and `pdfjs-dist` (legacy build), self-hosted under `public/ocr/` and loaded only when a PDF or photos are added. A script copies the workers and cores from `node_modules`; the language data is committed with its license. Photos are never uploaded. The limits are in `Me.importLimits`.
-- [ ] **Popup (`pages/Bank/Import/UploadDialog`):** the photo grid; PDF page thumbnails in place of the text preview; a scanned PDF adds "SmartMock can read its pages on this device instead (up to {n} pages)." with **Read {n} pages**; reader errors; it can't be closed while reading.
-- [ ] **Tab and text:** the wording says "file or photos" (step 3 says "file"); the warning-colored fill note for text read from photos; send `from: 'photos'` with the labels "{n} photos" and "{file} (scanned)" (`ImportTab` keeps only a file name now).
-- [ ] **Docs:** `CLAUDE.md` and `README.md` (layout, commands, licenses).
-- [ ] **Gab's check:** a real school test paper as .docx and PDF, a phone photo of a printed one, and a scanned PDF.
 
 ### Milestone 15: Ready for launch
 
@@ -46,19 +34,20 @@ Gab, before launch:
 ### No milestone chosen yet
 
 - **Suggested accepted answers:** suggest other ways of writing the correct answer, for the user to add to **Also accept**.
-- **Smaller React bundle:** the main script is 577 kB (172 kB zipped), just over Vite's 500 kB warning. Loading some pages only when opened would fix it. Milestone 15 at the latest; Milestone 14's photo reader must load only on its tab.
+- **Smaller React bundle:** the main script is 596 kB (180 kB zipped), over Vite's 500 kB warning. Loading some pages only when opened would fix it. Milestone 15 at the latest. The photo reader and pdf.js are already loaded only when needed.
 
 ## Notes for the work ahead
 
 - **Voice and hand-written questions:** they have no `language`, so they're read and heard as English, also when written in Filipino. They don't get the spelling swaps either.
 - **Voice on real devices:** if recognizers often write a spoken "B" as "be" or "C" as "see", consider taking those as the letters.
-- **`README.md`:** its status line still says Milestones 1 to 6 are done.
+- **Import docs:** `docs/07` section 4 and `docs/05` section 5.6a don't have the wording approved with Milestone 14, step 4, and `docs/07` still calls the `tgl` data fast. The decisions are in `HISTORY.md`.
 - **Breakpoints:** Tailwind's `max-[820px]:` means narrower than 820px. For "820px and narrower" in `docs/05`, write `[@media(width<=820px)]:` (`phone:` already includes 720px).
 - **Versions held back:** TypeScript 6.0 (`typescript-eslint` doesn't support 7), `jsdom` 29 (30 and later need a newer Node), and `Microsoft.AspNetCore.*` packages on 10.0.x (11 targets .NET 11).
 - **Browser checks:** headless Edge needs focus emulation (`Emulation.setFocusEmulationEnabled`) for the clipboard, and right after a resize it can still show the desktop menu at a phone width; load the page at that width to be sure. It can also mark a page hidden, which stops animations (a result's ring stays near 0%); `Page.bringToFront` fixes that.
 
 ## Waiting on Gab
 
+- Milestone 14's check: import a real school test paper as .docx and PDF, a phone photo of a printed one (on a real phone if possible), and a scanned PDF. Only made-up papers have been used.
 - Milestone 13's check: try real Filipino notes from Araling Panlipunan or Filipino class. Only made-up paragraphs have been used, so expect to tune the patterns.
 - Milestone 12's checks with a real microphone: a whole test by voice in Chrome or Edge, Voice in Firefox (read aloud, then type), and no Voice for a guest. An Android phone too, if there's one to try.
 - Some choices made while building are marked "not yet seen by Gab" under **Decisions made while building** in `HISTORY.md`.

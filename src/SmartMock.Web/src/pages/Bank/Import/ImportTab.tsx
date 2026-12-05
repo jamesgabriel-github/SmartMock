@@ -1,35 +1,60 @@
-/* The Import a test tab (docs/05 section 5.6a): one text box, typed or pasted into, or filled from a file. The
-   user checks the text, then the questions are found from it. Leaving the tab forgets what wasn't saved. */
+/* The Import a test tab (docs/05 section 5.6a): one text box, typed or pasted into, or filled from a file or
+   photos. The user checks the text, then the questions are found from it. Leaving the tab forgets what wasn't saved. */
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { ApiError } from '../../../api/client'
 import { errorCode, errorText } from '../../../api/errorText'
 import { useImport, type Imported } from '../../../api/imports'
+import { useMe } from '../../../api/session'
 import { Button } from '../../../components/Button'
 import { cx } from '../../../components/cx'
 import { Filled } from '../../../components/Filled'
 import { UploadIcon } from '../../../components/icons'
 import { REDUCED_MOTION } from '../../../components/useMediaQuery'
 import { useLanguage } from '../../../i18n/languageContext'
-import { htmlLang } from '../../../i18n/t'
+import { htmlLang, type Translate } from '../../../i18n/t'
 import { MAX_TEXT_CHARS, textProblem } from '../Generate/checkSource'
 import { hasFiles } from './files'
 import { ImportResultList } from './ImportResultList'
 import { UploadDialog, type Added } from './UploadDialog'
 
-/** Where the box's text came from: typed or pasted, or the file with this name. */
-type Origin = string | null
-
-/** What the note above a filled box says about the file. */
-type Note = { name: string; marked: boolean; truncated: boolean }
+/** Where the box's text came from: a file, photos or a scanned PDF, and null when typed or pasted. */
+type Origin = { from: 'file'; name: string } | { from: 'photos'; count: number } | { from: 'scan'; name: string } | null
 
 type Found = Imported & {
   /** The box as it was when the questions were found. */
   text: string
-  file: Origin
+  origin: Origin
 }
 
 /* A line that starts like a marked choice, "*b." or "* (b)". A file's bold choices arrive so. */
 const MARKED_CHOICE = /^[ \t]*\*[ \t]*\(?[a-h][.)]/im
+
+/** What the box was filled from, as the note, the result and the saved source name it. */
+function originLabel(t: Translate, origin: Origin) {
+  if (!origin) return t('import.typed')
+  if (origin.from === 'file') return origin.name
+  if (origin.from === 'scan') return t('import.scanned', { name: origin.name })
+  return t(origin.count === 1 ? 'import.photosOne' : 'import.photos', { n: origin.count })
+}
+
+/** The sentences of the note above a filled box. */
+function noteText(t: Translate, added: Added) {
+  const sentences =
+    added.from === 'file'
+      ? [
+          t('import.copied', { name: added.name }),
+          MARKED_CHOICE.test(added.text) && t('import.marked'),
+          t('import.check'),
+          added.truncated && t('import.cut'),
+        ]
+      : [
+          t('import.readFrom', { what: originLabel(t, added) }),
+          t('import.misread'),
+          added.from === 'scan' && added.pagesRead !== null && t('import.firstPages', { n: added.pagesRead }),
+          added.truncated && t('import.cutPhotos'),
+        ]
+  return sentences.filter(Boolean).join(' ')
+}
 
 const scrollBehavior = (): ScrollBehavior => (window.matchMedia(REDUCED_MOTION).matches ? 'auto' : 'smooth')
 
@@ -37,16 +62,18 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
   const { t, language } = useLanguage()
   const find = useImport(bankId)
   const [text, setText] = useState('')
-  const [file, setFile] = useState<Origin>(null)
-  const [note, setNote] = useState<Note | null>(null)
-  /** What was in the box before a file replaced it, which can be brought back once. */
-  const [before, setBefore] = useState<{ text: string; file: Origin } | null>(null)
+  const [origin, setOrigin] = useState<Origin>(null)
+  /** What the box was last filled with, for the note above it. */
+  const [note, setNote] = useState<Added | null>(null)
+  /** What was in the box before it was filled, which can be brought back once. */
+  const [before, setBefore] = useState<{ text: string; origin: Origin } | null>(null)
+  const limits = useMe().data?.importLimits
   /** The upload popup, open with the files dropped on the box, if any. */
   const [upload, setUpload] = useState<File[] | null>(null)
   const [over, setOver] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [found, setFound] = useState<Found | null>(null)
-  /** Counts the times the box was filled from a file, to move there each time. */
+  /** Counts the times the box was filled, to move there each time. */
   const [filled, setFilled] = useState(0)
 
   const box = useRef<HTMLTextAreaElement>(null)
@@ -79,10 +106,10 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
   }, [found])
 
   function fill(added: Added) {
-    setBefore(text.trim() && text !== added.text ? { text, file } : null)
+    setBefore(text.trim() && text !== added.text ? { text, origin } : null)
     setText(added.text)
-    setFile(added.name)
-    setNote({ name: added.name, marked: MARKED_CHOICE.test(added.text), truncated: added.truncated })
+    setOrigin(added)
+    setNote(added)
     setProblem(null)
     setUpload(null)
     setFilled((times) => times + 1)
@@ -91,7 +118,7 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
   function undo() {
     if (!before) return
     setText(before.text)
-    setFile(before.file)
+    setOrigin(before.origin)
     setNote(null)
     setBefore(null)
     box.current?.focus()
@@ -99,9 +126,9 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
 
   function type(typed: string) {
     setText(typed)
-    // An emptied box starts over. Otherwise it keeps the file's name, as the text is still mostly the file's.
+    // An emptied box starts over. Otherwise it keeps its source, as the text is still mostly from there.
     if (typed.trim()) return
-    setFile(null)
+    setOrigin(null)
     setNote(null)
     setBefore(null)
   }
@@ -118,9 +145,11 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
 
     try {
       const imported = await find.mutateAsync(
-        file === null ? { text, from: 'typed' } : { text, from: 'file', label: file },
+        origin === null
+          ? { text, from: 'typed' }
+          : { text, from: origin.from === 'file' ? 'file' : 'photos', label: originLabel(t, origin) },
       )
-      setFound({ ...imported, text, file })
+      setFound({ ...imported, text, origin })
     } catch (error) {
       // A 401 goes to log in, which says enough.
       if (error instanceof ApiError && error.status === 401) return
@@ -162,18 +191,13 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
         {note && (
           <div
             role="status"
-            className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 rounded-input bg-accent-soft px-3.5 py-2.5 text-[0.88rem] wrap-anywhere"
+            className={cx(
+              'flex flex-wrap items-baseline gap-x-3 gap-y-1.5 rounded-input px-3.5 py-2.5 text-[0.88rem] wrap-anywhere',
+              // Photos can be misread, so that note is a warning.
+              note.from === 'file' ? 'bg-accent-soft' : 'bg-warn-soft font-medium text-warn',
+            )}
           >
-            <span>
-              {[
-                t('import.copied', { name: note.name }),
-                note.marked && t('import.marked'),
-                t('import.check'),
-                note.truncated && t('import.cut'),
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            </span>
+            <span>{noteText(t, note)}</span>
             {before && (
               <button type="button" onClick={undo} className="cursor-pointer font-bold text-accent underline phone:min-h-11">
                 {t('import.undo')}
@@ -263,8 +287,14 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
         </div>
       </form>
 
-      {upload && (
-        <UploadDialog dropped={upload} onAdd={fill} onClose={() => setUpload(null)} returnFocusTo={uploadButton} />
+      {upload && limits && (
+        <UploadDialog
+          dropped={upload}
+          limits={limits}
+          onAdd={fill}
+          onClose={() => setUpload(null)}
+          returnFocusTo={uploadButton}
+        />
       )}
 
       {found && (
@@ -274,7 +304,7 @@ export function ImportTab({ bankId, onSaved }: { bankId: number; onSaved: () => 
             bankId={bankId}
             sourceId={found.sourceId}
             result={found.result}
-            label={found.file ?? t('import.typed')}
+            label={originLabel(t, found.origin)}
             stale={stale}
             onSaved={onSaved}
             onFix={toBox}

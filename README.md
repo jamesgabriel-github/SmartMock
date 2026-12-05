@@ -1,12 +1,13 @@
 # SmartMock
 
-SmartMock is a web app for students and reviewers who learn by testing themselves. Write your own questions or generate editable drafts from notes, files or web pages, then take mock tests in Practice or Exam mode, with voice support. Share a bank with a short code so classmates can practice too. Available in English and Tagalog.
+SmartMock is a web app for students and reviewers who learn by testing themselves. Write your own questions, generate editable drafts from notes, files or web pages, or import a test paper you already have, then take mock tests in Practice or Exam mode, with voice support. Share a bank with a short code so classmates can practice too. Available in English and Tagalog.
 
-> **Status (2 December 2026):** version 1 is being built one milestone at a time, following the [build guide](docs/04-build-guide-claude-code.md). Milestones 1 to 6 are done: accounts, preferences in English and Tagalog, question banks with the question editor, and generating drafts from text, a web page or a file. Reviewing drafts is next.
+> **Status (5 December 2026):** version 1 is being built one milestone at a time, following the [build guide](docs/04-build-guide-claude-code.md). Milestones 1 to 14 are built, up to importing a test paper from text, files, photos or scans. Milestone 15, getting ready for launch, is next.
 
 ## What version 1 does
 
 - **Question banks.** Write questions by hand, or generate drafts from pasted text, a public web page, or a .txt, .md, .pdf or .docx file (up to 10 MB). Generation uses plain rules, no AI. Every generated question is a draft you review and edit before it can appear in a test.
+- **Import a test.** Copy the questions, choices and answer key of a test paper from pasted text, a .txt, .md, .pdf or .docx file, photos or a scanned PDF. Photos and scans are read in your browser and never uploaded.
 - **Question formats.** Objective (asked as multiple choice or identification), enumeration, and true or false.
 - **Tests.** Pick a bank, multiple choice or identification, Practice or Exam mode, how many questions, shuffle and an optional timer. Answer by typing or by voice.
 - **Results.** A score against a 75% pass mark, every answer marked right or wrong, the correct answer, the explanation and the source excerpt, plus a history of every finished test.
@@ -35,6 +36,7 @@ Details are in [docs/README.md](docs/README.md).
 | Database | PostgreSQL through Entity Framework Core (Npgsql) |
 | Background jobs | Hangfire, stored in PostgreSQL |
 | Reading sources | SmartReader (web pages), PdfPig (PDF), Open XML SDK (.docx) |
+| Reading photos and scans | Tesseract.js and pdf.js, in the browser |
 | Voice | The browser's Web Speech API |
 | Tests | xUnit for .NET; Vitest and React Testing Library for React |
 
@@ -56,7 +58,7 @@ You don't need WAMP, XAMPP, Apache, MySQL or PHP. ASP.NET Core has its own web s
 Run these from the project root.
 
 1. Get the code and open the folder in VS Code.
-2. Install the React app's packages:
+2. Install the React app's packages (run this again after pulling changes to them):
    ```
    cd src/SmartMock.Web
    npm install
@@ -84,6 +86,8 @@ npm run dev
 ```
 
 Then open http://localhost:5173. The React dev server passes `/api` calls on to the API, which runs on http://localhost:5080.
+
+`npm run dev` and `npm run build` first copy the photo reader's files from `node_modules` into `src/SmartMock.Web/public/ocr/`, so the app serves them itself.
 
 ### Run the tests and the linter
 
@@ -129,9 +133,18 @@ docs/                           Planning docs, specs and the prototype
 | [docs/05-v1-screens-and-design.md](docs/05-v1-screens-and-design.md) | Every version 1 screen, the navigation, wording, colors, fonts and motion |
 | [docs/06-v1-api-and-data.md](docs/06-v1-api-and-data.md) | The database tables, API calls, grading rules, error messages, rate limits and required tests |
 | [docs/02-basic-mode-question-generator.md](docs/02-basic-mode-question-generator.md) | How the rule-based question generator works |
+| [docs/07-import-a-test.md](docs/07-import-a-test.md) | Importing a test paper: the parser and reading photos in the browser |
 | [docs/prototypes/v1-ui/](docs/prototypes/v1-ui/) | The clickable prototype. Open `smartmock-v1-play.html` in Chrome or Edge to see how every screen looks and behaves. |
 
 If two docs disagree, `CLAUDE.md` wins, then `05` and `06`, then the rest. The prototype comes last.
+
+## Third-party files
+
+| What | License | Where the license is |
+| --- | --- | --- |
+| Fonts: Unbounded, Plus Jakarta Sans, JetBrains Mono | SIL Open Font License | `src/SmartMock.Web/public/fonts/` |
+| Tesseract's English and Tagalog language data | Apache-2.0 | `src/SmartMock.Web/public/ocr/lang/`, with where the files came from |
+| Tesseract.js, its engine and pdf.js, with pdf.js's decoders and fonts | Apache-2.0 for Tesseract.js, its engine and pdf.js; the decoders and fonts have their own | Copied in beside the files, under `src/SmartMock.Web/public/ocr/tesseract/` and `pdf/` |
 
 ## Ground rules
 

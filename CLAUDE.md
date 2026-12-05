@@ -64,7 +64,7 @@ If the docs disagree, this file wins, then `05` and `06`, then `docs/README.md`,
 - **Frontend:** React and TypeScript with Vite, plus React Router, TanStack Query and Tailwind CSS.
 - **Look:** the design tokens from `docs/05` as CSS variables in `src/SmartMock.Web/src/styles/tokens.css`, mapped into Tailwind. Fonts (Unbounded, Plus Jakarta Sans, JetBrains Mono) are self-hosted `.woff2` files in `src/SmartMock.Web/public/fonts/`, never loaded from Google's CDN. Icons are inline SVG components. Charts, score rings and confetti are plain elements, SVG and canvas. No icon, chart, animation, confetti or font packages.
 - **UI text:** our own typed dictionaries, `src/SmartMock.Web/src/i18n/en.ts` and `tl.ts`, with a small `t()` helper. No i18n package. Dates and numbers use `Intl` with `en-PH` or `fil-PH`.
-- **Photo reading (Import a test only):** `tesseract.js` with the `eng` and `tgl` fast language data, and `pdfjs-dist` for scanned PDFs (Gab, 2026-12-04). Self-host the worker, the WebAssembly core and the language data under `src/SmartMock.Web/public/ocr/`, never a CDN, and load them only on the Import a test tab.
+- **Photo reading (Import a test only):** `tesseract.js` with the fast `eng` and the standard `tgl` language data (the fast set has no `tgl`), and `pdfjs-dist` (its legacy build) for PDF pages and scanned PDFs (Gab, 2026-12-04). Self-host the workers, the WebAssembly cores and the language data under `src/SmartMock.Web/public/ocr/`, never a CDN, and load them only on the Import a test tab, when a PDF or photos are added. `scripts/copy-ocr.mjs` copies the workers and cores from `node_modules` (not in Git); the language data in `public/ocr/lang/` is committed with its license.
 - **Voice:** the browser's Web Speech API (`speechSynthesis`, `SpeechRecognition`). No server-side speech.
 - **Tests:** xUnit for .NET. Vitest and React Testing Library for React.
 - **Adding packages:** ask before adding a NuGet or npm package that isn't listed here.
@@ -96,9 +96,11 @@ src/SmartMock.Generation/       Basic mode generator (RuleBasedQuestionGenerator
   Selection/                    Picking the best questions, the reasons for skipped sentences, and true or false
 src/SmartMock.Web/              React app
   public/fonts/                 Self-hosted fonts and their OFL-*.txt licenses
+  public/ocr/                   The photo reader's files: lang/ is committed; tesseract/ and pdf/ are copied in
+  scripts/                      copy-ocr.mjs, which does that copying before npm run dev and npm run build
   src/api/                      fetch wrapper (antiforgery header, problem details) and TanStack Query hooks
   src/components/               Shared components: Button, Pill, Field, InlineConfirm, Toast, Ring, icons; AppShell/
-  src/pages/                    One folder per screen in docs/05
+  src/pages/                    One folder per screen in docs/05; Bank/Import/reading/ reads photos and scans in the browser
   src/routing/                  The route table and the signed-in and signed-out guards
   src/i18n/                     en.ts, tl.ts and t()
   src/styles/                   tokens.css and global styles
@@ -120,10 +122,10 @@ dotnet build
 dotnet test
 dotnet run --project src/SmartMock.Api     # http://localhost:5080
 cd src/SmartMock.Web && npm install        # first time, and after packages change
-cd src/SmartMock.Web && npm run dev        # http://localhost:5173
+cd src/SmartMock.Web && npm run dev        # http://localhost:5173; first copies the photo reader's files
 cd src/SmartMock.Web && npm test           # Vitest
 cd src/SmartMock.Web && npm run lint
-cd src/SmartMock.Web && npm run build
+cd src/SmartMock.Web && npm run build      # also copies them
 dotnet publish src/SmartMock.Api -c Release   # also builds React into wwwroot
 dotnet ef migrations add <Name> --project src/SmartMock.Api --output-dir Data/Migrations
 dotnet ef database update --project src/SmartMock.Api

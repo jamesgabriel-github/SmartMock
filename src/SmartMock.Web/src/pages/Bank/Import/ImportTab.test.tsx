@@ -3,59 +3,37 @@ import { describe, expect, it, vi } from 'vitest'
 import { fakeApi, problem, renderApp } from '../../../test/app'
 import { aBank } from '../../../test/banks'
 import { anImport } from '../../../test/imports'
+import {
+  addButton,
+  box,
+  choose,
+  drag,
+  fileText,
+  find,
+  findButton,
+  found,
+  hold,
+  open,
+  paper,
+  popup,
+  popupButton,
+  read,
+  save,
+  sent,
+  type,
+  uploadButton,
+  type App,
+} from '../../../test/importTab'
 
-const find = 'POST /api/banks/1/imports'
-const read = 'POST /api/imports/file-text'
-const save = 'POST /api/sources/9/drafts'
+// jsdom can't run pdf.js, so a PDF goes straight to the server here. PhotoImport.test.tsx opens them.
+vi.mock('./reading/pdf', () => ({ openPdf: () => Promise.reject(new Error('no pdf.js here')) }))
 
-const paper = '1. Which part of the cell controls its activities?\na. Cell wall\n*b. Nucleus'
 const science = new File([paper], 'science.txt', { type: 'text/plain' })
 const word = new File(['PK'], 'health.docx')
 
-const found = (result = anImport()) => ({ status: 201, body: { sourceId: 9, result } })
-const fileText = (text: string, truncated = false) => ({ status: 200, body: { text, truncated, fileName: 'x' } })
+type Replies = Parameters<typeof open>[0]
 
-type Replies = Record<string, { status: number; body?: unknown }>
-
-async function open(replies: Replies = {}) {
-  const api = fakeApi({
-    signedIn: true,
-    banks: [aBank(1, 'Biology')],
-    replies: { [find]: found(), [read]: fileText(paper), [save]: { status: 201, body: { created: 3 } }, ...replies },
-  })
-  const app = renderApp('/banks/1?tab=import')
-  await screen.findByRole('tab', { name: 'Import a test', selected: true })
-  return { api, ...app }
-}
-
-type App = Awaited<ReturnType<typeof open>>
-
-/** Holds back the answers to one call until each is let go. */
-function hold(key: string) {
-  const real = globalThis.fetch
-  const waiting: (() => void)[] = []
-  vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
-    if (`${init.method ?? 'GET'} ${path}` === key) await new Promise<void>((go) => waiting.push(go))
-    return real(path, init)
-  })
-  return waiting
-}
-
-const box = () => screen.getByRole('textbox', { name: 'Test questions' }) as HTMLTextAreaElement
-const findButton = () => screen.getByRole('button', { name: /^(Find questions( again)?|Working…)$/ })
-const uploadButton = () => screen.getByRole('button', { name: 'Upload a file' })
-const popup = () => screen.getByRole('dialog', { name: 'Upload a file' })
-const addButton = () => within(popup()).getByRole('button', { name: 'Add to the box' })
-const choose = (...files: File[]) =>
-  fireEvent.change(popup().querySelector('input[type=file]')!, { target: { files } })
-const drag = (files: File[]) => ({ dataTransfer: { types: ['Files'], files } })
-const sent = (api: App['api'], key: string) => api.calls.filter((c) => `${c.method} ${c.path}` === key)
 const cardOf = (prompt: string) => screen.getByRole('checkbox', { name: prompt }).closest('li')!
-
-async function type(user: App['user'], text = paper) {
-  await user.click(box())
-  await user.paste(text)
-}
 
 async function addFile(user: App['user'], file: File) {
   await user.click(uploadButton())
@@ -104,7 +82,7 @@ describe('the Import a test tab', () => {
     await type(user, '1. Too short?')
     await user.click(findButton())
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Type or paste the test questions first, or upload a file.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Type or paste the test questions first, or upload a file or photos.')
     expect(sent(api, find)).toHaveLength(0)
   })
 
@@ -217,11 +195,12 @@ describe('the upload popup', () => {
 
     await user.click(uploadButton())
 
-    expect(within(popup()).getByRole('heading', { name: 'Upload a file' })).toHaveFocus()
-    expect(within(popup()).getByRole('button', { name: 'Choose a file' })).toHaveAccessibleDescription(
-      'One .txt, .md, .pdf or .docx file up to 10 MB.',
+    expect(within(popup()).getByRole('heading', { name: 'Upload a file or photos' })).toHaveFocus()
+    expect(popupButton('Choose files')).toHaveAccessibleDescription(
+      'One .txt, .md, .pdf or .docx file up to 10 MB, or up to 10 photos of printed pages (JPG, PNG, WebP).',
     )
-    expect(popup().querySelector('input[type=file]')).toHaveAttribute('accept', '.txt,.md,.pdf,.docx')
+    expect(popup().querySelector('input[type=file]')).toHaveAttribute('accept', '.txt,.md,.pdf,.docx,image/jpeg,image/png,image/webp')
+    expect(popup().querySelector('input[type=file]')).toHaveAttribute('multiple')
     expect(addButton()).toBeDisabled()
     await user.click(within(popup()).getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -233,7 +212,11 @@ describe('the upload popup', () => {
   Object.defineProperty(big, 'size', { value: 10 * 1024 * 1024 + 1 })
 
   it.each([
-    [[new File(['x'], 'photo.jpg')], 'SmartMock reads .txt, .md, .pdf, .docx files. photo.jpg isn’t one of them.'],
+    [
+      [new File(['x'], 'photo.heic', { type: 'image/heic' })],
+      'SmartMock reads .txt, .md, .pdf, .docx files and JPG, PNG or WebP photos. photo.heic isn’t one of them.',
+    ],
+    [[science, new File(['x'], 'page.jpg')], 'Add one file, or photos, not both at once.'],
     [[science, word], 'Add one file at a time.'],
     [[big], 'big.pdf is 10.1 MB. The limit is 10 MB.'],
   ])('turns files down before reading them', async (files, message) => {
@@ -322,7 +305,7 @@ describe('the upload popup', () => {
     expect(addButton()).toBeDisabled()
     await user.click(within(popup()).getByRole('button', { name: 'Remove' }))
     expect(within(popup()).queryByRole('alert')).not.toBeInTheDocument()
-    expect(within(popup()).getByRole('button', { name: 'Choose a file' })).toBeInTheDocument()
+    expect(within(popup()).getByRole('button', { name: 'Choose files' })).toBeInTheDocument()
   })
 
   it('lets go of an answer about a file that’s been removed', async () => {
