@@ -12,13 +12,14 @@ export function DropZone({ over, limits, onChoose }: DropZoneProps) {
   const t = useT()
   const labelId = useId()
   const hintId = useId()
+  const sourceId = useId()
 
   return (
     <button
       type="button"
       onClick={onChoose}
       aria-labelledby={labelId}
-      aria-describedby={hintId}
+      aria-describedby={`${hintId} ${sourceId}`}
       className={cx(
         'flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed p-5 text-center transition-colors duration-150 hover:border-accent hover:bg-accent-soft phone:min-h-[180px]',
         over ? 'border-accent bg-accent-soft' : 'border-line bg-sunk',
@@ -34,6 +35,9 @@ export function DropZone({ over, limits, onChoose }: DropZoneProps) {
       </span>
       <span id={hintId} className="mt-1 max-w-[380px] text-[0.84rem] text-muted">
         {t('upload.hint', { n: MAX_UPLOAD_MB, photos: limits.maxPhotos })}
+      </span>
+      <span id={sourceId} className="max-w-[380px] text-[0.84rem] text-muted">
+        {t('upload.betterSource')}
       </span>
     </button>
   )

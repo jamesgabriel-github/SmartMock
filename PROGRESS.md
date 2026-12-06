@@ -13,6 +13,13 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 The full prompt and check list for each milestone are in `docs/04-build-guide-claude-code.md`.
 
+### More dependable photo reading (Gab, 2026-12-06), before Milestone 15
+
+Plan approved by Gab; stop after each step. Step 1 (wording) is done, and what was tested is in `HISTORY.md`. React and docs only; no packages; photos stay on the device.
+
+- [ ] **Step 2: read again around a missing number.** In `reading/`: keep each line's box and words (`layout.ts`); find a line numbered n whose next numbered line is n+2 (numbers as in `PaperReader.Question()`, same page, at most 3 a page). `DrawPage` takes a region (fractions of the page), drawn from the original (`images.ts`, `pdf.ts`). Draw from line n to line n+2 with capitals about 40px, then 50px if n+1 still isn't there. Replace or insert only the line starting n+1, matched by height on the page. On failure keep the first reading; Cancel still stops. Check the math photo gives 14 of 14 in headless Edge.
+- [ ] **Step 3: "Lines to check"** under the box after photos or a scan. A word rated under 75 marks its line; each entry shows that strip of the photo (`lineStrip`, a data URL), the line with the doubtful words in `<mark>`, **Show in the box** (selects and scrolls to it) and **Looks right**. An entry goes once its line in the box changes; identical lines go by order. Over 40 lines: only a message. In memory only; **Undo** brings back the earlier list; nothing new is sent; Find questions isn't blocked. Strips come from whichever reading is used, before its canvas is freed. Strings: `import.checkTitle` "Lines to check ({n})", `checkHelp` "The reader wasn’t sure about these. Compare each with the picture. It can miss mistakes too, so look over the rest.", `checkShow` "Show in the box", `checkOk` "Looks right", `checkPicture` "This line in the photo", `checkMany` "The reader wasn’t sure about much of this text. Check all of it, or try a clearer photo.", with Tagalog drafts. Before settling on 75, count what it flags and misses on other pages. Click through at 360px and desktop, both languages, light and dark. Update `docs/05` 5.6a and `docs/07` section 4.
+
 ### Milestone 15: Ready for launch
 
 - [ ] **Page check:** every page against `docs/05` at 360, 390 and 412px and on desktop, light, dark and reduced motion.

@@ -386,6 +386,14 @@ Plan approved by Gab (2026-12-04), in four steps, stopping after each: the parse
 - **Checked:** the parser on the photo reader's text of Gab's photo: 4 reported missing and no loose choices; with 5 garbled too, loose after 3; with only 14 garbled, loose after 13. The new warnings weren't looked at in a real browser.
 - **Known limits:** nothing points out a lost question without choices, or one whose "a)" was misread. Wrong characters inside a question ("648 ÷ 9" read as "648 + 9") give no sign.
 
+#### More dependable photo reading, step 1: wording (done, 2026-12-06)
+
+Plan approved by Gab (2026-12-06), in three steps, stopping after each: wording; reading again around a missing number; a list of lines to check. Steps 2 and 3 are in `PROGRESS.md`.
+
+- **Tested first, on Gab's math photo (in Node, not the browser):** reading each question again enlarged didn't help overall (4 to 9 of 14 questions fully right, against 8 for the app's reading), though it recovered "4.". Reading only the stretch from question 3 to 5 got "4." at 3.5 to 6 times the original, not at 3.2. Tesseract's standard `eng` data did worse (5 to 6 of 14), and its best data didn't run in the reader. Words rated under 75 were 18 of 255 and held 6 of the 8 wrong ones. "÷", "½", "¾", "√" and "x²" are misread even in sharp print.
+- **Wording (React only):** the photo note now also names math signs; the photo tips ask for a page that fills the photo and warn about copies from chat apps; a new `upload.betterSource` line points to a Word file or a text PDF, in the empty popup, under the photo tips and under the scan warning. New Tagalog drafts. `docs/05` 5.6a and `docs/07` section 4 say so.
+- **Tests:** at the end 1294 React tests passing; lint clean; the React build passes with the chunk-size warning (599 kB). .NET wasn't touched or run. Not looked at in a browser.
+
 ## Decisions made while building
 
 ### Milestone 14

@@ -415,7 +415,7 @@ Take the layout, wording, states and styles from these, split into real componen
 - **Intro line:** "Already have a test paper? Put its questions in the box, with the answers marked if you have them. SmartMock copies the numbered questions, the choices and the answers into this bank as drafts."
 - **Fill note** (only after the box was filled from a file or photos), just above the box:
   - From a file: "Copied from {file name}. Check the text, then find the questions." For a .docx or PDF with marked answers, the middle sentence is "Answers that were bold, underlined or highlighted start with *."
-  - From photos or a scanned PDF, in the warning color: "Read from {n} photos. Photos can be misread: check the question numbers, the letters of the choices and the answer key."
+  - From photos or a scanned PDF, in the warning color: "Read from {n} photos. Photos can be misread: check the question numbers, the letters of the choices, the answer key and any math signs, such as ÷, √ and fractions."
   - **Undo**, when the new text replaced text the user had in the box. It puts the old text back, once.
 - **Box header:** the label "Test questions" on the left and, on the right, a small button with an upload icon, **Upload a file or photos**, which opens the upload popup (below).
 - **The box:** a monospace text area about 12 rows tall. Its placeholder shows a tiny example:
@@ -431,7 +431,7 @@ Take the layout, wording, states and styles from these, split into real componen
 **Upload popup** (Gab, 4 December 2026):
 
 - **The popup:** a native `<dialog>` opened with `showModal()`. On desktop it's a centered card up to 600px wide; on phones (720px and below) it's a bottom sheet with a grab handle, like the login sheet in 5.1. Title "Upload a file or photos" with a round close button. Escape, the close button, **Cancel** and a tap outside close it without changing the box, except while photos or pages are being read. Focus goes to the title when it opens and back to the button when it closes.
-- **Empty:** a large drop zone with a dashed border, the upload icon in a circle, "Drag a file or photos here", "or", and **Choose files**. The whole zone is a button that opens the file picker. Under it: "One .txt, .md, .pdf or .docx file up to 10 MB, or up to 10 photos of printed pages (JPG, PNG, WebP)."
+- **Empty:** a large drop zone with a dashed border, the upload icon in a circle, "Drag a file or photos here", "or", and **Choose files**. The whole zone is a button that opens the file picker. Under it: "One .txt, .md, .pdf or .docx file up to 10 MB, or up to 10 photos of printed pages (JPG, PNG, WebP)." Then the **better source line** (Gab, 6 December 2026): "Have the test as a Word file or a PDF with selectable text? Add that instead: it reads far more accurately than a photo." It also shows under the photo tips and under the scan warning.
   - The file input has `multiple` and `accept=".txt,.md,.pdf,.docx,image/jpeg,image/png,image/webp"`, so phones offer the camera, the gallery and files.
   - Files can be dropped anywhere on the popup. While dragging, the zone turns the accent color and reads "Drop to add".
 - **What can be added:** one document, or up to 10 photos. Adding a document replaces photos, and adding photos replaces a document. Errors, under the preview:
@@ -445,8 +445,8 @@ Take the layout, wording, states and styles from these, split into real componen
   - **.docx:** sent to `POST /api/imports/file-text` as soon as it's added, with "Reading {file name}…" under the file row. The text that comes back is shown the same way, so the user sees exactly what will go in the box, `*` marks included.
   - **PDF:** pdf.js (already loaded for scans) renders thumbnails of the first 10 pages in a row that scrolls sideways, each with its page number. It also checks whether any page has text:
     - **Text PDF:** sent to `file-text` at once, like a .docx. Under the pages: "The text of these pages goes into the box, where you can check it."
-    - **Scanned PDF** (no page has text): nothing is uploaded. A warning box reads "This PDF is a scan, so it has no text to copy. SmartMock can read its pages on this device instead (up to 10 pages)."
-- **Preview of photos:** numbered thumbnails, each with **Rotate**, **Move up**, **Move down** and **Remove**, plus **+ Add more**. Under them: "One page per photo, in order. Flat, bright and straight works best. Handwriting can't be read."
+    - **Scanned PDF** (no page has text): nothing is uploaded. A warning box reads "This PDF is a scan, so it has no text to copy. SmartMock can read its pages on this device instead (up to 10 pages)." The better source line follows it.
+- **Preview of photos:** numbered thumbnails, each with **Rotate**, **Move up**, **Move down** and **Remove**, plus **+ Add more**. Under them: "One page per photo, in order. Flat, bright and straight works best, with the page filling the photo. A copy sent through a chat app is often too small. Handwriting can't be read." Then the better source line.
 - **Privacy line**, with photos or a scan, in the success color: "Photos and scanned pages are read on this device and never uploaded."
 - **Buttons**, at the bottom right (full width side by side on phones): **Cancel** and the primary button:
   - **Add to the box** for a document, disabled while it's empty or being read

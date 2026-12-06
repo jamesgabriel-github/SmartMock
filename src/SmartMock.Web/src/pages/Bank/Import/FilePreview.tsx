@@ -84,9 +84,12 @@ export function FilePreview({ doc, locked, maxPages, onChange, onRemove }: FileP
       {pdf && <PageStrip key={`${file.name} ${file.size} ${file.lastModified}`} pdf={pdf} />}
 
       {read === 'scan' && (
-        <p className="rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.84rem] font-medium text-warn">
-          {t('upload.scan')} {t('upload.scanOffer', { n: maxPages })}
-        </p>
+        <>
+          <p className="rounded-input bg-warn-soft px-3.5 py-2.5 text-[0.84rem] font-medium text-warn">
+            {t('upload.scan')} {t('upload.scanOffer', { n: maxPages })}
+          </p>
+          <p className="text-[0.84rem] text-muted">{t('upload.betterSource')}</p>
+        </>
       )}
 
       {/* A PDF's pages say more than its text would. Without them, if it couldn't be opened, the text does. */}

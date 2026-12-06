@@ -227,7 +227,7 @@ export const en = {
   'import.check': 'Check the text, then find the questions.',
   'import.cut': 'The file was long, so only the first part is in the box.',
   'import.readFrom': 'Read from {what}.',
-  'import.misread': 'Photos can be misread: check the question numbers, the letters of the choices and the answer key.',
+  'import.misread': 'Photos can be misread: check the question numbers, the letters of the choices, the answer key and any math signs, such as ÷, √ and fractions.',
   'import.firstPages': 'Only the first {n} pages were read.',
   'import.cutPhotos': 'The text was long, so only the first part is in the box.',
   'import.undo': 'Undo',
@@ -301,7 +301,10 @@ export const en = {
   'upload.moveDown': 'Move photo {n} down',
   'upload.removeN': 'Remove photo {n}',
   'upload.addMore': '+ Add more',
-  'upload.photoTips': 'One page per photo, in order. Flat, bright and straight works best. Handwriting can’t be read.',
+  'upload.photoTips':
+    'One page per photo, in order. Flat, bright and straight works best, with the page filling the photo. A copy sent through a chat app is often too small. Handwriting can’t be read.',
+  'upload.betterSource':
+    'Have the test as a Word file or a PDF with selectable text? Add that instead: it reads far more accurately than a photo.',
   'upload.private': 'Photos and scanned pages are read on this device and never uploaded.',
   'upload.readPhotos': 'Read {n} photos',
   'upload.readPhotosOne': 'Read {n} photo',

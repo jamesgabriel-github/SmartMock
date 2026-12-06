@@ -102,13 +102,28 @@ const pictures = () => within(popup()).queryAllByRole('img', { name: /^Photo \d+
 const alert = () => within(popup()).getByRole('alert')
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 const noUpload = (api: App['api']) => expect(sent(api, read)).toHaveLength(0)
+const betterSource =
+  'Have the test as a Word file or a PDF with selectable text? Add that instead: it reads far more accurately than a photo.'
 
 describe('photos in the upload popup', () => {
+  it('points to a better source before anything is added, with photos and with a scan', async () => {
+    await openPopup()
+    expect(popupButton('Choose files')).toHaveAccessibleDescription(expect.stringContaining(betterSource))
+
+    choose(one)
+    expect(popup()).toHaveTextContent(betterSource)
+
+    choose(scan)
+    await within(popup()).findByText(/^This PDF is a scan/)
+    expect(popup()).toHaveTextContent(betterSource)
+  })
+
   it('shows them numbered, with what can be done to each', async () => {
     const { api } = await withPhotos(one, two)
 
     expect(pictures()).toHaveLength(2)
     expect(popup()).toHaveTextContent('One page per photo, in order.')
+    expect(popup()).toHaveTextContent('A copy sent through a chat app is often too small.')
     expect(popup()).toHaveTextContent('Photos and scanned pages are read on this device and never uploaded.')
     expect(popupButton('Move photo 1 up')).toBeDisabled()
     expect(popupButton('Move photo 2 down')).toBeDisabled()
@@ -130,7 +145,7 @@ describe('photos in the upload popup', () => {
     expect(box()).toHaveValue('two.png turned 0\n\none.jpg turned 90')
     expect(box()).toHaveFocus()
     expect(screen.getByText(/^Read from/)).toHaveTextContent(
-      'Read from 2 photos. Photos can be misread: check the question numbers, the letters of the choices and the answer key.',
+      'Read from 2 photos. Photos can be misread: check the question numbers, the letters of the choices, the answer key and any math signs, such as ÷, √ and fractions.',
     )
     expect(ocr.close).toHaveBeenCalled()
     noUpload(api)
@@ -419,7 +434,7 @@ describe('a PDF in the upload popup', () => {
     expect(pdf.draw).not.toHaveBeenCalledWith(11, 2000)
     expect(box().value).toMatch(/^Scanned page 1\n\nScanned page 2\n[\s\S]*Scanned page 10$/)
     expect(screen.getByText(/^Read from/)).toHaveTextContent(
-      'Read from math.pdf (scanned). Photos can be misread: check the question numbers, the letters of the choices and the answer key. Only the first 10 pages were read.',
+      'Read from math.pdf (scanned). Photos can be misread: check the question numbers, the letters of the choices, the answer key and any math signs, such as ÷, √ and fractions. Only the first 10 pages were read.',
     )
     await user.click(findButton())
     await screen.findByRole('button', { name: /as drafts/ })

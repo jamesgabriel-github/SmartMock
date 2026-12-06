@@ -91,6 +91,7 @@ export function PhotoGrid({ photos, locked, max, onChange, onAdd }: PhotoGridPro
         )}
       </ol>
       <p className="text-[0.84rem] text-muted">{t('upload.photoTips')}</p>
+      <p className="text-[0.84rem] text-muted">{t('upload.betterSource')}</p>
     </div>
   )
 }

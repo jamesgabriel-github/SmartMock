@@ -226,7 +226,7 @@ describe('the upload popup', () => {
 
     expect(within(popup()).getByRole('heading', { name: 'Upload a file or photos' })).toHaveFocus()
     expect(popupButton('Choose files')).toHaveAccessibleDescription(
-      'One .txt, .md, .pdf or .docx file up to 10 MB, or up to 10 photos of printed pages (JPG, PNG, WebP).',
+      'One .txt, .md, .pdf or .docx file up to 10 MB, or up to 10 photos of printed pages (JPG, PNG, WebP). Have the test as a Word file or a PDF with selectable text? Add that instead: it reads far more accurately than a photo.',
     )
     expect(popup().querySelector('input[type=file]')).toHaveAttribute('accept', '.txt,.md,.pdf,.docx,image/jpeg,image/png,image/webp')
     expect(popup().querySelector('input[type=file]')).toHaveAttribute('multiple')

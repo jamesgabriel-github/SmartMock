@@ -228,7 +228,7 @@ export const tl: Record<keyof typeof en, string> = {
   'import.cut': 'Mahaba ang file, kaya ang unang bahagi lang ang nasa kahon.',
   'import.readFrom': 'Binasa mula sa {what}.',
   'import.misread':
-    'Puwedeng magkamali ang pagbasa sa larawan: suriin ang mga bilang ng tanong, ang mga titik ng mga pagpipilian at ang susi sa pagwawasto.',
+    'Puwedeng magkamali ang pagbasa sa larawan: suriin ang mga bilang ng tanong, ang mga titik ng mga pagpipilian, ang susi sa pagwawasto at ang mga simbolo sa math, tulad ng ÷, √ at mga fraction.',
   'import.firstPages': 'Ang unang {n} pahina lang ang binasa.',
   'import.cutPhotos': 'Mahaba ang teksto, kaya ang unang bahagi lang ang nasa kahon.',
   'import.undo': 'I-undo',
@@ -306,7 +306,9 @@ export const tl: Record<keyof typeof en, string> = {
   'upload.removeN': 'Alisin ang larawan {n}',
   'upload.addMore': '+ Magdagdag pa',
   'upload.photoTips':
-    'Isang pahina sa bawat larawan, ayon sa pagkakasunod. Pinakamainam kung patag, maliwanag at tuwid. Hindi mababasa ang sulat-kamay.',
+    'Isang pahina sa bawat larawan, ayon sa pagkakasunod. Pinakamainam kung patag, maliwanag, tuwid at puno ng pahina ang larawan. Madalas na masyadong maliit ang kopyang ipinadala sa chat app. Hindi mababasa ang sulat-kamay.',
+  'upload.betterSource':
+    'May Word file o PDF ka ba ng pagsusulit na napipili ang teksto? Iyon ang idagdag mo: mas tumpak itong mabasa kaysa larawan.',
   'upload.private': 'Sa device na ito binabasa ang mga larawan at na-scan na pahina, at hindi kailanman ina-upload.',
   'upload.readPhotos': 'Basahin ang {n} larawan',
   'upload.readPhotosOne': 'Basahin ang {n} larawan',
