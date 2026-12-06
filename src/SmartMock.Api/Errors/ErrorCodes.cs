@@ -32,6 +32,7 @@ public static class ErrorCodes
     public const string TooManyWrongOptions = "too_many_wrong_options";
     public const string WrongOptionMatchesAnswer = "wrong_option_matches_answer";
     public const string StatusInvalid = "status_invalid";
+    public const string NoQuestionsPicked = "no_questions_picked";
 
     public const string TextTooShort = "text_too_short";
     public const string UrlInvalid = "url_invalid";

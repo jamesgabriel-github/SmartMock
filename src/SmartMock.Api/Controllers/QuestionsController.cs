@@ -128,6 +128,29 @@ public class QuestionsController(AppDbContext db, TimeProvider clock) : Controll
         return deleted == 0 ? ApiProblems.NotFound(HttpContext) : NoContent();
     }
 
+    /// <summary>Deletes the picked questions of one bank. A POST, not a DELETE with a body, which some proxies
+    /// drop. An id from another bank or user is left alone, as if it weren't in the list.</summary>
+    [HttpPost("banks/{bankId:long}/questions/delete")]
+    public async Task<ActionResult<DeleteQuestionsResponse>> DeleteMany(long bankId, DeleteQuestionsRequest request)
+    {
+        if (!await db.Banks.OwnsAsync(User.GetUserId(), bankId)) return ApiProblems.NotFound(HttpContext);
+
+        var ids = request.Ids?.Distinct().ToList() ?? [];
+        if (ids.Count == 0)
+        {
+            return ApiProblems.ValidationFailed(HttpContext, new Dictionary<string, string[]>
+            {
+                ["ids"] = [ErrorCodes.NoQuestionsPicked],
+            });
+        }
+
+        var deleted = await db.Questions.OwnedBy(User.GetUserId())
+            .Where(q => q.BankId == bankId && ids.Contains(q.Id))
+            .ExecuteDeleteAsync();
+
+        return new DeleteQuestionsResponse(deleted);
+    }
+
     private async Task<QuestionResponse> ResponseAsync(Question question)
     {
         var sources = await SourcesAsync(db.Sources.Where(s => s.Id == question.SourceId));

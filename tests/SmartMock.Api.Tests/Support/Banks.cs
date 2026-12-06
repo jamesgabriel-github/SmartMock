@@ -15,6 +15,8 @@ public static class Banks
 
     public static string MarkAllReady(long bankId) => $"{All}/{bankId}/questions/mark-all-ready";
 
+    public static string DeleteQuestions(long bankId) => $"{All}/{bankId}/questions/delete";
+
     public static string Question(long id) => $"/api/questions/{id}";
 
     public static string Status(long id) => $"/api/questions/{id}/status";

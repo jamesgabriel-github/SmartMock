@@ -288,7 +288,12 @@ API: `GET /api/banks`, `POST /api/banks`, `PATCH /api/banks/{id}`, `DELETE /api/
 - **Toolbar:**
   - A filter: All, Drafts and Ready, each with its count.
   - **Mark all drafts ready**, shown only when there are drafts. It shows "{n} drafts marked Ready". Drafts with no answer (from an import) stay drafts, and the toast adds "{n} still need an answer."
+  - **Select**, shown when the bank has questions and disabled while an editor is open. It starts select mode (below).
   - **Write a question** (primary), which opens the editor (5.5) at the top of the list. Saving the new question while the Drafts filter is on switches to All, because a hand-written question is Ready (Gab, 2 December 2026).
+- **Select mode** (delete several questions at once; Gab, 2026-12-06):
+  - Every card gets a tick box and loses its buttons; a click anywhere on a card picks it. Mark all drafts ready, Select and Write a question give way to a bar: "{n} selected", **Select all**, **Clear**, **Delete selected** (disabled with nothing picked) and **Done**.
+  - **Select all** picks only the cards the current filter shows, so with Drafts on it picks the drafts. Changing the filter clears the picks, so nothing hidden is ever deleted.
+  - Delete selected shows the inline confirm "Delete {n} questions?" ("Delete this question?" for one), then the toast "{n} questions deleted" ("Question deleted" for one). Select mode stays on, with nothing picked, unless the bank is now empty. Done leaves it, and the focus goes back to Select.
 - **Question cards**, newest first. Drafts have a warning-colored edge.
   - Pills: status (Draft or Ready), format ("Objective · MC or ID", "Objective · ID only", "Enumeration", "True or false"), origin ("Generated · {rule} · {score}", "Imported · {source label}" or "Written by hand") and, when flagged, "Check this explanation" in red. Imported questions also show their import flags as warning pills (`docs/07` section 3.5, such as "Add the answer") until the question is saved in the editor.
   - The question, "Answer {answer}" with "· also accepts {alternates}", "Wrong options {a} · {b} · {c}" for objective questions, and the source excerpt.
@@ -298,7 +303,7 @@ API: `GET /api/banks`, `POST /api/banks`, `PATCH /api/banks/{id}`, `DELETE /api/
 
 Rule labels for the origin pill: Definition, Key term, "Called", Also known as, List, Date, Who, Year, Number, True or false, Acronym, Name, Person, Title. Show the score with 2 decimals.
 
-API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{id}/questions`, `PUT /api/questions/{id}`, `PATCH /api/questions/{id}/status`, `POST /api/banks/{id}/questions/mark-all-ready`, `DELETE /api/questions/{id}`.
+API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{id}/questions`, `PUT /api/questions/{id}`, `PATCH /api/questions/{id}/status`, `POST /api/banks/{id}/questions/mark-all-ready`, `DELETE /api/questions/{id}`, `POST /api/banks/{id}/questions/delete`.
 
 ### 5.5 Question editor (inline card)
 

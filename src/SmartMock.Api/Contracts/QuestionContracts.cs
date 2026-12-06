@@ -24,6 +24,15 @@ public sealed class QuestionStatusRequest
 /// <param name="NeedAnswer">The drafts that stayed drafts, because they have no answer.</param>
 public sealed record MarkAllReadyResponse(int Updated, int NeedAnswer);
 
+public sealed class DeleteQuestionsRequest
+{
+    /// <summary>The questions to delete. Ids that aren't in this bank are ignored.</summary>
+    public List<long>? Ids { get; set; }
+}
+
+/// <param name="Deleted">How many were deleted. Less than asked when some ids weren't in the bank.</param>
+public sealed record DeleteQuestionsResponse(int Deleted);
+
 /// <summary>Where a question came from: its source's kind and label, and nothing else of it.</summary>
 public sealed record QuestionSource(SourceKind Kind, string Label);
 

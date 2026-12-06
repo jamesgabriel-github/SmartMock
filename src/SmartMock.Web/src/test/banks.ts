@@ -141,7 +141,19 @@ export function bankReply(store: BankStore, method: string, path: string, body: 
     return { status: 200, body: { updated: answered.length, needAnswer: drafts.length - answered.length } }
   }
 
-  const oneStatus = /^\/api\/questions\/(\d+)\/status$/.exec(path)
+  const deleteMany = /^\/api\/banks\/(\d+)\/questions\/delete$/.exec(path)
+  if (deleteMany) {
+    const bankId = Number(deleteMany[1])
+    if (!store.banks.some((b) => b.id === bankId)) return notFound
+    const { ids = [] } = body as { ids?: number[] }
+    if (ids.length === 0) return { status: 400, body: { status: 400, code: 'validation_failed', errors: { ids: ['no_questions_picked'] } } }
+    // As on the server, an id from another bank is left alone.
+    const gone = store.questions.filter((q) => q.bankId === bankId && ids.includes(q.id))
+    store.questions = store.questions.filter((q) => !gone.includes(q))
+    return { status: 200, body: { deleted: gone.length } }
+  }
+
+  const oneStatus =/^\/api\/questions\/(\d+)\/status$/.exec(path)
   if (oneStatus) {
     const index = store.questions.findIndex((q) => q.id === Number(oneStatus[1]))
     if (index < 0) return notFound

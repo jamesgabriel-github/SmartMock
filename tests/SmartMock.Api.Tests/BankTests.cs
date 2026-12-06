@@ -153,6 +153,7 @@ public class BankTests(DatabaseFixture app)
         await Banks.AssertNotFoundAsync(await ben.Http.GetAsync(Banks.Questions(id)));
         await Banks.AssertNotFoundAsync(await ben.PostAsync(Banks.Questions(id), Banks.Objective()));
         await Banks.AssertNotFoundAsync(await ben.PostAsync(Banks.MarkAllReady(id)));
+        await Banks.AssertNotFoundAsync(await ben.PostAsync(Banks.DeleteQuestions(id), new { ids = new[] { question } }));
         await Banks.AssertNotFoundAsync(await ben.DeleteAsync(Banks.Bank(id)));
 
         Assert.Equal("Ana's bank", (await app.BankRowAsync(id))!.Name);
@@ -245,6 +246,7 @@ public class BankTests(DatabaseFixture app)
             await client.Http.GetAsync(Banks.Questions(bank)),
             await client.PostAsync(Banks.Questions(bank), Banks.Objective()),
             await client.PostAsync(Banks.MarkAllReady(bank)),
+            await client.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { question } }),
             await client.PutAsync(Banks.Question(question), Banks.Objective()),
             await client.PatchAsync(Banks.Status(question), new { status = "draft" }),
             await client.DeleteAsync(Banks.Question(question)),

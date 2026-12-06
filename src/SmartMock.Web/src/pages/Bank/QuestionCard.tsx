@@ -18,6 +18,8 @@ type QuestionCardProps = {
   focusEdit: boolean
   /** Called before a change that can take this card off the list. */
   onLeaving: () => void
+  /** Set while questions are being picked: the card gets a tick box and no buttons. */
+  selection?: { picked: boolean; onToggle: () => void }
 }
 
 const label = 'mr-1.5 text-[0.68rem] font-bold tracking-[0.08em] text-muted uppercase'
@@ -26,7 +28,7 @@ const label = 'mr-1.5 text-[0.68rem] font-bold tracking-[0.08em] text-muted uppe
 const draftCard =
   'border-dashed border-[color-mix(in_srgb,var(--warn)_55%,var(--line))] bg-[color-mix(in_srgb,var(--warn-soft)_40%,var(--surface))]'
 
-export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: QuestionCardProps) {
+export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving, selection }: QuestionCardProps) {
   const t = useT()
   const toast = useToast()
   const showError = useErrorToast()
@@ -38,6 +40,7 @@ export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: 
   /** An imported draft the paper gave no answer for. It can't be Ready until it has one. */
   const unanswered = !question.answer
   const hintId = useId()
+  const promptId = useId()
 
   function cancel() {
     setConfirming(false)
@@ -71,13 +74,28 @@ export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: 
       data-question={question.id}
       // Takes the focus when the card above it leaves the list.
       tabIndex={-1}
+      // Anywhere on the card picks it, which is easier to hit than the tick box on a phone.
+      onClick={selection?.onToggle}
       className={cx(
         'grid min-w-0 animate-pop-in gap-2 rounded-card border-[1.5px] px-[17px] py-[15px] transition-shadow duration-200 hover:shadow-raised',
         draft ? draftCard : 'border-line bg-surface',
+        selection && 'cursor-pointer',
+        selection?.picked && 'outline-2 outline-accent',
       )}
       style={{ animationDelay: `${Math.min(index, 10) * 30}ms` }}
     >
       <div className="flex flex-wrap items-center gap-1.5">
+        {selection && (
+          <input
+            type="checkbox"
+            checked={selection.picked}
+            onChange={selection.onToggle}
+            // The click would reach the card too, and pick it twice.
+            onClick={(event) => event.stopPropagation()}
+            aria-labelledby={promptId}
+            className="mr-1 size-4.5 cursor-pointer"
+          />
+        )}
         <Pill tone={draft ? 'warn' : 'good'}>{t(draft ? 'question.draft' : 'question.ready')}</Pill>
         <Pill>{formatLabel(t, question)}</Pill>
         <Pill tone="quiet" wrap>
@@ -90,7 +108,9 @@ export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: 
           </Pill>
         ))}
       </div>
-      <p className="font-bold whitespace-pre-line wrap-anywhere">{question.prompt}</p>
+      <p id={promptId} className="font-bold whitespace-pre-line wrap-anywhere">
+        {question.prompt}
+      </p>
       {unanswered ? (
         <p className="text-[0.9rem] font-bold text-warn">{t('question.noAnswer')}</p>
       ) : (
@@ -109,7 +129,7 @@ export function QuestionCard({ question, index, onEdit, focusEdit, onLeaving }: 
         </p>
       )}
       {question.sourceExcerpt && <Excerpt text={question.sourceExcerpt} />}
-      {confirming ? (
+      {selection ? null : confirming ? (
         <InlineConfirm
           question={t('question.deleteConfirm')}
           confirmLabel={t('common.delete')}
