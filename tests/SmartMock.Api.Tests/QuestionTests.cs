@@ -320,63 +320,6 @@ public class QuestionTests(DatabaseFixture app)
     }
 
     [Fact]
-    public async Task Deletes_the_picked_questions_and_only_those()
-    {
-        var (client, bank) = await BankAsync();
-        using var _ = client;
-        var first = Id(await client.CreateQuestionAsync(bank));
-        var second = Id(await client.CreateQuestionAsync(bank));
-        var kept = Id(await client.CreateQuestionAsync(bank));
-
-        var response = await client.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { first, second, second } });
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(2, (await ApiClient.JsonAsync(response)).GetProperty("deleted").GetInt32());
-        Assert.Null(await app.QuestionRowAsync(first));
-        Assert.Null(await app.QuestionRowAsync(second));
-        Assert.NotNull(await app.QuestionRowAsync(kept));
-    }
-
-    [Fact]
-    public async Task Ids_from_another_bank_or_user_are_left_alone_when_deleting_many()
-    {
-        var (ana, bank) = await BankAsync();
-        using var _ = ana;
-        var mine = Id(await ana.CreateQuestionAsync(bank));
-        var otherBank = await ana.CreateBankAsync("Other");
-        var inOtherBank = Id(await ana.CreateQuestionAsync(otherBank));
-        using var ben = app.CreateClient();
-        await ben.RegisterAsync();
-        var benBank = await ben.CreateBankAsync("Ben's");
-        var bens = Id(await ben.CreateQuestionAsync(benBank));
-
-        // Ana lists Ben's question in her own bank's request.
-        var response = await ana.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { mine, inOtherBank, bens, 999999999L } });
-
-        Assert.Equal(1, (await ApiClient.JsonAsync(response)).GetProperty("deleted").GetInt32());
-        Assert.Null(await app.QuestionRowAsync(mine));
-        Assert.NotNull(await app.QuestionRowAsync(inOtherBank));
-        Assert.NotNull(await app.QuestionRowAsync(bens));
-    }
-
-    [Theory]
-    [InlineData("{}")]
-    [InlineData("{\"ids\":null}")]
-    [InlineData("{\"ids\":[]}")]
-    public async Task Deleting_many_needs_at_least_one_id(string body)
-    {
-        var (client, bank) = await BankAsync();
-        using var _ = client;
-        var id = Id(await client.CreateQuestionAsync(bank));
-
-        var response = await client.PostContentAsync(
-            Banks.DeleteQuestions(bank), new StringContent(body, System.Text.Encoding.UTF8, "application/json"));
-
-        await Banks.AssertInvalidAsync(response, "ids", "no_questions_picked");
-        Assert.NotNull(await app.QuestionRowAsync(id));
-    }
-
-    [Fact]
     public async Task Another_users_question_is_not_found_and_stays_as_it_was()
     {
         var (ana, bank) = await BankAsync();
@@ -449,7 +392,6 @@ public class QuestionTests(DatabaseFixture app)
         [
             await client.PostAsync(Banks.Questions(bank), Banks.Objective(), withToken: false),
             await client.PostAsync(Banks.MarkAllReady(bank), withToken: false),
-            await client.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { id } }, withToken: false),
             await client.PutAsync(Banks.Question(id), Banks.Objective(answer: "No"), withToken: false),
             await client.PatchAsync(Banks.Status(id), new { status = "draft" }, withToken: false),
             await client.DeleteAsync(Banks.Question(id), withToken: false),

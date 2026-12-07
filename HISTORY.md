@@ -808,5 +808,4 @@ Approved with the Milestone 2 plan:
 
 ## Added beyond the specs
 
-- **Delete several questions at once** (Gab, 2026-12-06; now in `docs/05` 5.4 and `docs/06` 5.2): **Select** on the Questions tab turns the cards into tick boxes with a bar of Select all, Clear, Delete selected and Done. Select all picks only what the filter shows, and changing the filter clears the picks. `POST /api/banks/{id}/questions/delete` with `{ ids }` (a POST, since some proxies drop a DELETE's body) answers `{ deleted }`; ids from another bank or user are ignored, and an empty list is `no_questions_picked`. No limit on how many ids. React: `useDeleteQuestions`, a `selection` prop on `QuestionCard`, tests in `BulkDelete.test.tsx` and in `QuestionTests`/`BankTests`. Not looked at in a browser at 360px yet.
 - **Added beyond `docs/05`:** a `danger` button variant (from the prototype), a `--flame` color token, a `--backdrop` token, and buttons at least 44px tall on phones.

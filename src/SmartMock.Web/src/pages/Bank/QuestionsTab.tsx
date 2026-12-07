@@ -2,11 +2,10 @@
    them. The filter is ?filter=draft or ready, so it can be linked to and survives a refresh. */
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useDeleteQuestions, useMarkAllReady, useQuestions, type QuestionStatus } from '../../api/questions'
+import { useMarkAllReady, useQuestions, type QuestionStatus } from '../../api/questions'
 import { useErrorToast } from '../../api/useErrorToast'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
-import { InlineConfirm } from '../../components/InlineConfirm'
 import { LoadError } from '../../components/LoadError'
 import { Tabs } from '../../components/Tabs'
 import { useToast } from '../../components/toastContext'
@@ -36,7 +35,6 @@ export function QuestionsTab({ bankId }: { bankId: number }) {
   const showError = useErrorToast()
   const questions = useQuestions(bankId)
   const markAll = useMarkAllReady(bankId)
-  const removeMany = useDeleteQuestions(bankId)
   const [search, setSearch] = useSearchParams()
   const asked = search.get('filter')
   const filter: Filter = asked === 'draft' || asked === 'ready' ? asked : 'all'
@@ -44,36 +42,17 @@ export function QuestionsTab({ bankId }: { bankId: number }) {
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   /** The editor just closed, whose button gets the focus back. */
   const [closed, setClosed] = useState<number | 'new' | null>(null)
-  /** Picking questions to delete together: the cards have tick boxes and no buttons. */
-  const [selecting, setSelecting] = useState(false)
-  const [picked, setPicked] = useState<ReadonlySet<number>>(new Set())
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-  /** The delete was cancelled, so its button gets the focus back. */
-  const [cancelledDelete, setCancelledDelete] = useState(false)
-  /** Select or Done was just pressed, and its button is going: the focus goes to the one that replaces it. */
-  const focusNext = useRef<'selectAll' | 'select' | null>(null)
   /** The card that may be about to leave the list, and the one after it. */
   const leaving = useRef<{ id: number; next: number | undefined } | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const writeButton = useRef<HTMLButtonElement>(null)
   const markAllButton = useRef<HTMLButtonElement>(null)
-  const selectButton = useRef<HTMLButtonElement>(null)
-  const selectAllButton = useRef<HTMLButtonElement>(null)
 
   const all = questions.data ?? []
   const drafts = all.filter((q) => q.status === 'draft').length
   const counts: Record<Filter, number> = { all: all.length, draft: drafts, ready: all.length - drafts }
   // The card being edited stays, whatever the filter, so nothing typed is lost.
   const shown = all.filter((q) => filter === 'all' || q.status === filter || q.id === editing)
-  // Only what's on the page can be deleted, never a pick that the filter or an earlier delete has hidden.
-  const chosen = selecting ? shown.filter((q) => picked.has(q.id)) : []
-
-  useEffect(() => {
-    const next = focusNext.current
-    focusNext.current = null
-    if (next === 'selectAll') selectAllButton.current?.focus()
-    else if (next === 'select') selectButton.current?.focus()
-  }, [selecting])
 
   // Write a question stays on the page while its editor is open. A card's Edit button is new again, unless
   // the filter now hides the card.
@@ -98,9 +77,6 @@ export function QuestionsTab({ bankId }: { bankId: number }) {
     // Cards that come back with another filter mustn't take the focus.
     setClosed(null)
     leaving.current = null
-    // A pick the new filter hides would still be there when it comes back, and nobody would see it.
-    setPicked(new Set())
-    setConfirmingDelete(false)
     setSearch(
       (current) => {
         if (next === 'all') current.delete('filter')
@@ -132,47 +108,6 @@ export function QuestionsTab({ bankId }: { bankId: number }) {
     }
   }
 
-  function startSelecting() {
-    focusNext.current = 'selectAll'
-    setPicked(new Set())
-    setConfirmingDelete(false)
-    setCancelledDelete(false)
-    setSelecting(true)
-  }
-
-  function stopSelecting() {
-    focusNext.current = 'select'
-    setPicked(new Set())
-    setConfirmingDelete(false)
-    setSelecting(false)
-  }
-
-  function toggle(id: number) {
-    setPicked((current) => {
-      const next = new Set(current)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
-  }
-
-  async function deleteChosen() {
-    if (removeMany.isPending) return
-    try {
-      const { deleted } = await removeMany.mutateAsync(chosen.map((q) => q.id))
-      toast(t(deleted === 1 ? 'question.deleted' : 'bank.deletedMany', { n: deleted }))
-      setPicked(new Set())
-      setCancelledDelete(false)
-      // With nothing left to pick, there's nothing to stay in select mode for.
-      if (all.length - deleted <= 0) setSelecting(false)
-      // The buttons just pressed are going, so the focus goes to the filter.
-      focusFilter(root.current)
-    } catch (error) {
-      setCancelledDelete(true)
-      showError(error)
-    }
-    setConfirmingDelete(false)
-  }
-
   if (!questions.data) return questions.isError ? <LoadError onRetry={() => void questions.refetch()} /> : null
 
   return (
@@ -194,66 +129,16 @@ export function QuestionsTab({ bankId }: { bankId: number }) {
           className="max-w-full [&>button]:flex-auto"
         />
         {/* The two buttons stay together: at the right, or under the filter on a phone. */}
-        {selecting ? (
-          <div
-            role="group"
-            aria-label={t('bank.selectBar')}
-            className="ml-auto flex flex-wrap items-center justify-end gap-2 phone:ml-0 phone:justify-start"
-          >
-            {confirmingDelete ? (
-              <InlineConfirm
-                question={t(chosen.length === 1 ? 'question.deleteConfirm' : 'bank.deleteManyConfirm', { n: chosen.length })}
-                confirmLabel={t('common.delete')}
-                cancelLabel={t('common.cancel')}
-                onConfirm={() => void deleteChosen()}
-                onCancel={() => {
-                  setConfirmingDelete(false)
-                  setCancelledDelete(true)
-                }}
-              />
-            ) : (
-              <>
-                <span aria-live="polite" className="num mr-1 text-[0.85rem] font-bold">
-                  {t('bank.selected', { n: chosen.length })}
-                </span>
-                <Button ref={selectAllButton} size="sm" onClick={() => setPicked(new Set(shown.map((q) => q.id)))}>
-                  {t('bank.selectAll')}
-                </Button>
-                <Button size="sm" onClick={() => setPicked(new Set())}>
-                  {t('bank.selectClear')}
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  autoFocus={cancelledDelete}
-                  disabled={chosen.length === 0}
-                  onClick={() => setConfirmingDelete(true)}
-                >
-                  {t('bank.deleteSelected')}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={stopSelecting}>
-                  {t('bank.selectDone')}
-                </Button>
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="ml-auto flex flex-wrap justify-end gap-2 phone:ml-0 phone:justify-start">
-            {all.length > 0 && (
-              <Button ref={selectButton} size="sm" disabled={editing !== null} onClick={startSelecting}>
-                {t('bank.select')}
-              </Button>
-            )}
-            {drafts > 0 && (
-              <Button ref={markAllButton} size="sm" onClick={() => void markAllReady()}>
-                {t('bank.markAll')}
-              </Button>
-            )}
-            <Button ref={writeButton} variant="primary" size="sm" onClick={() => setEditing('new')}>
-              {t('bank.write')}
+        <div className="ml-auto flex flex-wrap justify-end gap-2 phone:ml-0 phone:justify-start">
+          {drafts > 0 && (
+            <Button ref={markAllButton} size="sm" onClick={() => void markAllReady()}>
+              {t('bank.markAll')}
             </Button>
-          </div>
-        )}
+          )}
+          <Button ref={writeButton} variant="primary" size="sm" onClick={() => setEditing('new')}>
+            {t('bank.write')}
+          </Button>
+        </div>
       </div>
       {editing === 'new' && <QuestionEditor bankId={bankId} onDone={close} />}
       {shown.length === 0 ? (
@@ -272,7 +157,6 @@ export function QuestionsTab({ bankId }: { bankId: number }) {
                 index={index}
                 focusEdit={closed === question.id}
                 onEdit={() => setEditing(question.id)}
-                selection={selecting ? { picked: picked.has(question.id), onToggle: () => toggle(question.id) } : undefined}
                 onLeaving={() => {
                   leaving.current = { id: question.id, next: shown[index + 1]?.id }
                 }}

@@ -352,7 +352,6 @@ Auth column: **User** = signed in, **Anyone** = works signed out too. All POST, 
 | `PATCH /api/questions/{id}/status` | User | `{ status }` | 200 `Question`. Errors: `status_invalid`, 409 `answer_needed` (marking Ready a question with an empty answer) |
 | `POST /api/banks/{id}/questions/mark-all-ready` | User | | 200 `{ updated, needAnswer }`. Drafts with an empty answer stay drafts and are counted in `needAnswer`. |
 | `DELETE /api/questions/{id}` | User | | 204 |
-| `POST /api/banks/{id}/questions/delete` | User | `{ ids: [12, 13] }` | 200 `{ deleted }`. Deletes those questions of this bank in one statement. An id that isn't one of this user's questions in this bank is ignored, so `deleted` can be less than asked. Errors: `no_questions_picked` (no ids). It's a POST because some proxies drop the body of a DELETE. |
 
 - **`BankSummary`:** `{ id, name, hue, readyCount, draftCount, bestPercent, isShared, copiedFrom: { ownerName } | null, createdAt }`. `bestPercent` is the user's best finished percent for this bank, or null.
 - **`BankDetail`:** `BankSummary` plus `share: { code, url, since, expiresAt, copiesCount } | null`. `share` is null, and `isShared` false, when sharing is off or its time is up. `code` is the 8 characters without the dash; the client shows it as `XXXX-XXXX`. `url` is built from `App:PublicBaseUrl` + `/s/` + code, for the share panel's Copy link.
@@ -582,7 +581,6 @@ English text for `en.ts`. `{n}` and similar are variables. Every code also needs
 | `too_many_wrong_options` | 400 | Use at most 3 wrong options. |
 | `wrong_option_matches_answer` | 400 | A wrong option matches the answer. |
 | `status_invalid` | 400 | Pick Draft or Ready. |
-| `no_questions_picked` | 400 | Pick at least one question. |
 | `text_too_short` | 400 | Paste at least a few sentences. |
 | `text_too_long` | 400 | That's more text than SmartMock reads at once. Import the test in parts. |
 | `url_invalid` | 400 | Enter a full web address that starts with http:// or https://. |

@@ -79,16 +79,6 @@ export function useMarkAllReady(bankId: number) {
   })
 }
 
-/** Deletes these questions of the bank in one call, and answers how many went. */
-export function useDeleteQuestions(bankId: number) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (ids: number[]) =>
-      postJson<{ deleted: number }>(`/api/banks/${bankId}/questions/delete`, { ids }),
-    onSettled: () => bankChanged(client, bankId),
-  })
-}
-
 export function useDeleteQuestion(bankId: number, id: number) {
   const client = useQueryClient()
   return useMutation({
