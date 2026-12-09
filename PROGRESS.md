@@ -6,8 +6,8 @@ Never put passwords, connection strings or other secrets in this file. It goes t
 
 ## Where we are
 
-- **Last finished:** Milestone 14, step 4: photos and scanned PDFs, which completes Import a test (2026-12-05). Then fixes for small print and misread numbers in photos, and warnings that say where to look (2026-12-05).
-- **Next:** Milestone 15, Ready for launch. Gab's check of Milestone 14 is under Waiting on Gab.
+- **Last finished:** Bulk select on the Bank page: mark ready or delete several questions at once (2026-12-07). Before that, Milestone 14, step 4: photos and scanned PDFs, which completes Import a test (2026-12-05), and fixes for photos (2026-12-05 and 2026-12-06).
+- **Next:** steps 2 and 3 of More dependable photo reading (under To build), then Milestone 15, Ready for launch. Gab's checks of Milestone 14 and of bulk select are under Waiting on Gab.
 
 ## To build
 
@@ -55,6 +55,7 @@ Gab, before launch:
 
 ## Waiting on Gab
 
+- Bulk select's check, on a real phone if possible: Select, pick a few drafts and Ready questions, Mark ready and Delete in both languages. Only checked in headless Edge on made-up questions.
 - Milestone 14's check: import a real school test paper as .docx and PDF, a phone photo of a printed one (on a real phone if possible), and a scanned PDF. Only made-up papers have been used.
 - Milestone 13's check: try real Filipino notes from Araling Panlipunan or Filipino class. Only made-up paragraphs have been used, so expect to tune the patterns.
 - Milestone 12's checks with a real microphone: a whole test by voice in Chrome or Edge, Voice in Firefox (read aloud, then type), and no Voice for a guest. An Android phone too, if there's one to try.

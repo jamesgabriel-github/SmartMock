@@ -121,6 +121,43 @@ public class QuestionsController(AppDbContext db, TimeProvider clock) : Controll
         return new MarkAllReadyResponse(updated, needAnswer);
     }
 
+    /// <summary>Select mode: marks Ready the picked drafts that have an answer. A draft without one stays a
+    /// draft and is counted in needAnswer; a question that's already Ready isn't counted. An id from another
+    /// bank or user is left alone, as if it weren't in the list.</summary>
+    [HttpPost("banks/{bankId:long}/questions/mark-ready")]
+    public async Task<ActionResult<MarkAllReadyResponse>> MarkReady(long bankId, PickedQuestionsRequest request)
+    {
+        if (!await db.Banks.OwnsAsync(User.GetUserId(), bankId)) return ApiProblems.NotFound(HttpContext);
+        if (PickedIds(request) is not { } ids) return PickedProblem(request);
+
+        var now = clock.GetUtcNow();
+        var drafts = db.Questions.OwnedBy(User.GetUserId())
+            .Where(q => q.BankId == bankId && ids.Contains(q.Id) && q.Status == QuestionStatus.Draft);
+        var updated = await drafts
+            .Where(q => q.Answer != "")
+            .ExecuteUpdateAsync(changes => changes
+                .SetProperty(q => q.Status, QuestionStatus.Ready)
+                .SetProperty(q => q.UpdatedAt, now));
+        var needAnswer = await drafts.CountAsync(q => q.Answer == "");
+
+        return new MarkAllReadyResponse(updated, needAnswer);
+    }
+
+    /// <summary>Select mode: deletes the picked questions of one bank. A POST, because some proxies drop the
+    /// body of a DELETE. An id from another bank or user is left alone, as if it weren't in the list.</summary>
+    [HttpPost("banks/{bankId:long}/questions/delete")]
+    public async Task<ActionResult<DeleteQuestionsResponse>> DeleteMany(long bankId, PickedQuestionsRequest request)
+    {
+        if (!await db.Banks.OwnsAsync(User.GetUserId(), bankId)) return ApiProblems.NotFound(HttpContext);
+        if (PickedIds(request) is not { } ids) return PickedProblem(request);
+
+        var deleted = await db.Questions.OwnedBy(User.GetUserId())
+            .Where(q => q.BankId == bankId && ids.Contains(q.Id))
+            .ExecuteDeleteAsync();
+
+        return new DeleteQuestionsResponse(deleted);
+    }
+
     [HttpDelete("questions/{id:long}")]
     public async Task<IActionResult> Delete(long id)
     {
@@ -145,6 +182,22 @@ public class QuestionsController(AppDbContext db, TimeProvider clock) : Controll
 
     private Task<Question?> FindAsync(long id) =>
         db.Questions.OwnedBy(User.GetUserId()).SingleOrDefaultAsync(q => q.Id == id);
+
+    /// <summary>What one select-mode call may change at once; the client sends a bigger pick in batches.</summary>
+    private const int MostPicked = 500;
+
+    /// <summary>The picked ids with repeats taken out, or null when there are none or too many.</summary>
+    private static List<long>? PickedIds(PickedQuestionsRequest request)
+    {
+        var ids = request.Ids?.Distinct().ToList() ?? [];
+        return ids.Count is > 0 and <= MostPicked ? ids : null;
+    }
+
+    private ObjectResult PickedProblem(PickedQuestionsRequest request) =>
+        ApiProblems.ValidationFailed(HttpContext, new Dictionary<string, string[]>
+        {
+            ["ids"] = [request.Ids?.Distinct().Any() == true ? ErrorCodes.TooManyQuestionsPicked : ErrorCodes.NoQuestionsPicked],
+        });
 
     private ObjectResult StatusInvalid() => ApiProblems.ValidationFailed(HttpContext, new Dictionary<string, string[]>
     {

@@ -141,6 +141,25 @@ export function bankReply(store: BankStore, method: string, path: string, body: 
     return { status: 200, body: { updated: answered.length, needAnswer: drafts.length - answered.length } }
   }
 
+  // Select mode. As on the server, an id from another bank is left alone, and 500 ids is the most.
+  const picked = /^\/api\/banks\/(\d+)\/questions\/(mark-ready|delete)$/.exec(path)
+  if (picked) {
+    const bankId = Number(picked[1])
+    if (!store.banks.some((b) => b.id === bankId)) return notFound
+    const ids = [...new Set((body as { ids?: number[] }).ids ?? [])]
+    if (ids.length === 0) return { status: 400, body: { status: 400, code: 'validation_failed', errors: { ids: ['no_questions_picked'] } } }
+    if (ids.length > 500) return { status: 400, body: { status: 400, code: 'validation_failed', errors: { ids: ['too_many_questions_picked'] } } }
+    const mine = store.questions.filter((q) => q.bankId === bankId && ids.includes(q.id))
+    if (picked[2] === 'delete') {
+      store.questions = store.questions.filter((q) => !mine.includes(q))
+      return { status: 200, body: { deleted: mine.length } }
+    }
+    const drafts = mine.filter((q) => q.status === 'draft')
+    const answered = drafts.filter((q) => q.answer)
+    store.questions = store.questions.map((q) => (answered.includes(q) ? { ...q, status: 'ready' } : q))
+    return { status: 200, body: { updated: answered.length, needAnswer: drafts.length - answered.length } }
+  }
+
   const oneStatus = /^\/api\/questions\/(\d+)\/status$/.exec(path)
   if (oneStatus) {
     const index = store.questions.findIndex((q) => q.id === Number(oneStatus[1]))

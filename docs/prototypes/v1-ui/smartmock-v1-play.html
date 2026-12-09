@@ -200,6 +200,24 @@ main{max-width:1040px;margin:0 auto;padding-block:28px 90px;padding-left:max(16p
 .qmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .qprompt{font-weight:700;font-size:1rem} .qanswer,.qwrong{font-size:.9rem} .qwrong{color:var(--muted)}
 .qcard.pick{cursor:pointer} .qcard.pick:not(.picked){opacity:.5} .qcard.pick.picked{border-color:var(--accent)}
+/* bulk select on the Bank page (7 Dec 2026) */
+.bulk-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 14px;box-shadow:var(--shadow-sm);animation:pop .25s var(--ease);transition:border-color .2s,box-shadow .2s}
+.bulk-bar.has-picks{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow-sm)}
+.bulk-all{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;cursor:pointer;padding:6px 10px 6px 0;border-right:1.5px solid var(--line)}
+.bulk-count{font-size:.9rem;color:var(--muted);white-space:nowrap}
+.bulk-count b{display:inline-block;min-width:1.2ch;color:var(--ink);font-size:1.05rem;animation:tick .3s var(--ease)}
+.has-picks .bulk-count b{color:var(--accent)}
+.bulk-hint{font-size:.82rem}
+.bulk-actions{gap:6px;flex-wrap:wrap}
+.bulk-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;border-radius:999px;background:color-mix(in srgb,var(--on-accent) 25%,transparent);font-size:.75rem}
+.bulk-bar .confirm{flex:1 1 280px;justify-content:space-between;animation:pop .2s var(--ease)}
+.qcard.selectable{cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.qcard.selectable:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.qcard.selectable.picked{border-style:solid;border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface));box-shadow:0 3px 0 var(--accent);transform:translateY(-1px)}
+.qcheck{width:20px!important;height:20px!important;margin:0 4px 0 0;cursor:pointer}
+.qcard.selectable.picked .qcheck{animation:tick .25s var(--ease)}
+.qcard.selectable:focus-within{outline:3px solid var(--accent-soft);outline-offset:1px}
+@media (max-width:720px){.bulk-bar{top:calc(env(safe-area-inset-top,0px) + 58px);padding:8px 10px}.bulk-actions{width:100%}.bulk-actions .btn{flex:1;justify-content:center}.bulk-bar .confirm{flex-basis:100%}}
 .editor{background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:18px;display:grid;gap:14px;box-shadow:0 0 0 5px var(--accent-soft);animation:pop .25s var(--ease)}
 
 /* generator */
@@ -689,6 +707,19 @@ const TL = {
   "Delete this question?": "Burahin ang tanong na ito?",
   "Question deleted": "Nabura ang tanong",
   "Mark ready": "Gawing Handa",
+  "Select": "Pumili",
+  "Select all": "Piliin lahat",
+  "selected": "napili",
+  "Selected questions": "Mga napiling tanong",
+  "Done": "Tapos na",
+  "Delete {n}": "Burahin ang {n}",
+  "Delete {n} questions?": "Burahin ang {n} na tanong?",
+  "{n} questions deleted": "{n} tanong ang nabura",
+  "1 question marked Ready": "1 tanong ang ginawang Handa",
+  "{n} questions marked Ready": "{n} tanong ang ginawang Handa",
+  "These are already Ready": "Handa na ang mga ito",
+  "Add the answers first": "Ilagay muna ang mga sagot",
+  "Save or cancel the question you're editing first": "I-save o i-cancel muna ang tanong na ine-edit mo",
   "Back to draft": "Ibalik sa burador",
   "Nothing in this filter.": "Walang laman sa filter na ito.",
   "No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have.": "Wala pang tanong. Sumulat ng isa, buksan ang Gumawa ng burador para gawin ang mga ito mula sa notes mo, o Mag-import ng test na mayroon ka na.",
@@ -1318,9 +1349,77 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
   const [filter, setFilter] = useState(initialFilter || "all");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState(() => /* @__PURE__ */ new Set());
+  const [bulkDel, setBulkDel] = useState(false);
+  const selectBtn = useRef(null), allBox = useRef(null);
   const setQs = (fn) => update((s) => ({ ...s, banks: s.banks.map((b) => b.id === bank.id ? { ...b, questions: fn(b.questions) } : b) }));
   const ready = bank.questions.filter((q) => q.status === "ready").length, drafts = bank.questions.length - ready;
   const shown = bank.questions.filter((q) => filter === "all" || q.status === filter);
+  const pickedQs = shown.filter((q) => picked.has(q.id));
+  const nPicked = pickedQs.length, allPicked = shown.length > 0 && nPicked === shown.length;
+  const pickedDrafts = pickedQs.filter((q) => q.status === "draft"), pickedCanReady = pickedDrafts.filter(hasAnswer).length;
+  const togglePick = (id) => {
+    setBulkDel(false);
+    setPicked((p) => {
+      const n = new Set(p);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+  };
+  const pickAll = () => {
+    setBulkDel(false);
+    setPicked(allPicked ? /* @__PURE__ */ new Set() : new Set(shown.map((q) => q.id)));
+  };
+  const startSelect = () => {
+    setSelecting(true);
+    setPicked(/* @__PURE__ */ new Set());
+    setBulkDel(false);
+    setDeleting(null);
+  };
+  const endSelect = () => {
+    setSelecting(false);
+    setPicked(/* @__PURE__ */ new Set());
+    setBulkDel(false);
+    setTimeout(() => selectBtn.current && selectBtn.current.focus(), 0);
+  };
+  const changeFilter = (k) => {
+    setFilter(k);
+    setPicked(/* @__PURE__ */ new Set());
+    setBulkDel(false);
+  };
+  useEffect(() => {
+    if (allBox.current) allBox.current.indeterminate = nPicked > 0 && !allPicked;
+  }, [nPicked, allPicked, selecting]);
+  useEffect(() => {
+    if (!selecting) return;
+    const onKey = (e) => {
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        e.preventDefault();
+        bulkDel ? setBulkDel(false) : endSelect();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selecting, bulkDel]);
+  useEffect(() => {
+    if (selecting && tab !== "questions") endSelect();
+  }, [tab]);
+  const bulkReady = () => {
+    const ids = new Set(pickedDrafts.filter(hasAnswer).map((q) => q.id)), need = pickedDrafts.length - ids.size;
+    setQs((l) => l.map((q) => ids.has(q.id) ? { ...q, status: "ready" } : q));
+    setPicked(/* @__PURE__ */ new Set());
+    toast(t(ids.size === 1 ? "1 question marked Ready" : "{n} questions marked Ready", { n: ids.size }) + (need ? ". " + t(need === 1 ? "1 still needs an answer." : "{n} still need an answer.", { n: need }) : ""));
+  };
+  const bulkDelete = () => {
+    const ids = new Set(pickedQs.map((q) => q.id)), n = ids.size;
+    setQs((l) => l.filter((q) => !ids.has(q.id)));
+    setBulkDel(false);
+    setPicked(/* @__PURE__ */ new Set());
+    toast(n === 1 ? t("Question deleted") : t("{n} questions deleted", { n }));
+    if (n === bank.questions.length) endSelect();
+  };
+  const cardBody = (q, box) => /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "qmeta" }, box, /* @__PURE__ */ React.createElement(Pill, { tone: q.status === "draft" ? "warn" : "good" }, t(q.status === "draft" ? "Draft" : "Ready")), /* @__PURE__ */ React.createElement(Pill, null, formatLabel(q)), /* @__PURE__ */ React.createElement(Pill, { tone: "quiet" }, q.origin === "basic" ? `${t("Generated")} \xB7 ${RULE_LABEL[q.rule] || q.rule} \xB7 ${q.score != null ? q.score.toFixed(2) : ""}` : q.origin === "imported" ? `${t("Imported")} \xB7 ${q.importLabel || ""}` : t("Written by hand")), q.checkExplanation && /* @__PURE__ */ React.createElement(Pill, { tone: "bad" }, t("Check this explanation")), (q.importFlags || []).map((f) => /* @__PURE__ */ React.createElement(Pill, { key: f, tone: f === "noAnswer" ? "bad" : "warn" }, IMPORT_FLAG_PILL[f]))), /* @__PURE__ */ React.createElement("div", { className: "qprompt" }, q.prompt), /* @__PURE__ */ React.createElement("div", { className: "qanswer" }, hasAnswer(q) ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lbl" }, t("Answer")), " ", correctText(q), q.acceptedAnswers.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "muted" }, " \xB7 ", t("also accepts"), " ", q.acceptedAnswers.join(", "))) : /* @__PURE__ */ React.createElement("span", { className: "warn-strong" }, "No answer yet")), q.format === "objective" && q.wrongOptions.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "qwrong" }, /* @__PURE__ */ React.createElement("span", { className: "lbl" }, t("Wrong options")), " ", q.wrongOptions.join(" \xB7 ")), q.source && /* @__PURE__ */ React.createElement("div", { className: "excerpt" }, q.source));
   return /* @__PURE__ */ React.createElement("div", { className: "page" }, /* @__PURE__ */ React.createElement("button", { className: "crumb", onClick: () => go({ view: "banks" }) }, "\u2190 ", t("All banks")), /* @__PURE__ */ React.createElement("div", { className: "page-head bank-band hue-" + hueOf(bank) }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "eyebrow" }, t("Question bank")), /* @__PURE__ */ React.createElement("h1", null, bank.name), /* @__PURE__ */ React.createElement("p", { className: "sub" }, /* @__PURE__ */ React.createElement("span", { className: "num" }, ready), " ", t("ready"), " \xB7 ", /* @__PURE__ */ React.createElement("span", { className: "num" }, drafts), " ", t(drafts === 1 ? "draft" : "drafts"))), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn" + (sharing ? " on" : ""), "aria-expanded": sharing, onClick: () => setSharing(!sharing) }, /* @__PURE__ */ React.createElement(ShareIcon, null), " ", t(liveShare(bank) ? "Shared" : "Share")), /* @__PURE__ */ React.createElement("button", { className: "btn ink", disabled: !ready, onClick: () => go({ view: "setup", bankId: bank.id }) }, t("Take a test")))), sharing && /* @__PURE__ */ React.createElement(SharePanel, { bank, ready, update, toast, onClose: () => setSharing(false) }), /* @__PURE__ */ React.createElement("div", { className: "tabs", role: "tablist" }, /* @__PURE__ */ React.createElement("button", { role: "tab", "aria-selected": tab === "questions", className: tab === "questions" ? "on" : "", onClick: () => setTab("questions") }, t("Questions")), /* @__PURE__ */ React.createElement("button", { role: "tab", "aria-selected": tab === "generate", className: tab === "generate" ? "on" : "", onClick: () => setTab("generate") }, /* @__PURE__ */ React.createElement("span", { className: "tab-long" }, t("Generate drafts")), /* @__PURE__ */ React.createElement("span", { className: "tab-short" }, t("Generate"))), /* @__PURE__ */ React.createElement("button", { role: "tab", "aria-selected": tab === "import", className: tab === "import" ? "on" : "", onClick: () => setTab("import") }, /* @__PURE__ */ React.createElement("span", { className: "tab-long" }, t("Import a test")), /* @__PURE__ */ React.createElement("span", { className: "tab-short" }, t("Import")), /* @__PURE__ */ React.createElement("span", { className: "new-dot" }, "New"))), tab === "generate" || tab === "import" ? tab === "generate" ? /* @__PURE__ */ React.createElement(Generator, { onSave: (qs) => {
     setQs((list) => [...qs, ...list]);
     setTab("questions");
@@ -1331,11 +1430,11 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
     setTab("questions");
     setFilter("draft");
     toast(t("{n} drafts added. Review them, then mark them Ready.", { n: qs.length }));
-  } }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "toolbar" }, /* @__PURE__ */ React.createElement("div", { className: "seg small" }, [["all", t("All"), bank.questions.length], ["draft", t("Drafts"), drafts], ["ready", t("Ready"), ready]].map(([k, l, n]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filter === k ? "on" : "", "aria-pressed": filter === k, onClick: () => setFilter(k) }, l, " ", /* @__PURE__ */ React.createElement("span", { className: "num muted" }, n)))), /* @__PURE__ */ React.createElement("span", { className: "spacer" }), drafts > 0 && /* @__PURE__ */ React.createElement("button", { className: "btn sm", onClick: () => {
+  } }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "toolbar" }, /* @__PURE__ */ React.createElement("div", { className: "seg small" }, [["all", t("All"), bank.questions.length], ["draft", t("Drafts"), drafts], ["ready", t("Ready"), ready]].map(([k, l, n]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filter === k ? "on" : "", "aria-pressed": filter === k, onClick: () => changeFilter(k) }, l, " ", /* @__PURE__ */ React.createElement("span", { className: "num muted" }, n)))), /* @__PURE__ */ React.createElement("span", { className: "spacer" }), !selecting && drafts > 0 && /* @__PURE__ */ React.createElement("button", { className: "btn sm", onClick: () => {
     const need = bank.questions.filter((q) => q.status === "draft" && !hasAnswer(q)).length;
     setQs((l) => l.map((q) => hasAnswer(q) ? { ...q, status: "ready" } : q));
     toast(t("{n} drafts marked Ready", { n: drafts - need }) + (need ? ". " + t(need === 1 ? "1 still needs an answer." : "{n} still need an answer.", { n: need }) : ""));
-  } }, t("Mark all drafts ready")), /* @__PURE__ */ React.createElement("button", { className: "btn primary sm", onClick: () => setEditing("new") }, t("Write a question"))), editing === "new" && /* @__PURE__ */ React.createElement(QuestionEditor, { onCancel: () => setEditing(null), onSave: (q) => {
+  } }, t("Mark all drafts ready")), !selecting && bank.questions.length > 0 && /* @__PURE__ */ React.createElement("button", { ref: selectBtn, className: "btn sm", disabled: !!editing, title: editing ? t("Save or cancel the question you're editing first") : void 0, onClick: startSelect }, /* @__PURE__ */ React.createElement(SelectIcon, null), " ", t("Select")), !selecting && /* @__PURE__ */ React.createElement("button", { className: "btn primary sm", onClick: () => setEditing("new") }, t("Write a question"))), selecting && /* @__PURE__ */ React.createElement("div", { className: "bulk-bar" + (nPicked ? " has-picks" : ""), role: "toolbar", "aria-label": t("Selected questions") }, /* @__PURE__ */ React.createElement("label", { className: "bulk-all" }, /* @__PURE__ */ React.createElement("input", { ref: allBox, type: "checkbox", checked: allPicked, disabled: !shown.length, onChange: pickAll }), /* @__PURE__ */ React.createElement("span", null, t("Select all"))), /* @__PURE__ */ React.createElement("span", { className: "bulk-count", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("b", { className: "num", key: nPicked }, nPicked), " ", t("selected"), nPicked > 0 && !pickedCanReady && /* @__PURE__ */ React.createElement("span", { className: "bulk-hint" }, " \xB7 ", t(pickedDrafts.length ? "Add the answers first" : "These are already Ready"))), /* @__PURE__ */ React.createElement("span", { className: "spacer" }), bulkDel ? /* @__PURE__ */ React.createElement(Confirm, { text: t(nPicked === 1 ? "Delete this question?" : "Delete {n} questions?", { n: nPicked }), confirmLabel: nPicked === 1 ? t("Delete") : t("Delete {n}", { n: nPicked }), onYes: bulkDelete, onNo: () => setBulkDel(false) }) : /* @__PURE__ */ React.createElement("div", { className: "row bulk-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn primary sm", disabled: !pickedCanReady, onClick: bulkReady }, /* @__PURE__ */ React.createElement(CheckIcon, null), " ", t("Mark ready"), pickedCanReady > 0 && /* @__PURE__ */ React.createElement("span", { className: "num bulk-n" }, pickedCanReady)), /* @__PURE__ */ React.createElement("button", { className: "btn sm danger-text", disabled: !nPicked, onClick: () => setBulkDel(true) }, /* @__PURE__ */ React.createElement(TrashIcon, null), " ", t("Delete")), /* @__PURE__ */ React.createElement("button", { className: "btn ghost sm", onClick: endSelect }, t("Done")))), editing === "new" && /* @__PURE__ */ React.createElement(QuestionEditor, { onCancel: () => setEditing(null), onSave: (q) => {
     setQs((l) => [q, ...l]);
     setEditing(null);
     toast(t("Question added"));
@@ -1343,7 +1442,7 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
     setQs((l) => l.map((x) => x.id === q.id ? nq : x));
     setEditing(null);
     toast(t("Question saved"));
-  } }) : /* @__PURE__ */ React.createElement("div", { className: "qcard pop-in" + (q.status === "draft" ? " is-draft" : ""), style: { "--d": Math.min(shown.indexOf(q), 10) * 30 + "ms" }, key: q.id }, /* @__PURE__ */ React.createElement("div", { className: "qmeta" }, /* @__PURE__ */ React.createElement(Pill, { tone: q.status === "draft" ? "warn" : "good" }, t(q.status === "draft" ? "Draft" : "Ready")), /* @__PURE__ */ React.createElement(Pill, null, formatLabel(q)), /* @__PURE__ */ React.createElement(Pill, { tone: "quiet" }, q.origin === "basic" ? `${t("Generated")} \xB7 ${RULE_LABEL[q.rule] || q.rule} \xB7 ${q.score != null ? q.score.toFixed(2) : ""}` : q.origin === "imported" ? `${t("Imported")} \xB7 ${q.importLabel || ""}` : t("Written by hand")), q.checkExplanation && /* @__PURE__ */ React.createElement(Pill, { tone: "bad" }, t("Check this explanation")), (q.importFlags || []).map((f) => /* @__PURE__ */ React.createElement(Pill, { key: f, tone: f === "noAnswer" ? "bad" : "warn" }, IMPORT_FLAG_PILL[f]))), /* @__PURE__ */ React.createElement("div", { className: "qprompt" }, q.prompt), /* @__PURE__ */ React.createElement("div", { className: "qanswer" }, hasAnswer(q) ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lbl" }, t("Answer")), " ", correctText(q), q.acceptedAnswers.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "muted" }, " \xB7 ", t("also accepts"), " ", q.acceptedAnswers.join(", "))) : /* @__PURE__ */ React.createElement("span", { className: "warn-strong" }, "No answer yet")), q.format === "objective" && q.wrongOptions.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "qwrong" }, /* @__PURE__ */ React.createElement("span", { className: "lbl" }, t("Wrong options")), " ", q.wrongOptions.join(" \xB7 ")), q.source && /* @__PURE__ */ React.createElement("div", { className: "excerpt" }, q.source), deleting === q.id ? /* @__PURE__ */ React.createElement(Confirm, { text: t("Delete this question?"), onYes: () => {
+  } }) : selecting ? /* @__PURE__ */ React.createElement("label", { className: "qcard selectable" + (q.status === "draft" ? " is-draft" : "") + (picked.has(q.id) ? " picked" : ""), key: q.id, htmlFor: "sel-" + q.id }, cardBody(q, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "qcheck", id: "sel-" + q.id, checked: picked.has(q.id), onChange: () => togglePick(q.id), "aria-label": t("Select") + ": " + q.prompt }))) : /* @__PURE__ */ React.createElement("div", { className: "qcard pop-in" + (q.status === "draft" ? " is-draft" : ""), style: { "--d": Math.min(shown.indexOf(q), 10) * 30 + "ms" }, key: q.id }, cardBody(q), deleting === q.id ? /* @__PURE__ */ React.createElement(Confirm, { text: t("Delete this question?"), onYes: () => {
     setQs((l) => l.filter((x) => x.id !== q.id));
     setDeleting(null);
     toast(t("Question deleted"));
@@ -2573,6 +2672,9 @@ function Results({ attempt, attempts, go, fresh, guest, onSignUp }) {
     return /* @__PURE__ */ React.createElement("div", { className: "res-row pop-in " + (ok ? "ok" : part ? "part" : "no"), style: { "--d": Math.min(k, 10) * 40 + "ms" }, key: k }, /* @__PURE__ */ React.createElement("div", { className: "res-mark", "aria-label": t(ok ? "Correct" : part ? "Partly correct" : "Wrong") }, ok ? /* @__PURE__ */ React.createElement(Check, null) : part ? "\xBD" : /* @__PURE__ */ React.createElement(Cross, null)), /* @__PURE__ */ React.createElement("div", { className: "res-body" }, /* @__PURE__ */ React.createElement("div", { className: "qnum" }, /* @__PURE__ */ React.createElement("span", { className: "num" }, k + 1, "."), " ", /* @__PURE__ */ React.createElement("span", { className: "qtype" }, t(TYPE_LABEL[it.runAs])), part && /* @__PURE__ */ React.createElement("span", { className: "muted small" }, " ", t("{hit} of {total} items", { hit: g.hit, total: g.total }))), /* @__PURE__ */ React.createElement("div", { className: "qprompt" }, it.q.prompt), /* @__PURE__ */ React.createElement("div", { className: "res-ans" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "lbl" }, t("Your answer")), " ", /* @__PURE__ */ React.createElement("span", { className: g.score === 0 ? "strike" : "" }, responseText(it, g.response))), !ok && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "lbl" }, t("Correct")), " ", /* @__PURE__ */ React.createElement("b", null, correctText(it.q)))), it.q.explanation && /* @__PURE__ */ React.createElement("div", { className: "expl" }, it.q.explanation), it.q.source && /* @__PURE__ */ React.createElement("div", { className: "excerpt" }, it.q.source)));
   })));
 }
+const SelectIcon = () => /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 20 20", className: "ico", "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("rect", { x: "2.5", y: "2.5", width: "6", height: "6", rx: "1.6" }), /* @__PURE__ */ React.createElement("path", { d: "M4 5.6l1.2 1.2L7.4 4.4" }), /* @__PURE__ */ React.createElement("rect", { x: "2.5", y: "11.5", width: "6", height: "6", rx: "1.6" }), /* @__PURE__ */ React.createElement("path", { d: "M11.5 5.5h6M11.5 14.5h6" }));
+const CheckIcon = () => /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 20 20", className: "ico", "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M4 10.5l4 4 8-9" }));
+const TrashIcon = () => /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 20 20", className: "ico", "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M3.5 5.5h13M8 5.5V3.8h4v1.7M5.2 5.5l.9 11h7.8l.9-11M8.5 8.5v5.5M11.5 8.5v5.5" }));
 const ShareIcon = () => /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 20 20", className: "ico", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "5", cy: "10", r: "2.4", fill: "currentColor" }), /* @__PURE__ */ React.createElement("circle", { cx: "15", cy: "4.5", r: "2.4", fill: "currentColor" }), /* @__PURE__ */ React.createElement("circle", { cx: "15", cy: "15.5", r: "2.4", fill: "currentColor" }), /* @__PURE__ */ React.createElement("path", { d: "M7 9l6-3.4M7 11l6 3.4", stroke: "currentColor", strokeWidth: "1.6" }));
 function SharePanel({ bank, ready, update, toast, onClose }) {
   const [confirmOff, setConfirmOff] = useState(false);

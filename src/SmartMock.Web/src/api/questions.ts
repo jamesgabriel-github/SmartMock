@@ -79,6 +79,42 @@ export function useMarkAllReady(bankId: number) {
   })
 }
 
+/** The server takes at most this many picked ids in one call. */
+export const MOST_PICKED = 500
+
+/** Sends a big pick in batches, one after another, and adds up what each answers. */
+async function inBatches<T extends Record<string, number>>(ids: number[], send: (batch: number[]) => Promise<T>) {
+  const total: Record<string, number> = {}
+  for (let from = 0; from < ids.length; from += MOST_PICKED) {
+    const counts = await send(ids.slice(from, from + MOST_PICKED))
+    for (const [name, count] of Object.entries(counts)) total[name] = (total[name] ?? 0) + count
+  }
+  return total as T
+}
+
+/** Select mode: marks the drafts among these ids Ready. Drafts with no answer stay drafts and are counted in
+    needAnswer. */
+export function useMarkQuestionsReady(bankId: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: number[]) =>
+      inBatches(ids, (batch) =>
+        postJson<{ updated: number; needAnswer: number }>(`/api/banks/${bankId}/questions/mark-ready`, { ids: batch }),
+      ),
+    onSettled: () => bankChanged(client, bankId),
+  })
+}
+
+/** Select mode: deletes these questions of the bank, and answers how many went. */
+export function useDeleteQuestions(bankId: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: number[]) =>
+      inBatches(ids, (batch) => postJson<{ deleted: number }>(`/api/banks/${bankId}/questions/delete`, { ids: batch })),
+    onSettled: () => bankChanged(client, bankId),
+  })
+}
+
 export function useDeleteQuestion(bankId: number, id: number) {
   const client = useQueryClient()
   return useMutation({

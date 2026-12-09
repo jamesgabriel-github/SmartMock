@@ -187,3 +187,41 @@ export function CodeIcon({ className = 'size-4' }: IconProps) {
     </svg>
   )
 }
+
+/** A checklist: pick several. */
+export function SelectIcon({ className = 'size-4' }: IconProps) {
+  return (
+    <svg
+      className={cx('flex-none', className)}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="2.5" width="6" height="6" rx="1.6" />
+      <path d="M4 5.6l1.2 1.2L7.4 4.4" />
+      <rect x="2.5" y="11.5" width="6" height="6" rx="1.6" />
+      <path d="M11.5 5.5h6M11.5 14.5h6" />
+    </svg>
+  )
+}
+
+export function TrashIcon({ className = 'size-4' }: IconProps) {
+  return (
+    <svg
+      className={cx('flex-none', className)}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 5.5h13M8 5.5V3.8h4v1.7M5.2 5.5l.9 11h7.8l.9-11M8.5 8.5v5.5M11.5 8.5v5.5" />
+    </svg>
+  )
+}

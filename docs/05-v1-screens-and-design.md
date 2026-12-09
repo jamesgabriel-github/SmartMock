@@ -288,17 +288,26 @@ API: `GET /api/banks`, `POST /api/banks`, `PATCH /api/banks/{id}`, `DELETE /api/
 - **Toolbar:**
   - A filter: All, Drafts and Ready, each with its count.
   - **Mark all drafts ready**, shown only when there are drafts. It shows "{n} drafts marked Ready". Drafts with no answer (from an import) stay drafts, and the toast adds "{n} still need an answer."
+  - **Select**, with a small checklist icon, shown when the bank has questions. It is disabled while an editor is open ("Save or cancel the question you're editing first"). It starts select mode (below).
   - **Write a question** (primary), which opens the editor (5.5) at the top of the list. Saving the new question while the Drafts filter is on switches to All, because a hand-written question is Ready (Gab, 2 December 2026).
+- **Select mode** (mark ready or delete several questions at once; Gab, 7 December 2026):
+  - Mark all drafts ready, Select and Write a question hide, and the filter stays. A **select bar** appears under the toolbar and sticks under the header while the list scrolls (`role="toolbar"`, label "Selected questions"). It has a 2px border that turns accent with a soft glow once anything is picked, and pops in like the editor.
+  - Left of the bar: a **Select all** tick box and "{n} selected" (the number in mono, accent once above 0, with a small `tick` bump when it changes; `aria-live="polite"`). Select all is half-ticked (`indeterminate`) when some cards are picked and unticks everything when all are. Right of the bar: **Mark ready** (primary, with a check icon and a small count of the drafts it will change), **Delete** (red text, trash icon, disabled with nothing picked) and **Done** (ghost). On phones the three buttons share a full-width row under the count; below 400px the check and trash icons are left out so the row still fits in Tagalog (Gab's check, 7 December 2026).
+  - Every card gets a 20px tick box before its pills and loses its action buttons; a click anywhere on the card picks it (the card is a `<label>` for its tick box, which is named "Select: {question}"). A picked card turns solid accent with a light accent fill and a 3px accent shadow under it, lifted 1px. Drafts keep their dashed warning edge until picked.
+  - **Select all** picks only the cards the current filter shows, so with Drafts on it picks the drafts. Changing the filter clears the picks, so nothing hidden is ever changed or deleted.
+  - **Mark ready** changes only the picked drafts that have an answer. It is disabled when none of the picks can change, and the count then says why: "· These are already Ready" or "· Add the answers first". Toast: "{n} questions marked Ready" ("1 question marked Ready" for one), adding ". {n} still need an answer." when picked drafts without an answer were skipped. The picks are then cleared.
+  - **Delete** swaps the bar's buttons for the inline confirm "Delete {n} questions?" with a **Delete {n}** button ("Delete this question?" and **Delete** for one). Picking or unpicking a card cancels it. Toast: "{n} questions deleted" ("Question deleted" for one). The picks are cleared and select mode stays on, unless the bank is now empty.
+  - **Done** or Escape leaves select mode and puts the focus back on Select. Escape first closes the delete confirm if it's open. Switching to Generate drafts or Import a test also leaves it.
 - **Question cards**, newest first. Drafts have a warning-colored edge.
   - Pills: status (Draft or Ready), format ("Objective · MC or ID", "Objective · ID only", "Enumeration", "True or false"), origin ("Generated · {rule} · {score}", "Imported · {source label}" or "Written by hand") and, when flagged, "Check this explanation" in red. Imported questions also show their import flags as warning pills (`docs/07` section 3.5, such as "Add the answer") until the question is saved in the editor.
   - The question, "Answer {answer}" with "· also accepts {alternates}", "Wrong options {a} · {b} · {c}" for objective questions, and the source excerpt.
   - Actions: **Mark ready** (drafts; disabled with the hint "Add the answer first" when the answer is empty) or **Back to draft** (ready ones), **Edit** (the card turns into the editor in place), and **Delete** with the inline confirm "Delete this question?".
 - **Empty:** "No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have." With a filter that matches nothing: "Nothing in this filter."
-- **Toasts:** "Question added", "Question saved", "Question deleted".
+- **Toasts:** "Question added", "Question saved", "Question deleted", and in select mode "{n} questions marked Ready" and "{n} questions deleted".
 
 Rule labels for the origin pill: Definition, Key term, "Called", Also known as, List, Date, Who, Year, Number, True or false, Acronym, Name, Person, Title. Show the score with 2 decimals.
 
-API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{id}/questions`, `PUT /api/questions/{id}`, `PATCH /api/questions/{id}/status`, `POST /api/banks/{id}/questions/mark-all-ready`, `DELETE /api/questions/{id}`.
+API: `GET /api/banks/{id}`, `GET /api/banks/{id}/questions`, `POST /api/banks/{id}/questions`, `PUT /api/questions/{id}`, `PATCH /api/questions/{id}/status`, `POST /api/banks/{id}/questions/mark-all-ready`, `DELETE /api/questions/{id}`, and for select mode `POST /api/banks/{id}/questions/mark-ready` and `POST /api/banks/{id}/questions/delete`.
 
 ### 5.5 Question editor (inline card)
 
@@ -400,7 +409,7 @@ Added by Gab on 4 December 2026. How the parser works is in `docs/07-import-a-te
 | Wording of the flags, skip reasons and answer sources | `IMPORT_FLAG_PILL`, `IMPORT_FLAG_TEXT`, `IMPORT_SKIP`, `ANSWER_FROM` | |
 | Limits | `IMPORT_LIMITS`, `CONFIG.uploadTypes`, `CONFIG.maxUploadMb` | |
 | The rules, in JavaScript | `IMPORT_RULES`, `parseTestPaper`, `splitChoices`, `readKey`, `entriesOf`, `TF_VALUE`, `partTypeOf` | |
-| Bank page and editor | In `function BankView`: the Import tab and its New badge, `hasAnswer`, the import flag pills, Mark ready disabled with "Add the answer first", and Mark all drafts ready skipping drafts without an answer. In `function QuestionEditor`: the "imported" heading, the flags warning box, and saving clearing `importFlags` and `droppedOptions`. | `.tab-short`, `.new-dot` |
+| Bank page and editor | In `function BankView`: the Import tab and its New badge, `hasAnswer`, the import flag pills, Mark ready disabled with "Add the answer first", Mark all drafts ready skipping drafts without an answer, and select mode (`selecting`, `picked`, `bulkReady`, `bulkDelete`, `SelectIcon`, `CheckIcon`, `TrashIcon`). In `function QuestionEditor`: the "imported" heading, the flags warning box, and saving clearing `importFlags` and `droppedOptions`. | `.tab-short`, `.new-dot`, `.bulk-bar`, `.bulk-all`, `.bulk-count`, `.bulk-hint`, `.bulk-n`, `.qcard.selectable`, `.qcheck` |
 
 Take the layout, wording, states and styles from these, split into real components (for example `ImportTab`, `UploadDialog`, `FilePreview`, `PhotoGrid`, `ImportResultList`). Don't take:
 

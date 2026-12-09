@@ -304,6 +304,157 @@ public class QuestionTests(DatabaseFixture app)
     }
 
     [Fact]
+    public async Task Mark_ready_changes_only_the_picked_drafts_that_have_an_answer()
+    {
+        var (client, bank) = await BankAsync();
+        using var _ = client;
+        var answered = Id(await client.CreateQuestionAsync(bank));
+        var unanswered = Id(await client.CreateQuestionAsync(bank));
+        var alreadyReady = Id(await client.CreateQuestionAsync(bank));
+        var notPicked = Id(await client.CreateQuestionAsync(bank));
+        await app.MakeDraftAsync(answered);
+        await app.MakeUnansweredDraftAsync(unanswered);
+        await app.MakeDraftAsync(notPicked);
+
+        var response = await client.PostAsync(
+            Banks.MarkReady(bank), new { ids = new[] { answered, unanswered, alreadyReady, answered } });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var result = await ApiClient.JsonAsync(response);
+        // The Ready question is left alone and isn't counted anywhere.
+        Assert.Equal((1, 1), (result.GetProperty("updated").GetInt32(), result.GetProperty("needAnswer").GetInt32()));
+        Assert.Equal(QuestionStatus.Ready, (await app.QuestionRowAsync(answered))!.Status);
+        Assert.Equal(QuestionStatus.Draft, (await app.QuestionRowAsync(unanswered))!.Status);
+        Assert.Equal(QuestionStatus.Ready, (await app.QuestionRowAsync(alreadyReady))!.Status);
+        Assert.Equal(QuestionStatus.Draft, (await app.QuestionRowAsync(notPicked))!.Status);
+    }
+
+    [Fact]
+    public async Task Deletes_the_picked_questions_and_only_those()
+    {
+        var (client, bank) = await BankAsync();
+        using var _ = client;
+        var first = Id(await client.CreateQuestionAsync(bank));
+        var second = Id(await client.CreateQuestionAsync(bank));
+        var kept = Id(await client.CreateQuestionAsync(bank));
+
+        var response = await client.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { first, second, second } });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, (await ApiClient.JsonAsync(response)).GetProperty("deleted").GetInt32());
+        Assert.Null(await app.QuestionRowAsync(first));
+        Assert.Null(await app.QuestionRowAsync(second));
+        Assert.NotNull(await app.QuestionRowAsync(kept));
+    }
+
+    [Fact]
+    public async Task Ids_from_another_bank_or_user_are_left_alone_in_select_mode()
+    {
+        var (ana, bank) = await BankAsync();
+        using var _ = ana;
+        var mine = Id(await ana.CreateQuestionAsync(bank));
+        var otherBank = await ana.CreateBankAsync("Other");
+        var inOtherBank = Id(await ana.CreateQuestionAsync(otherBank));
+        using var ben = app.CreateClient();
+        await ben.RegisterAsync();
+        var benBank = await ben.CreateBankAsync("Ben's");
+        var bens = Id(await ben.CreateQuestionAsync(benBank));
+        var all = new[] { mine, inOtherBank, bens, 999_999_999L };
+        foreach (var id in new[] { mine, inOtherBank, bens }) await app.MakeDraftAsync(id);
+
+        // Ana lists a question of her other bank, one of Ben's and one that doesn't exist.
+        var ready = await ApiClient.JsonAsync(await ana.PostAsync(Banks.MarkReady(bank), new { ids = all }));
+
+        Assert.Equal((1, 0), (ready.GetProperty("updated").GetInt32(), ready.GetProperty("needAnswer").GetInt32()));
+        Assert.Equal(QuestionStatus.Ready, (await app.QuestionRowAsync(mine))!.Status);
+        Assert.Equal(QuestionStatus.Draft, (await app.QuestionRowAsync(inOtherBank))!.Status);
+        Assert.Equal(QuestionStatus.Draft, (await app.QuestionRowAsync(bens))!.Status);
+
+        var deleted = await ApiClient.JsonAsync(await ana.PostAsync(Banks.DeleteQuestions(bank), new { ids = all }));
+
+        Assert.Equal(1, deleted.GetProperty("deleted").GetInt32());
+        Assert.Null(await app.QuestionRowAsync(mine));
+        Assert.NotNull(await app.QuestionRowAsync(inOtherBank));
+        Assert.NotNull(await app.QuestionRowAsync(bens));
+    }
+
+    [Fact]
+    public async Task Another_users_bank_is_not_found_in_select_mode()
+    {
+        var (ana, bank) = await BankAsync();
+        using var _ = ana;
+        var id = Id(await ana.CreateQuestionAsync(bank));
+        await app.MakeDraftAsync(id);
+        using var ben = app.CreateClient();
+        await ben.RegisterAsync();
+
+        // Not found even with no ids, so nothing tells Ben the bank exists.
+        await Banks.AssertNotFoundAsync(await ben.PostAsync(Banks.MarkReady(bank), new { ids = new[] { id } }));
+        await Banks.AssertNotFoundAsync(await ben.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { id } }));
+        await Banks.AssertNotFoundAsync(await ben.PostAsync(Banks.DeleteQuestions(bank), new { }));
+
+        Assert.Equal(QuestionStatus.Draft, (await app.QuestionRowAsync(id))!.Status);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"ids\":null}")]
+    [InlineData("{\"ids\":[]}")]
+    public async Task Select_mode_needs_at_least_one_id(string body)
+    {
+        var (client, bank) = await BankAsync();
+        using var _ = client;
+        var id = Id(await client.CreateQuestionAsync(bank));
+        await app.MakeDraftAsync(id);
+
+        foreach (var path in new[] { Banks.MarkReady(bank), Banks.DeleteQuestions(bank) })
+        {
+            var response = await client.PostContentAsync(path, new StringContent(body, System.Text.Encoding.UTF8, "application/json"));
+            await Banks.AssertInvalidAsync(response, "ids", "no_questions_picked");
+        }
+
+        Assert.Equal(QuestionStatus.Draft, (await app.QuestionRowAsync(id))!.Status);
+    }
+
+    [Fact]
+    public async Task Select_mode_takes_500_ids_but_not_501()
+    {
+        var (client, bank) = await BankAsync();
+        using var _ = client;
+        var id = Id(await client.CreateQuestionAsync(bank));
+        var five_hundred = Enumerable.Range(1, 499).Select(n => (long)-n).Append(id).ToArray();
+        var many = five_hundred.Append(-500L).ToArray();
+
+        foreach (var path in new[] { Banks.MarkReady(bank), Banks.DeleteQuestions(bank) })
+        {
+            await Banks.AssertInvalidAsync(
+                await client.PostAsync(path, new { ids = many }), "ids", "too_many_questions_picked");
+        }
+        Assert.NotNull(await app.QuestionRowAsync(id));
+
+        // A repeated id counts once, so 600 ids that are 500 different ones are fine.
+        var repeated = five_hundred.Concat(five_hundred.Take(100)).ToArray();
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync(Banks.MarkReady(bank), new { ids = repeated })).StatusCode);
+        var deleted = await client.PostAsync(Banks.DeleteQuestions(bank), new { ids = five_hundred });
+        Assert.Equal(1, (await ApiClient.JsonAsync(deleted)).GetProperty("deleted").GetInt32());
+    }
+
+    [Fact]
+    public async Task Deleting_picked_questions_keeps_the_copies_in_tests_already_taken()
+    {
+        var (client, bank) = await BankAsync();
+        using var _ = client;
+        var id = Id(await client.CreateQuestionAsync(bank));
+        var attempt = await client.StartAsync(Attempts.Settings(bank));
+
+        await client.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { id } });
+
+        var answer = Assert.Single((await app.AttemptRowAsync(attempt))!.Answers);
+        Assert.Null(answer.QuestionId);
+        Assert.Equal("Emilio Aguinaldo", answer.Answer);
+    }
+
+    [Fact]
     public async Task Deletes_one_question()
     {
         var (client, bank) = await BankAsync();
@@ -392,6 +543,8 @@ public class QuestionTests(DatabaseFixture app)
         [
             await client.PostAsync(Banks.Questions(bank), Banks.Objective(), withToken: false),
             await client.PostAsync(Banks.MarkAllReady(bank), withToken: false),
+            await client.PostAsync(Banks.MarkReady(bank), new { ids = new[] { id } }, withToken: false),
+            await client.PostAsync(Banks.DeleteQuestions(bank), new { ids = new[] { id } }, withToken: false),
             await client.PutAsync(Banks.Question(id), Banks.Objective(answer: "No"), withToken: false),
             await client.PatchAsync(Banks.Status(id), new { status = "draft" }, withToken: false),
             await client.DeleteAsync(Banks.Question(id), withToken: false),

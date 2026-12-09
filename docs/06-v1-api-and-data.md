@@ -352,6 +352,10 @@ Auth column: **User** = signed in, **Anyone** = works signed out too. All POST, 
 | `PATCH /api/questions/{id}/status` | User | `{ status }` | 200 `Question`. Errors: `status_invalid`, 409 `answer_needed` (marking Ready a question with an empty answer) |
 | `POST /api/banks/{id}/questions/mark-all-ready` | User | | 200 `{ updated, needAnswer }`. Drafts with an empty answer stay drafts and are counted in `needAnswer`. |
 | `DELETE /api/questions/{id}` | User | | 204 |
+| `POST /api/banks/{id}/questions/mark-ready` | User | `{ ids: [12, 13] }` | 200 `{ updated, needAnswer }`. Marks Ready the drafts among those ids in one statement. Drafts with an empty answer stay drafts and are counted in `needAnswer`; ids that are already Ready are left alone and not counted. Errors: `no_questions_picked` (no ids), `too_many_questions_picked` (more than 500 ids). |
+| `POST /api/banks/{id}/questions/delete` | User | `{ ids: [12, 13] }` | 200 `{ deleted }`. Deletes those questions in one statement. Errors: `no_questions_picked`, `too_many_questions_picked`. It's a POST because some proxies drop the body of a DELETE. |
+
+- **Picked ids** (select mode on the Bank page, Gab 2026-12-07). Both select-mode endpoints only touch questions where `bank_id` is the bank in the path and the bank belongs to the signed-in user (`WHERE bank_id = @bankId AND id = ANY(@ids)`, after the bank's owner check). An id from another bank or user is ignored, never an error, so `updated` or `deleted` can be less than asked. The bank itself returns 404 as usual. Duplicate ids count once. At most 500 ids per call; the client sends a bigger pick in batches of 500 and adds up the counts for the toast.
 
 - **`BankSummary`:** `{ id, name, hue, readyCount, draftCount, bestPercent, isShared, copiedFrom: { ownerName } | null, createdAt }`. `bestPercent` is the user's best finished percent for this bank, or null.
 - **`BankDetail`:** `BankSummary` plus `share: { code, url, since, expiresAt, copiesCount } | null`. `share` is null, and `isShared` false, when sharing is off or its time is up. `code` is the 8 characters without the dash; the client shows it as `XXXX-XXXX`. `url` is built from `App:PublicBaseUrl` + `/s/` + code, for the share panel's Copy link.
@@ -581,6 +585,8 @@ English text for `en.ts`. `{n}` and similar are variables. Every code also needs
 | `too_many_wrong_options` | 400 | Use at most 3 wrong options. |
 | `wrong_option_matches_answer` | 400 | A wrong option matches the answer. |
 | `status_invalid` | 400 | Pick Draft or Ready. |
+| `no_questions_picked` | 400 | Pick at least one question. |
+| `too_many_questions_picked` | 400 | Pick at most 500 questions at once. |
 | `text_too_short` | 400 | Paste at least a few sentences. |
 | `text_too_long` | 400 | That's more text than SmartMock reads at once. Import the test in parts. |
 | `url_invalid` | 400 | Enter a full web address that starts with http:// or https://. |
@@ -695,6 +701,11 @@ These come on top of the ones listed in each milestone of the build guide.
   - `POST /api/banks/{id}/imports` returns the result at once; `from: "photos"` adds the `fromPhoto` flag; text with no questions returns 422 and keeps no row
   - an import draft with no answer: `PATCH .../status` to Ready returns 409 `answer_needed`, and mark-all-ready leaves it a draft and counts it in `needAnswer`
   - saving a question clears `import_flags` and `dropped_options`
+- **Select mode:**
+  - `mark-ready` with a mix of drafts, Ready questions and an answerless draft returns the right `updated` and `needAnswer` and changes nothing else
+  - `delete` removes only the picked questions; attempts keep their copies
+  - ids from another bank of the same user, or from another user's bank, are ignored by both and left unchanged
+  - no ids returns `no_questions_picked`; 501 ids returns `too_many_questions_picked`
   - `kind: "photos"` is refused on `POST /api/banks/{id}/sources` (photo text is only for imports)
   - another user's import source returns 404
 

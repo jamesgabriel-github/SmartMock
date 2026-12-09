@@ -15,6 +15,10 @@ public static class Banks
 
     public static string MarkAllReady(long bankId) => $"{All}/{bankId}/questions/mark-all-ready";
 
+    public static string MarkReady(long bankId) => $"{All}/{bankId}/questions/mark-ready";
+
+    public static string DeleteQuestions(long bankId) => $"{All}/{bankId}/questions/delete";
+
     public static string Question(long id) => $"/api/questions/{id}";
 
     public static string Status(long id) => $"/api/questions/{id}/status";
@@ -67,6 +71,14 @@ public static class Banks
         app.QueryAsync(db => db.Questions
             .Where(q => q.Id == questionId)
             .ExecuteUpdateAsync(changes => changes.SetProperty(q => q.Status, Data.QuestionStatus.Draft)));
+
+    /// <summary>A draft with no answer, as an import leaves one the paper gave no answer for.</summary>
+    public static Task<int> MakeUnansweredDraftAsync(this DatabaseFixture app, long questionId) =>
+        app.QueryAsync(db => db.Questions
+            .Where(q => q.Id == questionId)
+            .ExecuteUpdateAsync(changes => changes
+                .SetProperty(q => q.Status, Data.QuestionStatus.Draft)
+                .SetProperty(q => q.Answer, "")));
 
     /// <summary>The problem's code and the codes for one field.</summary>
     public static async Task AssertInvalidAsync(HttpResponseMessage response, string field, string code)

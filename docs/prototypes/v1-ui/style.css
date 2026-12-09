@@ -190,6 +190,24 @@ main{max-width:1040px;margin:0 auto;padding-block:28px 90px;padding-left:max(16p
 .qmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .qprompt{font-weight:700;font-size:1rem} .qanswer,.qwrong{font-size:.9rem} .qwrong{color:var(--muted)}
 .qcard.pick{cursor:pointer} .qcard.pick:not(.picked){opacity:.5} .qcard.pick.picked{border-color:var(--accent)}
+/* bulk select on the Bank page (7 Dec 2026) */
+.bulk-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 14px;box-shadow:var(--shadow-sm);animation:pop .25s var(--ease);transition:border-color .2s,box-shadow .2s}
+.bulk-bar.has-picks{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow-sm)}
+.bulk-all{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;cursor:pointer;padding:6px 10px 6px 0;border-right:1.5px solid var(--line)}
+.bulk-count{font-size:.9rem;color:var(--muted);white-space:nowrap}
+.bulk-count b{display:inline-block;min-width:1.2ch;color:var(--ink);font-size:1.05rem;animation:tick .3s var(--ease)}
+.has-picks .bulk-count b{color:var(--accent)}
+.bulk-hint{font-size:.82rem}
+.bulk-actions{gap:6px;flex-wrap:wrap}
+.bulk-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;border-radius:999px;background:color-mix(in srgb,var(--on-accent) 25%,transparent);font-size:.75rem}
+.bulk-bar .confirm{flex:1 1 280px;justify-content:space-between;animation:pop .2s var(--ease)}
+.qcard.selectable{cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.qcard.selectable:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.qcard.selectable.picked{border-style:solid;border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface));box-shadow:0 3px 0 var(--accent);transform:translateY(-1px)}
+.qcheck{width:20px!important;height:20px!important;margin:0 4px 0 0;cursor:pointer}
+.qcard.selectable.picked .qcheck{animation:tick .25s var(--ease)}
+.qcard.selectable:focus-within{outline:3px solid var(--accent-soft);outline-offset:1px}
+@media (max-width:720px){.bulk-bar{top:calc(env(safe-area-inset-top,0px) + 58px);padding:8px 10px}.bulk-actions{width:100%}.bulk-actions .btn{flex:1;justify-content:center}.bulk-bar .confirm{flex-basis:100%}}
 .editor{background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:18px;display:grid;gap:14px;box-shadow:0 0 0 5px var(--accent-soft);animation:pop .25s var(--ease)}
 
 /* generator */

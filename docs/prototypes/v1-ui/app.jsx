@@ -54,7 +54,7 @@ const TL = {
   "All": "Lahat", "Drafts": "Burador", "Ready": "Handa", "Draft": "Burador", "Mark all drafts ready": "Gawing Handa lahat ng burador", "{n} drafts marked Ready": "{n} burador ang ginawang Handa",
   "Write a question": "Sumulat ng tanong", "Question added": "Naidagdag ang tanong", "Question saved": "Na-save ang tanong", "Generated": "Ginawa ng SmartMock", "Written by hand": "Mano-manong sinulat",
   "Check this explanation": "Suriin ang paliwanag na ito", "Answer": "Sagot", "also accepts": "tinatanggap din ang", "Wrong options": "Maling pagpipilian",
-  "Delete this question?": "Burahin ang tanong na ito?", "Question deleted": "Nabura ang tanong", "Mark ready": "Gawing Handa", "Back to draft": "Ibalik sa burador",
+  "Delete this question?": "Burahin ang tanong na ito?", "Question deleted": "Nabura ang tanong", "Mark ready": "Gawing Handa", "Select": "Pumili", "Select all": "Piliin lahat", "selected": "napili", "Selected questions": "Mga napiling tanong", "Done": "Tapos na", "Delete {n}": "Burahin ang {n}", "Delete {n} questions?": "Burahin ang {n} na tanong?", "{n} questions deleted": "{n} tanong ang nabura", "1 question marked Ready": "1 tanong ang ginawang Handa", "{n} questions marked Ready": "{n} tanong ang ginawang Handa", "These are already Ready": "Handa na ang mga ito", "Add the answers first": "Ilagay muna ang mga sagot", "Save or cancel the question you're editing first": "I-save o i-cancel muna ang tanong na ine-edit mo", "Back to draft": "Ibalik sa burador",
   "Nothing in this filter.": "Walang laman sa filter na ito.", "No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have.": "Wala pang tanong. Sumulat ng isa, buksan ang Gumawa ng burador para gawin ang mga ito mula sa notes mo, o Mag-import ng test na mayroon ka na.",
   "{n} drafts added. Review them, then mark them Ready.": "{n} burador ang naidagdag. Suriin muna, saka gawing Handa.",
   "Enumeration": "Pag-iisa-isa", "True or false": "Tama o Mali", "Objective · MC or ID": "Obhetibo · Pagpipilian o Pagtukoy", "Objective · ID only": "Obhetibo · Pagtukoy lang",
@@ -643,9 +643,58 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
   const [filter, setFilter] = useState(initialFilter || "all");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState(() => new Set());
+  const [bulkDel, setBulkDel] = useState(false);
+  const selectBtn = useRef(null), allBox = useRef(null);
   const setQs = (fn) => update((s) => ({ ...s, banks: s.banks.map((b) => (b.id === bank.id ? { ...b, questions: fn(b.questions) } : b)) }));
   const ready = bank.questions.filter((q) => q.status === "ready").length, drafts = bank.questions.length - ready;
   const shown = bank.questions.filter((q) => filter === "all" || q.status === filter);
+  /* bulk select (Gab, 7 December 2026): picks only ever come from the cards on screen */
+  const pickedQs = shown.filter((q) => picked.has(q.id));
+  const nPicked = pickedQs.length, allPicked = shown.length > 0 && nPicked === shown.length;
+  const pickedDrafts = pickedQs.filter((q) => q.status === "draft"), pickedCanReady = pickedDrafts.filter(hasAnswer).length;
+  const togglePick = (id) => { setBulkDel(false); setPicked((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; }); };
+  const pickAll = () => { setBulkDel(false); setPicked(allPicked ? new Set() : new Set(shown.map((q) => q.id))); };
+  const startSelect = () => { setSelecting(true); setPicked(new Set()); setBulkDel(false); setDeleting(null); };
+  const endSelect = () => { setSelecting(false); setPicked(new Set()); setBulkDel(false); setTimeout(() => selectBtn.current && selectBtn.current.focus(), 0); };
+  const changeFilter = (k) => { setFilter(k); setPicked(new Set()); setBulkDel(false); };
+  useEffect(() => { if (allBox.current) allBox.current.indeterminate = nPicked > 0 && !allPicked; }, [nPicked, allPicked, selecting]);
+  useEffect(() => {
+    if (!selecting) return;
+    const onKey = (e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); bulkDel ? setBulkDel(false) : endSelect(); } };
+    window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
+  }, [selecting, bulkDel]);
+  useEffect(() => { if (selecting && tab !== "questions") endSelect(); }, [tab]);
+  const bulkReady = () => {
+    const ids = new Set(pickedDrafts.filter(hasAnswer).map((q) => q.id)), need = pickedDrafts.length - ids.size;
+    setQs((l) => l.map((q) => (ids.has(q.id) ? { ...q, status: "ready" } : q)));
+    setPicked(new Set());
+    toast(t(ids.size === 1 ? "1 question marked Ready" : "{n} questions marked Ready", { n: ids.size }) + (need ? ". " + t(need === 1 ? "1 still needs an answer." : "{n} still need an answer.", { n: need }) : ""));
+  };
+  const bulkDelete = () => {
+    const ids = new Set(pickedQs.map((q) => q.id)), n = ids.size;
+    setQs((l) => l.filter((q) => !ids.has(q.id)));
+    setBulkDel(false); setPicked(new Set());
+    toast(n === 1 ? t("Question deleted") : t("{n} questions deleted", { n }));
+    if (n === bank.questions.length) endSelect();
+  };
+  const cardBody = (q, box) => (
+    <>
+      <div className="qmeta">
+        {box}
+        <Pill tone={q.status === "draft" ? "warn" : "good"}>{t(q.status === "draft" ? "Draft" : "Ready")}</Pill>
+        <Pill>{formatLabel(q)}</Pill>
+        <Pill tone="quiet">{q.origin === "basic" ? `${t("Generated")} · ${RULE_LABEL[q.rule] || q.rule} · ${q.score != null ? q.score.toFixed(2) : ""}` : q.origin === "imported" ? `${t("Imported")} · ${q.importLabel || ""}` : t("Written by hand")}</Pill>
+        {q.checkExplanation && <Pill tone="bad">{t("Check this explanation")}</Pill>}
+        {(q.importFlags || []).map((f) => <Pill key={f} tone={f === "noAnswer" ? "bad" : "warn"}>{IMPORT_FLAG_PILL[f]}</Pill>)}
+      </div>
+      <div className="qprompt">{q.prompt}</div>
+      <div className="qanswer">{hasAnswer(q) ? <><span className="lbl">{t("Answer")}</span> {correctText(q)}{q.acceptedAnswers.length > 0 && <span className="muted"> &middot; {t("also accepts")} {q.acceptedAnswers.join(", ")}</span>}</> : <span className="warn-strong">No answer yet</span>}</div>
+      {q.format === "objective" && q.wrongOptions.length > 0 && <div className="qwrong"><span className="lbl">{t("Wrong options")}</span> {q.wrongOptions.join(" · ")}</div>}
+      {q.source && <div className="excerpt">{q.source}</div>}
+    </>
+  );
   return (
     <div className="page">
       <button className="crumb" onClick={() => go({ view: "banks" })}>&larr; {t("All banks")}</button>
@@ -668,30 +717,45 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
           <div className="toolbar">
             <div className="seg small">
               {[["all", t("All"), bank.questions.length], ["draft", t("Drafts"), drafts], ["ready", t("Ready"), ready]].map(([k, l, n]) => (
-                <button key={k} className={filter === k ? "on" : ""} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l} <span className="num muted">{n}</span></button>
+                <button key={k} className={filter === k ? "on" : ""} aria-pressed={filter === k} onClick={() => changeFilter(k)}>{l} <span className="num muted">{n}</span></button>
               ))}
             </div>
             <span className="spacer" />
-            {drafts > 0 && <button className="btn sm" onClick={() => { const need = bank.questions.filter((q) => q.status === "draft" && !hasAnswer(q)).length; setQs((l) => l.map((q) => (hasAnswer(q) ? { ...q, status: "ready" } : q))); toast(t("{n} drafts marked Ready", { n: drafts - need }) + (need ? ". " + t(need === 1 ? "1 still needs an answer." : "{n} still need an answer.", { n: need }) : "")); }}>{t("Mark all drafts ready")}</button>}
-            <button className="btn primary sm" onClick={() => setEditing("new")}>{t("Write a question")}</button>
+            {!selecting && drafts > 0 && <button className="btn sm" onClick={() => { const need = bank.questions.filter((q) => q.status === "draft" && !hasAnswer(q)).length; setQs((l) => l.map((q) => (hasAnswer(q) ? { ...q, status: "ready" } : q))); toast(t("{n} drafts marked Ready", { n: drafts - need }) + (need ? ". " + t(need === 1 ? "1 still needs an answer." : "{n} still need an answer.", { n: need }) : "")); }}>{t("Mark all drafts ready")}</button>}
+            {!selecting && bank.questions.length > 0 && <button ref={selectBtn} className="btn sm" disabled={!!editing} title={editing ? t("Save or cancel the question you're editing first") : undefined} onClick={startSelect}><SelectIcon /> {t("Select")}</button>}
+            {!selecting && <button className="btn primary sm" onClick={() => setEditing("new")}>{t("Write a question")}</button>}
           </div>
+          {selecting && (
+            <div className={"bulk-bar" + (nPicked ? " has-picks" : "")} role="toolbar" aria-label={t("Selected questions")}>
+              <label className="bulk-all">
+                <input ref={allBox} type="checkbox" checked={allPicked} disabled={!shown.length} onChange={pickAll} />
+                <span>{t("Select all")}</span>
+              </label>
+              <span className="bulk-count" aria-live="polite"><b className="num" key={nPicked}>{nPicked}</b> {t("selected")}{nPicked > 0 && !pickedCanReady && <span className="bulk-hint"> &middot; {t(pickedDrafts.length ? "Add the answers first" : "These are already Ready")}</span>}</span>
+              <span className="spacer" />
+              {bulkDel ? (
+                <Confirm text={t(nPicked === 1 ? "Delete this question?" : "Delete {n} questions?", { n: nPicked })} confirmLabel={nPicked === 1 ? t("Delete") : t("Delete {n}", { n: nPicked })} onYes={bulkDelete} onNo={() => setBulkDel(false)} />
+              ) : (
+                <div className="row bulk-actions">
+                  <button className="btn primary sm" disabled={!pickedCanReady} onClick={bulkReady}><CheckIcon /> {t("Mark ready")}{pickedCanReady > 0 && <span className="num bulk-n">{pickedCanReady}</span>}</button>
+                  <button className="btn sm danger-text" disabled={!nPicked} onClick={() => setBulkDel(true)}><TrashIcon /> {t("Delete")}</button>
+                  <button className="btn ghost sm" onClick={endSelect}>{t("Done")}</button>
+                </div>
+              )}
+            </div>
+          )}
           {editing === "new" && <QuestionEditor onCancel={() => setEditing(null)} onSave={(q) => { setQs((l) => [q, ...l]); setEditing(null); toast(t("Question added")); }} />}
           <div className="qlist">
             {shown.map((q) => editing === q.id ? (
               <QuestionEditor key={q.id} question={q} onCancel={() => setEditing(null)} onSave={(nq) => { setQs((l) => l.map((x) => (x.id === q.id ? nq : x))); setEditing(null); toast(t("Question saved")); }} />
             ) : (
+              selecting ? (
+              <label className={"qcard selectable" + (q.status === "draft" ? " is-draft" : "") + (picked.has(q.id) ? " picked" : "")} key={q.id} htmlFor={"sel-" + q.id}>
+                {cardBody(q, <input type="checkbox" className="qcheck" id={"sel-" + q.id} checked={picked.has(q.id)} onChange={() => togglePick(q.id)} aria-label={t("Select") + ": " + q.prompt} />)}
+              </label>
+            ) : (
               <div className={"qcard pop-in" + (q.status === "draft" ? " is-draft" : "")} style={{ "--d": Math.min(shown.indexOf(q), 10) * 30 + "ms" }} key={q.id}>
-                <div className="qmeta">
-                  <Pill tone={q.status === "draft" ? "warn" : "good"}>{t(q.status === "draft" ? "Draft" : "Ready")}</Pill>
-                  <Pill>{formatLabel(q)}</Pill>
-                  <Pill tone="quiet">{q.origin === "basic" ? `${t("Generated")} · ${RULE_LABEL[q.rule] || q.rule} · ${q.score != null ? q.score.toFixed(2) : ""}` : q.origin === "imported" ? `${t("Imported")} · ${q.importLabel || ""}` : t("Written by hand")}</Pill>
-                  {q.checkExplanation && <Pill tone="bad">{t("Check this explanation")}</Pill>}
-                  {(q.importFlags || []).map((f) => <Pill key={f} tone={f === "noAnswer" ? "bad" : "warn"}>{IMPORT_FLAG_PILL[f]}</Pill>)}
-                </div>
-                <div className="qprompt">{q.prompt}</div>
-                <div className="qanswer">{hasAnswer(q) ? <><span className="lbl">{t("Answer")}</span> {correctText(q)}{q.acceptedAnswers.length > 0 && <span className="muted"> &middot; {t("also accepts")} {q.acceptedAnswers.join(", ")}</span>}</> : <span className="warn-strong">No answer yet</span>}</div>
-                {q.format === "objective" && q.wrongOptions.length > 0 && <div className="qwrong"><span className="lbl">{t("Wrong options")}</span> {q.wrongOptions.join(" · ")}</div>}
-                {q.source && <div className="excerpt">{q.source}</div>}
+                {cardBody(q)}
                 {deleting === q.id ? (
                   <Confirm text={t("Delete this question?")} onYes={() => { setQs((l) => l.filter((x) => x.id !== q.id)); setDeleting(null); toast(t("Question deleted")); }} onNo={() => setDeleting(null)} />
                 ) : (
@@ -705,7 +769,7 @@ function BankView({ bank, update, go, toast, initialTab, initialFilter }) {
                   </div>
                 )}
               </div>
-            ))}
+            )))}
             {!shown.length && <div className="empty">{t(bank.questions.length ? "Nothing in this filter." : "No questions yet. Write one, open Generate drafts to make them from your notes, or Import a test you already have.")}</div>}
           </div>
         </>
@@ -1930,6 +1994,9 @@ function Results({ attempt, attempts, go, fresh, guest, onSignUp }) {
 }
 
 /* ---------- sharing ---------- */
+const SelectIcon = () => <svg viewBox="0 0 20 20" className="ico" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="2.5" width="6" height="6" rx="1.6" /><path d="M4 5.6l1.2 1.2L7.4 4.4" /><rect x="2.5" y="11.5" width="6" height="6" rx="1.6" /><path d="M11.5 5.5h6M11.5 14.5h6" /></svg>;
+const CheckIcon = () => <svg viewBox="0 0 20 20" className="ico" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10.5l4 4 8-9" /></svg>;
+const TrashIcon = () => <svg viewBox="0 0 20 20" className="ico" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 5.5h13M8 5.5V3.8h4v1.7M5.2 5.5l.9 11h7.8l.9-11M8.5 8.5v5.5M11.5 8.5v5.5" /></svg>;
 const ShareIcon = () => <svg viewBox="0 0 20 20" className="ico" aria-hidden="true"><circle cx="5" cy="10" r="2.4" fill="currentColor" /><circle cx="15" cy="4.5" r="2.4" fill="currentColor" /><circle cx="15" cy="15.5" r="2.4" fill="currentColor" /><path d="M7 9l6-3.4M7 11l6 3.4" stroke="currentColor" strokeWidth="1.6" /></svg>;
 function SharePanel({ bank, ready, update, toast, onClose }) {
   const [confirmOff, setConfirmOff] = useState(false);
